@@ -220,3 +220,125 @@ if (engine.on) {
 }
 
 console.log('[API] Notification & Report APIs loaded');
+
+// ============ AI ANOMALY DETECTION APIs ============
+const AnomalyDetector = require('../core/AnomalyDetector');
+const FileIntegrityMonitor = require('../core/FileIntegrityMonitor');
+
+const anomalyDetector = new AnomalyDetector();
+const fim = new FileIntegrityMonitor();
+
+// Initialize FIM baseline if not exists
+if (!fim.getStatus().hasBaseline) {
+  fim.createBaseline();
+  console.log('[FIM] Initial baseline created');
+}
+
+// AI Insights endpoint
+app.get('/api/ai/insights', (req, res) => {
+  try {
+    // Feed current metrics to AI
+    const cpuLoad = parseFloat(execSync("cat /proc/loadavg | awk '{print $1}'", { encoding: 'utf-8' })) * 25 || 0;
+    const memInfo = execSync("free | grep Mem | awk '{print $3/$2 * 100}'", { encoding: 'utf-8' });
+    const connections = engine.getNetworkConnections().length;
+    
+    anomalyDetector.analyzeSystem({
+      cpu: cpuLoad,
+      memory: parseFloat(memInfo) || 0,
+      connections: connections,
+      processCount: engine.getProcessList().length
+    });
+    
+    res.json(anomalyDetector.getInsights());
+  } catch (e) {
+    res.json({ error: e.message, learningStatus: anomalyDetector.getLearningStatus() });
+  }
+});
+
+// AI Anomalies
+app.get('/api/ai/anomalies', (req, res) => {
+  const limit = parseInt(req.query.limit) || 20;
+  res.json({ anomalies: anomalyDetector.getAnomalies(limit) });
+});
+
+// AI Predictions
+app.get('/api/ai/predictions', (req, res) => {
+  res.json({ predictions: anomalyDetector.predictThreats() });
+});
+
+// File Integrity Monitor endpoints
+app.get('/api/fim/status', (req, res) => {
+  res.json(fim.getStatus());
+});
+
+app.post('/api/fim/check', async (req, res) => {
+  res.json(await fim.checkIntegrity());
+});
+
+app.get('/api/fim/alerts', (req, res) => {
+  res.json(fim.getAlerts());
+});
+
+app.post('/api/fim/baseline', (req, res) => {
+  res.json(fim.createBaseline());
+});
+
+app.post('/api/fim/acknowledge', (req, res) => {
+  const { path } = req.body;
+  if (!path) return res.status(400).json({ error: 'Path required' });
+  res.json(fim.acknowledgeChange(path));
+});
+
+app.post('/api/fim/add', (req, res) => {
+  const { path } = req.body;
+  if (!path) return res.status(400).json({ error: 'Path required' });
+  res.json(fim.addPath(path));
+});
+
+console.log('[API] AI Anomaly Detection & File Integrity Monitor APIs loaded');
+
+// Historical Analytics
+const HistoricalAnalytics = require('../core/HistoricalAnalytics');
+const analytics = new HistoricalAnalytics();
+
+// Analytics APIs
+app.get('/api/analytics/summary', (req, res) => {
+  res.json(analytics.getDashboardSummary());
+});
+
+app.get('/api/analytics/threats', (req, res) => {
+  const hours = parseInt(req.query.hours) || 24;
+  res.json(analytics.getThreatStats(hours));
+});
+
+app.get('/api/analytics/blocks', (req, res) => {
+  const hours = parseInt(req.query.hours) || 24;
+  res.json(analytics.getBlockStats(hours));
+});
+
+app.get('/api/analytics/chart/:type', (req, res) => {
+  const { type } = req.params;
+  const hours = parseInt(req.query.hours) || 24;
+  const interval = req.query.interval || 'hour';
+  res.json(analytics.getChartData(type, hours, interval));
+});
+
+app.get('/api/analytics/metrics', (req, res) => {
+  const hours = parseInt(req.query.hours) || 24;
+  res.json(analytics.getMetricHistory(hours));
+});
+
+// Record data endpoints
+app.post('/api/analytics/record/threat', (req, res) => {
+  analytics.recordThreat(req.body);
+  res.json({ success: true });
+});
+
+app.post('/api/analytics/record/block', (req, res) => {
+  const { ip, reason } = req.body;
+  analytics.recordBlock(ip, reason);
+  res.json({ success: true });
+});
+
+console.log('[API] Historical Analytics APIs loaded');
+
