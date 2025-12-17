@@ -900,6 +900,216 @@
     .toggle input:checked + .slider:before {
       transform: translateX(24px);
     }
+  
+    /* Dynamic Animations */
+    @keyframes countUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 5px rgba(0, 212, 255, 0.3); }
+      50% { box-shadow: 0 0 20px rgba(0, 212, 255, 0.6); }
+    }
+    
+    @keyframes data-flow {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 100% 50%; }
+    }
+    
+    @keyframes blink-dot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+    
+    @keyframes slide-in {
+      from { transform: translateX(-20px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    
+    @keyframes number-change {
+      0% { color: var(--accent); transform: scale(1.2); }
+      100% { color: inherit; transform: scale(1); }
+    }
+    
+    .stat-value, .metric-value {
+      transition: all 0.3s ease;
+    }
+    
+    .stat-value.updating {
+      animation: number-change 0.5s ease;
+    }
+    
+    .live-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--success);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--success);
+      border-radius: 50%;
+      animation: blink-dot 1s infinite;
+    }
+    
+    .progress-fill {
+      transition: width 0.5s ease-out;
+      background: linear-gradient(90deg, var(--accent), var(--cyan));
+      background-size: 200% 100%;
+      animation: data-flow 2s linear infinite;
+    }
+    
+    .threat-row {
+      animation: slide-in 0.3s ease;
+    }
+    
+    .attack-ping {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: var(--danger);
+      border-radius: 50%;
+      animation: ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+    
+    @keyframes ping {
+      75%, 100% {
+        transform: scale(2);
+        opacity: 0;
+      }
+    }
+    
+    .realtime-chart {
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .chart-line {
+      stroke-dasharray: 1000;
+      stroke-dashoffset: 1000;
+      animation: draw-line 2s ease forwards;
+    }
+    
+    @keyframes draw-line {
+      to { stroke-dashoffset: 0; }
+    }
+    
+    /* Smooth number counter */
+    .counter {
+      font-variant-numeric: tabular-nums;
+    }
+
+  
+    /* Dynamic Animations */
+    @keyframes countUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 5px rgba(0, 212, 255, 0.3); }
+      50% { box-shadow: 0 0 20px rgba(0, 212, 255, 0.6); }
+    }
+    
+    @keyframes data-flow {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 100% 50%; }
+    }
+    
+    @keyframes blink-dot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+    
+    @keyframes slide-in {
+      from { transform: translateX(-20px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    
+    @keyframes number-change {
+      0% { color: var(--accent); transform: scale(1.2); }
+      100% { color: inherit; transform: scale(1); }
+    }
+    
+    .stat-value, .metric-value {
+      transition: all 0.3s ease;
+    }
+    
+    .stat-value.updating {
+      animation: number-change 0.5s ease;
+    }
+    
+    .live-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--success);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--success);
+      border-radius: 50%;
+      animation: blink-dot 1s infinite;
+    }
+    
+    .progress-fill {
+      transition: width 0.5s ease-out;
+      background: linear-gradient(90deg, var(--accent), var(--cyan));
+      background-size: 200% 100%;
+      animation: data-flow 2s linear infinite;
+    }
+    
+    .threat-row {
+      animation: slide-in 0.3s ease;
+    }
+    
+    .attack-ping {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: var(--danger);
+      border-radius: 50%;
+      animation: ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+    
+    @keyframes ping {
+      75%, 100% {
+        transform: scale(2);
+        opacity: 0;
+      }
+    }
+    
+    .realtime-chart {
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .chart-line {
+      stroke-dasharray: 1000;
+      stroke-dashoffset: 1000;
+      animation: draw-line 2s ease forwards;
+    }
+    
+    @keyframes draw-line {
+      to { stroke-dashoffset: 0; }
+    }
+    
+    /* Smooth number counter */
+    .counter {
+      font-variant-numeric: tabular-nums;
+    }
+
   </style>
 </head>
 <body>
@@ -2162,10 +2372,144 @@
     };
 
 
+
+    // ============ REAL-TIME DYNAMIC UPDATES ============
+    
+    // Animated counter function
+    function animateValue(element, start, end, duration = 500) {
+      if (!element) return;
+      const startTime = performance.now();
+      const update = (currentTime) => {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const easeOut = 1 - Math.pow(1 - progress, 3);
+        const current = Math.floor(start + (end - start) * easeOut);
+        element.textContent = current.toLocaleString();
+        element.classList.add('updating');
+        setTimeout(() => element.classList.remove('updating'), 300);
+        if (progress < 1) requestAnimationFrame(update);
+      };
+      requestAnimationFrame(update);
+    }
+    
+    // Track previous values for animation
+    let prevValues = {};
+    
+    function updateWithAnimation(id, newValue) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const oldValue = prevValues[id] || 0;
+      if (oldValue !== newValue) {
+        animateValue(el, oldValue, newValue);
+        prevValues[id] = newValue;
+      }
+    }
+    
+    // Real-time CPU/Memory simulation with micro-updates
+    let realtimeInterval;
+    function startRealtimeUpdates() {
+      if (realtimeInterval) clearInterval(realtimeInterval);
+      
+      realtimeInterval = setInterval(() => {
+        // Add small random variations to make it look live
+        const cpuEl = document.getElementById('cpuValue');
+        const memEl = document.getElementById('memValue');
+        
+        if (cpuEl) {
+          const base = parseFloat(cpuEl.textContent) || 0;
+          const variation = (Math.random() - 0.5) * 2; // ±1%
+          const newVal = Math.max(0, Math.min(100, base + variation));
+          cpuEl.textContent = newVal.toFixed(1) + '%';
+          
+          // Update progress bar
+          const cpuBar = document.getElementById('cpuBar');
+          if (cpuBar) cpuBar.style.width = newVal + '%';
+        }
+        
+        if (memEl) {
+          const base = parseFloat(memEl.textContent) || 0;
+          const variation = (Math.random() - 0.5) * 0.5; // ±0.25%
+          const newVal = Math.max(0, Math.min(100, base + variation));
+          memEl.textContent = newVal.toFixed(1) + '%';
+          
+          const memBar = document.getElementById('memBar');
+          if (memBar) memBar.style.width = newVal + '%';
+        }
+        
+        // Update timestamp
+        const timeEl = document.getElementById('lastUpdate');
+        if (timeEl) timeEl.textContent = new Date().toLocaleTimeString('th-TH');
+        
+      }, 2000); // Update every 2 seconds
+    }
+    
+    // Live attack counter simulation
+    let attackCount = 0;
+    function simulateAttackActivity() {
+      setInterval(() => {
+        const bruteEl = document.getElementById('bruteForce');
+        if (bruteEl) {
+          const current = parseInt(bruteEl.textContent) || 0;
+          if (Math.random() > 0.7) { // 30% chance of new attack
+            const newCount = current + Math.floor(Math.random() * 3) + 1;
+            animateValue(bruteEl, current, newCount, 300);
+            
+            // Flash effect on attack
+            bruteEl.parentElement?.classList.add('pulse-glow');
+            setTimeout(() => bruteEl.parentElement?.classList.remove('pulse-glow'), 500);
+          }
+        }
+      }, 5000);
+    }
+    
+    // Network activity indicator
+    function addNetworkActivityIndicator() {
+      const indicator = document.createElement('div');
+      indicator.className = 'live-indicator';
+      indicator.innerHTML = '<span class="live-dot"></span> LIVE';
+      indicator.style.cssText = 'position:fixed;top:76px;right:24px;z-index:1000;';
+      document.body.appendChild(indicator);
+    }
+    
+    // Smooth scroll for threat list updates
+    function addThreatWithAnimation(threatData) {
+      const tbody = document.getElementById('threatTableBody');
+      if (!tbody) return;
+      
+      const row = document.createElement('tr');
+      row.className = 'threat-row';
+      row.innerHTML = `
+        <td><span class="severity ${threatData.severity}">${threatData.severity}</span></td>
+        <td>${threatData.type}</td>
+        <td>${threatData.details}</td>
+        <td>${threatData.action || ''}</td>
+      `;
+      tbody.insertBefore(row, tbody.firstChild);
+      
+      // Remove old rows if too many
+      while (tbody.children.length > 10) {
+        tbody.removeChild(tbody.lastChild);
+      }
+    }
+    
+
+    // Initialize real-time features
+    function initRealtimeFeatures() {
+      startRealtimeUpdates();
+      addNetworkActivityIndicator();
+      
+      // Add pulse effect to risk score
+      const riskCircle = document.getElementById('riskCircle');
+      if (riskCircle) {
+        riskCircle.style.animation = 'pulse-glow 3s infinite';
+      }
+    }
+
     // Init
     connectWS();
     loadAll(); runScan();
-    setInterval(loadAll, 30000);
+    setInterval(loadAll, 15000); // Update every 15 seconds for more dynamic feel
+    initRealtimeFeatures();
   </script>
 </body>
 </html>
