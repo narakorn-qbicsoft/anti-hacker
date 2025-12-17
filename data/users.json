@@ -1,0 +1,13 @@
+[
+  {
+    "username": "admin",
+    "password": "240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9",
+    "role": "admin",
+    "email": "",
+    "lineToken": "",
+    "twoFactorSecret": "",
+    "twoFactorEnabled": false,
+    "id": 1765372859203,
+    "createdAt": "2025-12-10T13:20:59.203Z"
+  }
+]

@@ -1,0 +1,268 @@
+[
+  {
+    "type": "scheduled_scan",
+    "threats": 3,
+    "timestamp": "2025-12-10T13:26:00.492Z",
+    "id": 1765373160492,
+    "createdAt": "2025-12-10T13:26:00.492Z"
+  },
+  {
+    "type": "scheduled_scan",
+    "threats": 3,
+    "timestamp": "2025-12-10T13:31:05.587Z",
+    "id": 1765373465587,
+    "createdAt": "2025-12-10T13:31:05.587Z"
+  },
+  {
+    "type": "scheduled_scan",
+    "threats": 3,
+    "timestamp": "2025-12-10T13:36:01.097Z",
+    "id": 1765373761097,
+    "createdAt": "2025-12-10T13:36:01.097Z"
+  },
+  {
+    "type": "scheduled_scan",
+    "threats": 3,
+    "timestamp": "2025-12-10T13:55:01.564Z",
+    "id": 1765374901564,
+    "createdAt": "2025-12-10T13:55:01.564Z"
+  },
+  {
+    "type": "scheduled_scan",
+    "threats": 3,
+    "timestamp": "2025-12-10T14:00:01.938Z",
+    "id": 1765375201938,
+    "createdAt": "2025-12-10T14:00:01.938Z"
+  },
+  {
+    "type": "scheduled_scan",
+    "threats": 3,
+    "timestamp": "2025-12-10T14:05:01.886Z",
+    "id": 1765375501886,
+    "createdAt": "2025-12-10T14:05:01.886Z"
+  },
+  {
+    "type": "scheduled_scan",
+    "threats": 3,
+    "timestamp": "2025-12-10T14:10:36.889Z",
+    "id": 1765375836889,
+    "createdAt": "2025-12-10T14:10:36.889Z"
+  },
+  {
+    "type": "scheduled_scan",
+    "threats": 3,
+    "timestamp": "2025-12-10T14:18:54.881Z",
+    "id": 1765376334881,
+    "createdAt": "2025-12-10T14:18:54.881Z"
+  },
+  {
+    "type": "scheduled_scan",
+    "threats": 3,
+    "timestamp": "2025-12-10T14:23:54.998Z",
+    "id": 1765376634998,
+    "createdAt": "2025-12-10T14:23:54.998Z"
+  },
+  {
+    "type": "scheduled_scan",
+    "threats": 3,
+    "timestamp": "2025-12-10T14:28:54.974Z",
+    "id": 1765376934974,
+    "createdAt": "2025-12-10T14:28:54.974Z"
+  },
+  {
+    "type": "scheduled_scan",
+    "threats": 3,
+    "timestamp": "2025-12-10T14:33:54.952Z",
+    "id": 1765377234952,
+    "createdAt": "2025-12-10T14:33:54.952Z"
+  },
+  {
+    "type": "scheduled_scan",
+    "threats": 3,
+    "timestamp": "2025-12-10T14:38:55.092Z",
+    "id": 1765377535092,
+    "createdAt": "2025-12-10T14:38:55.092Z"
+  },
+  {
+    "type": "scheduled_scan",
+    "threats": 3,
+    "timestamp": "2025-12-10T14:43:55.023Z",
+    "id": 1765377835023,
+    "createdAt": "2025-12-10T14:43:55.023Z"
+  },
+  {
+    "type": "scheduled_scan",
+    "threats": 3,
+    "timestamp": "2025-12-10T14:48:55.091Z",
+    "id": 1765378135091,
+    "createdAt": "2025-12-10T14:48:55.091Z"
+  },
+  {
+    "type": "scheduled_scan",
+    "threats": 3,
+    "timestamp": "2025-12-10T14:53:55.068Z",
+    "id": 1765378435068,
+    "createdAt": "2025-12-10T14:53:55.068Z"
+  },
+  {
+    "type": "scheduled_scan",
+    "threats": 3,
+    "timestamp": "2025-12-10T14:58:55.086Z",
+    "id": 1765378735086,
+    "createdAt": "2025-12-10T14:58:55.086Z"
+  },
+  {
+    "type": "scheduled_scan",
+    "threats": 3,
+    "timestamp": "2025-12-10T15:03:55.196Z",
+    "id": 1765379035196,
+    "createdAt": "2025-12-10T15:03:55.196Z"
+  },
+  {
+    "type": "scheduled_scan",
+    "threats": 3,
+    "timestamp": "2025-12-10T15:08:55.138Z",
+    "id": 1765379335138,
+    "createdAt": "2025-12-10T15:08:55.138Z"
+  },
+  {
+    "type": "scheduled_scan",
+    "threats": 3,
+    "timestamp": "2025-12-10T15:13:55.111Z",
+    "id": 1765379635111,
+    "createdAt": "2025-12-10T15:13:55.111Z"
+  },
+  {
+    "type": "scheduled_scan",
+    "threats": 3,
+    "timestamp": "2025-12-10T15:18:55.171Z",
+    "id": 1765379935171,
+    "createdAt": "2025-12-10T15:18:55.171Z"
+  },
+  {
+    "type": "scheduled_scan",
+    "threats": 3,
+    "timestamp": "2025-12-10T15:23:54.971Z",
+    "id": 1765380234971,
+    "createdAt": "2025-12-10T15:23:54.971Z"
+  },
+  {
+    "type": "scheduled_scan",
+    "threats": 3,
+    "timestamp": "2025-12-10T15:28:55.120Z",
+    "id": 1765380535120,
+    "createdAt": "2025-12-10T15:28:55.120Z"
+  },
+  {
+    "type": "scheduled_scan",
+    "threats": 3,
+    "timestamp": "2025-12-10T15:33:55.180Z",
+    "id": 1765380835180,
+    "createdAt": "2025-12-10T15:33:55.180Z"
+  },
+  {
+    "type": "scheduled_scan",
+    "threats": 3,
+    "timestamp": "2025-12-10T15:38:55.194Z",
+    "id": 1765381135194,
+    "createdAt": "2025-12-10T15:38:55.194Z"
+  },
+  {
+    "type": "scheduled_scan",
+    "threats": 3,
+    "timestamp": "2025-12-10T15:43:55.284Z",
+    "id": 1765381435284,
+    "createdAt": "2025-12-10T15:43:55.284Z"
+  },
+  {
+    "type": "scheduled_scan",
+    "threats": 3,
+    "timestamp": "2025-12-10T15:48:55.226Z",
+    "id": 1765381735226,
+    "createdAt": "2025-12-10T15:48:55.226Z"
+  },
+  {
+    "type": "scheduled_scan",
+    "threats": 3,
+    "timestamp": "2025-12-10T15:53:55.247Z",
+    "id": 1765382035247,
+    "createdAt": "2025-12-10T15:53:55.247Z"
+  },
+  {
+    "type": "scheduled_scan",
+    "threats": 3,
+    "timestamp": "2025-12-10T15:58:55.331Z",
+    "id": 1765382335331,
+    "createdAt": "2025-12-10T15:58:55.331Z"
+  },
+  {
+    "type": "scheduled_scan",
+    "threats": 2,
+    "timestamp": "2025-12-10T16:05:40.033Z",
+    "id": 1765382740033,
+    "createdAt": "2025-12-10T16:05:40.034Z"
+  },
+  {
+    "type": "scheduled_scan",
+    "threats": 2,
+    "timestamp": "2025-12-10T16:16:46.519Z",
+    "id": 1765383406519,
+    "createdAt": "2025-12-10T16:16:46.519Z"
+  },
+  {
+    "type": "scheduled_scan",
+    "threats": 2,
+    "timestamp": "2025-12-10T16:22:39.126Z",
+    "id": 1765383759126,
+    "createdAt": "2025-12-10T16:22:39.126Z"
+  },
+  {
+    "type": "scheduled_scan",
+    "threats": 2,
+    "timestamp": "2025-12-10T16:32:29.610Z",
+    "id": 1765384349610,
+    "createdAt": "2025-12-10T16:32:29.610Z"
+  },
+  {
+    "type": "scheduled_scan",
+    "threats": 2,
+    "timestamp": "2025-12-10T16:37:29.528Z",
+    "id": 1765384649528,
+    "createdAt": "2025-12-10T16:37:29.528Z"
+  },
+  {
+    "type": "scheduled_scan",
+    "threats": 2,
+    "timestamp": "2025-12-10T16:42:29.848Z",
+    "id": 1765384949848,
+    "createdAt": "2025-12-10T16:42:29.848Z"
+  },
+  {
+    "type": "scheduled_scan",
+    "threats": 2,
+    "timestamp": "2025-12-10T16:47:29.632Z",
+    "id": 1765385249632,
+    "createdAt": "2025-12-10T16:47:29.632Z"
+  },
+  {
+    "type": "scheduled_scan",
+    "threats": 2,
+    "timestamp": "2025-12-10T16:52:29.592Z",
+    "id": 1765385549592,
+    "createdAt": "2025-12-10T16:52:29.592Z"
+  },
+  {
+    "type": "scheduled_scan",
+    "threats": 2,
+    "timestamp": "2025-12-10T16:57:29.657Z",
+    "id": 1765385849657,
+    "createdAt": "2025-12-10T16:57:29.657Z"
+  },
+  {
+    "type": "scheduled_scan",
+    "threats": 2,
+    "timestamp": "2025-12-10T17:02:29.640Z",
+    "id": 1765386149640,
+    "createdAt": "2025-12-10T17:02:29.640Z"
+  }
+]

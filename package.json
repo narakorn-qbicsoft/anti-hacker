@@ -1,0 +1,31 @@
+{
+  "name": "anti-hacker",
+  "version": "1.0.0",
+  "description": "แอปพลิเคชันป้องกัน Hacker และอุดช่องโหว่ระบบ",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "node src/main.js",
+    "scan": "node src/main.js --scan",
+    "monitor": "node src/main.js --monitor",
+    "report": "node src/main.js --report",
+    "fix": "node src/main.js --fix"
+  },
+  "keywords": [
+    "security",
+    "hacker",
+    "protection",
+    "vulnerability",
+    "scanner"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "chalk": "^5.6.2",
+    "commander": "^13.1.0",
+    "cors": "^2.8.5",
+    "crypto-js": "^4.2.0",
+    "express": "^5.2.1",
+    "node-os-utils": "^2.0.1",
+    "ws": "^8.18.3"
+  }
+}

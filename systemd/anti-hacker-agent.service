@@ -1,0 +1,32 @@
+# Install path: /etc/systemd/system/anti-hacker-agent.service
+# Runs the Node agent as a low-privilege user, writing state to /var/lib/anti-hacker.
+
+[Unit]
+Description=anti-hacker agent (collect & summarize security signals)
+After=network.target
+
+[Service]
+Type=simple
+User=tom
+Group=tom
+WorkingDirectory=/home/tom/anti-hacker
+ExecStart=/usr/bin/node /home/tom/anti-hacker/src/agent/index.js --watch --interval 30
+Restart=always
+RestartSec=5
+
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+LockPersonality=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+
+ReadWritePaths=/var/lib/anti-hacker
+
+[Install]
+WantedBy=multi-user.target
