@@ -7,6 +7,7 @@ const { execSync } = require('child_process');
 
 const ThreatEngine = require('../core/ThreatEngine');
 const SIEMEngine = require('../core/SIEMEngine');
+const MultiServerManager = require('../core/MultiServerManager');
 
 const app = express();
 const server = http.createServer(app);
@@ -18,6 +19,9 @@ const DATA_PATH = '/var/lib/anti-hacker';
 const siemEngine = new SIEMEngine();
 siemEngine.startMonitoring(30000);
 siemEngine.on('alert', (alert) => { broadcast('siem:alert', alert); console.log('[SIEM Alert] ' + alert.severity.toUpperCase() + ': ' + alert.ruleName); });
+const serverManager = new MultiServerManager();
+serverManager.startHealthCheck(60000);
+serverManager.on('server:offline', (server) => { broadcast('server:offline', server); console.log('[MultiServer] Server offline: ' + server.name); });
 
 const engine = new ThreatEngine({ dataPath: DATA_PATH, autoResponse: true });
 
@@ -592,6 +596,174 @@ app.get('/api/siem/sources', (req, res) => {
 });
 
 console.log('[API] SIEM Engine APIs loaded');
+
+// ============ MULTI-SERVER API ============
+console.log('[API] Multi-Server APIs loading...');
+
+app.get('/api/servers', (req, res) => {
+  const filter = {
+    status: req.query.status,
+    environment: req.query.environment,
+    tag: req.query.tag,
+    location: req.query.location
+  };
+  res.json(serverManager.getAllServers(filter));
+});
+
+app.get('/api/servers/dashboard', async (req, res) => {
+  try {
+    const dashboard = await serverManager.getGlobalDashboard();
+    res.json(dashboard);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get('/api/servers/stats', (req, res) => {
+  res.json(serverManager.getStats());
+});
+
+app.post('/api/servers', (req, res) => {
+  try {
+    const server = serverManager.addServer(req.body);
+    res.json({ success: true, server });
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+
+app.get('/api/servers/:id', (req, res) => {
+  const server = serverManager.getServer(req.params.id);
+  if (server) {
+    res.json(server);
+  } else {
+    res.status(404).json({ error: 'Server not found' });
+  }
+});
+
+app.put('/api/servers/:id', (req, res) => {
+  const server = serverManager.updateServer(req.params.id, req.body);
+  if (server) {
+    res.json({ success: true, server });
+  } else {
+    res.status(404).json({ error: 'Server not found' });
+  }
+});
+
+app.delete('/api/servers/:id', (req, res) => {
+  const result = serverManager.removeServer(req.params.id);
+  if (result) {
+    res.json({ success: true });
+  } else {
+    res.status(404).json({ error: 'Server not found' });
+  }
+});
+
+app.get('/api/servers/:id/health', async (req, res) => {
+  try {
+    const health = await serverManager.checkServerHealth(req.params.id);
+    if (health) {
+      res.json(health);
+    } else {
+      res.status(404).json({ error: 'Server not found' });
+    }
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get('/api/servers/:id/status', async (req, res) => {
+  try {
+    const status = await serverManager.getServerStatus(req.params.id);
+    if (status) {
+      res.json(status);
+    } else {
+      res.status(404).json({ error: 'Server not found' });
+    }
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.post('/api/servers/:id/command', async (req, res) => {
+  try {
+    const { command, params } = req.body;
+    const result = await serverManager.executeCommand(req.params.id, command, params);
+    res.json({ success: true, result });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.post('/api/servers/health-check', async (req, res) => {
+  try {
+    const results = await serverManager.checkAllServersHealth();
+    res.json({ success: true, results });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.post('/api/servers/broadcast', async (req, res) => {
+  try {
+    const { command, params, filter } = req.body;
+    const results = await serverManager.broadcastCommand(command, params, filter);
+    res.json({ success: true, results });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get('/api/servers/threats/aggregated', async (req, res) => {
+  try {
+    const options = {
+      limit: parseInt(req.query.limit) || 50,
+      severity: req.query.severity
+    };
+    const threats = await serverManager.getAggregatedThreats(options);
+    res.json({ threats, count: threats.length });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get('/api/servers/alerts/aggregated', async (req, res) => {
+  try {
+    const options = {
+      limit: parseInt(req.query.limit) || 50,
+      severity: req.query.severity
+    };
+    const alerts = await serverManager.getAggregatedAlerts(options);
+    res.json({ alerts, count: alerts.length });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get('/api/servers/:id/install-script', (req, res) => {
+  const script = serverManager.getAgentInstallScript(req.params.id);
+  res.setHeader('Content-Type', 'text/plain');
+  res.send(script);
+});
+
+app.get('/api/agent/key', (req, res) => {
+  res.json({ agentKey: serverManager.agentKey });
+});
+
+// Health endpoint for agent checking
+app.get('/api/health', (req, res) => {
+  res.json({
+    status: 'healthy',
+    timestamp: new Date(),
+    uptime: process.uptime(),
+    metrics: {
+      memory: process.memoryUsage(),
+      cpu: process.cpuUsage()
+    }
+  });
+});
+
+console.log('[API] Multi-Server APIs loaded');
 
 // ============ SERVE DASHBOARD ============
 app.get('/', (req, res) => {

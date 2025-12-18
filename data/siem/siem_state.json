@@ -1,22 +1,104 @@
 {
-  "alerts": [],
+  "alerts": [
+    {
+      "id": "ALERT-1766078050152-as0s",
+      "timestamp": "2025-12-18T17:14:10.152Z",
+      "ruleId": "IP_BANNED",
+      "ruleName": "IP Banned by Fail2ban",
+      "severity": "medium",
+      "category": "security",
+      "eventCount": 2,
+      "sourceIPs": [
+        "103.164.20.29",
+        "189.89.20.45"
+      ],
+      "users": [],
+      "groupInfo": null,
+      "evidence": [
+        {
+          "timestamp": "2025-12-18T17:13:25.618Z",
+          "message": "Banned 103.164.20.29 in jail sshd",
+          "source": "fail2ban"
+        },
+        {
+          "timestamp": "2025-12-18T17:13:18.391Z",
+          "message": "Banned 189.89.20.45 in jail sshd",
+          "source": "fail2ban"
+        }
+      ],
+      "status": "new",
+      "acknowledged": false
+    },
+    {
+      "id": "ALERT-1766077990155-0gao",
+      "timestamp": "2025-12-18T17:13:10.155Z",
+      "ruleId": "IP_BANNED",
+      "ruleName": "IP Banned by Fail2ban",
+      "severity": "medium",
+      "category": "security",
+      "eventCount": 1,
+      "sourceIPs": [
+        "45.140.17.124"
+      ],
+      "users": [],
+      "groupInfo": null,
+      "evidence": [
+        {
+          "timestamp": "2025-12-18T17:13:04.359Z",
+          "message": "Banned 45.140.17.124 in jail sshd",
+          "source": "fail2ban"
+        }
+      ],
+      "status": "new",
+      "acknowledged": false
+    },
+    {
+      "id": "ALERT-1766077201547-kgk2",
+      "timestamp": "2025-12-18T17:00:01.547Z",
+      "ruleId": "IP_BANNED",
+      "ruleName": "IP Banned by Fail2ban",
+      "severity": "medium",
+      "category": "security",
+      "eventCount": 2,
+      "sourceIPs": [
+        "92.118.39.95",
+        "80.94.92.165"
+      ],
+      "users": [],
+      "groupInfo": null,
+      "evidence": [
+        {
+          "timestamp": "2025-12-18T16:59:40.340Z",
+          "message": "Banned 92.118.39.95 in jail sshd",
+          "source": "fail2ban"
+        },
+        {
+          "timestamp": "2025-12-18T16:59:37.117Z",
+          "message": "Banned 80.94.92.165 in jail sshd",
+          "source": "fail2ban"
+        }
+      ],
+      "status": "new",
+      "acknowledged": false
+    }
+  ],
   "stats": {
-    "totalEvents": 1861,
+    "totalEvents": 11183,
     "eventsBySource": {
-      "fail2ban": 239,
-      "nginx-access": 870,
-      "nginx-error": 666,
-      "dpkg": 86
+      "fail2ban": 1278,
+      "nginx-access": 4713,
+      "nginx-error": 4666,
+      "dpkg": 526
     },
     "eventsBySeverity": {
       "critical": 2,
-      "high": 433,
-      "medium": 719,
-      "low": 536,
-      "info": 171
+      "high": 2711,
+      "medium": 5016,
+      "low": 2523,
+      "info": 931
     },
-    "alertsGenerated": 0,
-    "correlationsMatched": 0
+    "alertsGenerated": 3,
+    "correlationsMatched": 3
   },
-  "lastSaved": "2025-12-18T16:59:31.450Z"
+  "lastSaved": "2025-12-18T17:14:40.150Z"
 }
