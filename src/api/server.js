@@ -457,6 +457,52 @@ app.get('/api/score/benchmark', (req, res) => res.json(secScore.getBenchmarkComp
 
 console.log('[API] Security Score APIs loaded');
 
+// ============ VULNERABILITY SCANNER ============
+const VulnerabilityScanner = require('../core/VulnerabilityScanner');
+const vulnScanner = new VulnerabilityScanner();
+
+app.get('/api/vuln/status', (req, res) => {
+  res.json(vulnScanner.getStatus());
+});
+
+app.get('/api/vuln/results', (req, res) => {
+  res.json(vulnScanner.getResults());
+});
+
+app.post('/api/vuln/scan', async (req, res) => {
+  try {
+    const results = await vulnScanner.runFullScan();
+    res.json(results);
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+app.post('/api/vuln/scan/:type', async (req, res) => {
+  try {
+    const { type } = req.params;
+    let result;
+    switch (type) {
+      case 'packages': result = await vulnScanner.scanOutdatedPackages(); break;
+      case 'ports': result = await vulnScanner.scanOpenPorts(); break;
+      case 'config': result = await vulnScanner.scanMisconfigurations(); break;
+      case 'cve': result = await vulnScanner.checkCVEs(); break;
+      case 'ssl': result = await vulnScanner.checkSSLCertificates(); break;
+      case 'permissions': result = await vulnScanner.scanFilePermissions(); break;
+      default: return res.status(400).json({ error: 'Unknown scan type' });
+    }
+    res.json(result);
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+app.get('/api/vuln/summary', (req, res) => {
+  res.json(vulnScanner.getSummary());
+});
+
+console.log('[API] Vulnerability Scanner APIs loaded');
+
 // ============ SERVE DASHBOARD ============
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, '../dashboard/public/index.html'));
