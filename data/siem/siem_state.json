@@ -1,0 +1,22 @@
+{
+  "alerts": [],
+  "stats": {
+    "totalEvents": 1861,
+    "eventsBySource": {
+      "fail2ban": 239,
+      "nginx-access": 870,
+      "nginx-error": 666,
+      "dpkg": 86
+    },
+    "eventsBySeverity": {
+      "critical": 2,
+      "high": 433,
+      "medium": 719,
+      "low": 536,
+      "info": 171
+    },
+    "alertsGenerated": 0,
+    "correlationsMatched": 0
+  },
+  "lastSaved": "2025-12-18T16:59:31.450Z"
+}

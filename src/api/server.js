@@ -6,6 +6,7 @@ const path = require('path');
 const { execSync } = require('child_process');
 
 const ThreatEngine = require('../core/ThreatEngine');
+const SIEMEngine = require('../core/SIEMEngine');
 
 const app = express();
 const server = http.createServer(app);
@@ -13,6 +14,10 @@ const wss = new WebSocket.Server({ server, path: '/ws' });
 
 const PORT = process.env.PORT || 3001;
 const DATA_PATH = '/var/lib/anti-hacker';
+
+const siemEngine = new SIEMEngine();
+siemEngine.startMonitoring(30000);
+siemEngine.on('alert', (alert) => { broadcast('siem:alert', alert); console.log('[SIEM Alert] ' + alert.severity.toUpperCase() + ': ' + alert.ruleName); });
 
 const engine = new ThreatEngine({ dataPath: DATA_PATH, autoResponse: true });
 
@@ -502,6 +507,91 @@ app.get('/api/vuln/summary', (req, res) => {
 });
 
 console.log('[API] Vulnerability Scanner APIs loaded');
+
+// ============ SIEM API ============
+console.log('[API] SIEM Engine APIs loading...');
+
+app.get('/api/siem/dashboard', (req, res) => {
+  res.json(siemEngine.getDashboardSummary());
+});
+
+app.get('/api/siem/stats', (req, res) => {
+  res.json(siemEngine.getStats());
+});
+
+app.post('/api/siem/collect', async (req, res) => {
+  try {
+    const maxLines = parseInt(req.query.maxLines) || 500;
+    const events = await siemEngine.collectEvents({ maxLines });
+    broadcast('siem:events', { count: events.length });
+    res.json({ collected: events.length, message: 'Collected ' + events.length + ' events' });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get('/api/siem/events', (req, res) => {
+  const options = {
+    limit: parseInt(req.query.limit) || 100,
+    offset: parseInt(req.query.offset) || 0,
+    severity: req.query.severity,
+    source: req.query.source,
+    eventType: req.query.eventType,
+    sourceIP: req.query.sourceIP,
+    search: req.query.search
+  };
+  res.json(siemEngine.getEvents(options));
+});
+
+app.get('/api/siem/alerts', (req, res) => {
+  const options = {
+    limit: parseInt(req.query.limit) || 50,
+    offset: parseInt(req.query.offset) || 0,
+    severity: req.query.severity,
+    status: req.query.status
+  };
+  res.json(siemEngine.getAlerts(options));
+});
+
+app.post('/api/siem/alerts/:id/ack', (req, res) => {
+  const result = siemEngine.acknowledgeAlert(req.params.id);
+  if (result) {
+    broadcast('siem:alert:ack', { id: req.params.id });
+    res.json({ success: true });
+  } else {
+    res.status(404).json({ error: 'Alert not found' });
+  }
+});
+
+app.post('/api/siem/alerts/:id/close', (req, res) => {
+  const result = siemEngine.closeAlert(req.params.id, req.body.resolution || 'resolved');
+  if (result) {
+    broadcast('siem:alert:close', { id: req.params.id });
+    res.json({ success: true });
+  } else {
+    res.status(404).json({ error: 'Alert not found' });
+  }
+});
+
+app.get('/api/siem/rules', (req, res) => {
+  res.json(siemEngine.getCorrelationRules());
+});
+
+app.get('/api/siem/search', (req, res) => {
+  const query = req.query.q;
+  if (!query) return res.status(400).json({ error: 'Query required' });
+  const results = siemEngine.search(query, { limit: parseInt(req.query.limit) || 100 });
+  res.json({ query, results, count: results.length });
+});
+
+app.get('/api/siem/sources', (req, res) => {
+  const sources = Array.from(siemEngine.logSources.entries()).map(([name, src]) => ({
+    name, path: src.path, category: src.category, eventsCollected: src.eventsCollected, lastRead: src.lastRead
+  }));
+  res.json(sources);
+});
+
+console.log('[API] SIEM Engine APIs loaded');
 
 // ============ SERVE DASHBOARD ============
 app.get('/', (req, res) => {
