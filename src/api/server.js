@@ -342,3 +342,148 @@ app.post('/api/analytics/record/block', (req, res) => {
 
 console.log('[API] Historical Analytics APIs loaded');
 
+
+// ============ THREAT INTELLIGENCE API ============
+const ThreatIntelligence = require('../core/ThreatIntelligence');
+const threatIntel = new ThreatIntelligence();
+
+app.get('/api/intel/check/:ip', (req, res) => {
+  const result = threatIntel.checkIP(req.params.ip);
+  res.json(result);
+});
+
+app.post('/api/intel/check-bulk', (req, res) => {
+  const { ips } = req.body;
+  if (!Array.isArray(ips)) return res.status(400).json({ error: 'ips must be an array' });
+  res.json({ results: threatIntel.checkMultipleIPs(ips) });
+});
+
+app.post('/api/intel/report', (req, res) => {
+  const { ip, reason, severity } = req.body;
+  res.json({ success: threatIntel.reportIP(ip, reason, severity) });
+});
+
+app.get('/api/intel/stats', (req, res) => res.json(threatIntel.getStats()));
+app.get('/api/intel/top-threats', (req, res) => {
+  const limit = parseInt(req.query.limit) || 20;
+  res.json(threatIntel.getTopThreats(limit));
+});
+app.get('/api/intel/search', (req, res) => res.json(threatIntel.search(req.query.q || '')));
+
+console.log('[API] Threat Intelligence APIs loaded');
+
+// ============ AUTO RESPONSE API ============
+const AutoResponse = require('../core/AutoResponse');
+const autoResponse = new AutoResponse();
+
+app.get('/api/response/config', (req, res) => res.json(autoResponse.getConfig()));
+app.post('/api/response/config', (req, res) => res.json(autoResponse.updateConfig(req.body)));
+app.get('/api/response/playbooks', (req, res) => res.json(autoResponse.getPlaybooks()));
+app.get('/api/response/incidents', (req, res) => {
+  const limit = parseInt(req.query.limit) || 50;
+  res.json(autoResponse.getIncidents(limit));
+});
+app.get('/api/response/blocks', (req, res) => res.json(autoResponse.getActiveBlocks()));
+app.post('/api/response/trigger', async (req, res) => {
+  const { type, data } = req.body;
+  const result = await autoResponse.handleIncident(type, data);
+  res.json(result);
+});
+app.post('/api/response/unblock', async (req, res) => {
+  const result = await autoResponse.unblockIP(req.body.ip);
+  res.json(result);
+});
+app.get('/api/response/stats', (req, res) => res.json(autoResponse.getStats()));
+
+console.log('[API] Auto Response APIs loaded');
+
+// ============ NETWORK MONITOR API ============
+const NetworkMonitor = require('../core/NetworkMonitor');
+const networkMon = new NetworkMonitor();
+
+app.get('/api/network/stats', (req, res) => res.json(networkMon.getStats()));
+app.get('/api/network/connections', (req, res) => {
+  const filter = {
+    protocol: req.query.protocol,
+    state: req.query.state,
+    foreignIP: req.query.ip,
+    localPort: req.query.port ? parseInt(req.query.port) : undefined
+  };
+  res.json(networkMon.getConnections(filter));
+});
+app.get('/api/network/by-ip', (req, res) => res.json(networkMon.getConnectionsByIP()));
+app.get('/api/network/bandwidth', (req, res) => {
+  const minutes = parseInt(req.query.minutes) || 30;
+  res.json(networkMon.getBandwidthHistory(minutes));
+});
+app.get('/api/network/history', (req, res) => {
+  const minutes = parseInt(req.query.minutes) || 30;
+  res.json(networkMon.getConnectionHistory(minutes));
+});
+app.get('/api/network/ports', (req, res) => {
+  const limit = parseInt(req.query.limit) || 10;
+  res.json(networkMon.getTopPorts(limit));
+});
+app.get('/api/network/alerts', (req, res) => {
+  const unack = req.query.unacknowledged === 'true';
+  res.json(networkMon.getAlerts(unack));
+});
+app.post('/api/network/alerts/:id/ack', (req, res) => {
+  res.json({ success: networkMon.acknowledgeAlert(req.params.id) });
+});
+
+console.log('[API] Network Monitor APIs loaded');
+
+// ============ SECURITY SCORE API ============
+const SecurityScore = require('../core/SecurityScore');
+const secScore = new SecurityScore();
+
+app.get('/api/score', async (req, res) => res.json(await secScore.calculateScore()));
+app.post('/api/score/recalculate', async (req, res) => {
+  const score = await secScore.calculateScore();
+  res.json(score);
+});
+app.get('/api/score/history', (req, res) => {
+  const days = parseInt(req.query.days) || 7;
+  res.json(secScore.getHistory());
+});
+app.get('/api/score/recommendations', (req, res) => {
+  res.json(secScore.getRecommendations());
+});
+app.get('/api/score/compliance', (req, res) => {
+  res.json(secScore.getBenchmarkComparison(80));
+});
+app.get('/api/score/benchmark', (req, res) => res.json(secScore.getBenchmarkComparison(80)));
+
+console.log('[API] Security Score APIs loaded');
+
+// ============ SERVE DASHBOARD ============
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, '../dashboard/public/index.html'));
+});
+
+app.get('{/*path}', (req, res) => {
+  if (!req.path.startsWith('/api/')) {
+    res.sendFile(path.join(__dirname, '../dashboard/public/index.html'));
+  } else {
+    res.status(404).json({ error: 'Not found' });
+  }
+});
+
+// ============ START SERVER ============
+server.listen(PORT, '0.0.0.0', () => {
+  console.log(`
+╔══════════════════════════════════════════════════════════════╗
+║   🛡️  ThreatShield Security Platform v3.0                     ║
+║                                                              ║
+║   Dashboard:     http://0.0.0.0:${PORT}                        ║
+║   WebSocket:     ws://0.0.0.0:${PORT}/ws                       ║
+║                                                              ║
+║   NEW FEATURES:                                              ║
+║   ✓ Threat Intelligence Feed                                 ║
+║   ✓ Auto Response Playbooks                                  ║
+║   ✓ Advanced Network Monitor                                 ║
+║   ✓ Security Score & Compliance                              ║
+╚══════════════════════════════════════════════════════════════╝
+  `);
+});

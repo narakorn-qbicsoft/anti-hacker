@@ -1110,6 +1110,28 @@
       font-variant-numeric: tabular-nums;
     }
 
+
+    /* Fix for pages outside main container */
+    #aiPage, #fimPage, #analyticsPage, #intelPage, #autoresponsePage, #scorePage {
+      position: fixed;
+      top: 70px;
+      left: 260px;
+      right: 0;
+      bottom: 0;
+      padding: 30px;
+      overflow-y: auto;
+      background: var(--bg-primary);
+      z-index: 10;
+    }
+    
+    @media (max-width: 768px) {
+      #aiPage, #fimPage, #analyticsPage, #intelPage, #autoresponsePage, #scorePage {
+        left: 0;
+        padding: 20px;
+      }
+    }
+
+
   </style>
 </head>
 <body>
@@ -1170,9 +1192,17 @@
         <i class="fas fa-chart-area"></i>
         <span>Analytics</span>
       </div>
-      <div class="nav-item" onclick="showPage('analytics')">
-        <i class="fas fa-chart-area"></i>
-        <span>Analytics</span>
+      <div class="nav-item" onclick="showPage('intel')">
+        <i class="fas fa-globe"></i>
+        <span>Threat Intel</span>
+      </div>
+      <div class="nav-item" onclick="showPage('autoresponse')">
+        <i class="fas fa-robot"></i>
+        <span>Auto Response</span>
+      </div>
+      <div class="nav-item" onclick="showPage('score')">
+        <i class="fas fa-shield-check"></i>
+        <span>Security Score</span>
       </div>
       <div class="nav-item" onclick="showPage('settings')">
         <i class="fas fa-cog"></i>
@@ -1723,6 +1753,11 @@
   </main>
   
   <script>
+    // Utility: escape HTML to prevent XSS
+    function esc(s) {
+      return s ? String(s).replace(/</g, '&lt;').replace(/>/g, '&gt;') : '';
+    }
+
     // WebSocket
     let ws;
     
@@ -1745,8 +1780,14 @@
     
     // API
     async function api(endpoint) {
-      const r = await fetch('/api/' + endpoint);
-      return r.json();
+      try {
+        const r = await fetch('/api/' + endpoint);
+        if (!r.ok) return null;
+        return await r.json();
+      } catch (e) {
+        console.error('API error:', endpoint, e);
+        return null;
+      }
     }
     
     async function loadAll() {
@@ -1947,7 +1988,7 @@
     }
     
     function showPage(page) {
-      const pages = ['dashboard', 'threats', 'network', 'processes', 'firewall', 'logs', 'settings'];
+      const pages = ['dashboard', 'threats', 'network', 'processes', 'firewall', 'logs', 'settings', 'ai', 'fim', 'analytics', 'intel', 'autoresponse', 'score', 'reports'];
       pages.forEach(p => {
         const el = document.getElementById(p + 'Page');
         if (el) el.style.display = 'none';
@@ -1959,7 +2000,7 @@
         const n = event.target.closest('.nav-item');
         if (n) n.classList.add('active');
       }
-      const titles = {dashboard:'Dashboard',threats:'Threats',network:'Network',processes:'Processes',firewall:'Firewall',logs:'Audit Logs',settings:'Settings'};
+      const titles = {dashboard:'Dashboard',threats:'Threats',network:'Network',processes:'Processes',firewall:'Firewall',logs:'Audit Logs',settings:'Settings',ai:'AI Insights',fim:'File Monitor',analytics:'Analytics',intel:'Threat Intelligence',autoresponse:'Auto Response',score:'Security Score',reports:'Reports'};
       document.getElementById('pageTitle').textContent = titles[page] || page;
       if(page==='threats') loadThreatsPage();
       if(page==='network') loadNetworkPage();
@@ -1967,6 +2008,13 @@
       if(page==='firewall') loadFirewallPage();
       if(page==='logs') loadLogs();
       if(page==='settings') loadSettings();
+      if(page==='ai') refreshAI();
+      if(page==='fim') refreshFIM();
+      if(page==='analytics') refreshAnalytics();
+      if(page==='intel') refreshIntel();
+      if(page==='autoresponse') refreshAutoResponse();
+      if(page==='score') refreshScore();
+      if(page==='reports') loadReportData();
     }
     
     let allThreats = [];
@@ -2209,32 +2257,6 @@
         
       } catch(e) { console.error('Report load error:', e); }
     }
-    
-    // Update showPage to include reports
-    const origShowPage = showPage;
-    showPage = function(page) {
-      const pages = ['dashboard', 'threats', 'network', 'processes', 'firewall', 'logs', 'settings', 'reports'];
-      pages.forEach(p => {
-        const el = document.getElementById(p + 'Page');
-        if (el) el.style.display = 'none';
-      });
-      const sel = document.getElementById(page + 'Page');
-      if (sel) sel.style.display = 'block';
-      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-      if (event && event.target) {
-        const n = event.target.closest('.nav-item');
-        if (n) n.classList.add('active');
-      }
-      const titles = {dashboard:'Dashboard',threats:'Threats',network:'Network',processes:'Processes',firewall:'Firewall',logs:'Audit Logs',settings:'Settings',reports:'Reports'};
-      document.getElementById('pageTitle').textContent = titles[page] || page;
-      if(page==='threats') loadThreatsPage();
-      if(page==='network') loadNetworkPage();
-      if(page==='processes') loadProcessesPage();
-      if(page==='firewall') loadFirewallPage();
-      if(page==='logs') loadLogs();
-      if(page==='settings') { loadSettings(); loadNotificationConfig(); }
-      if(page==='reports') loadReportData();
-    };
     
     // Load Chart.js
     if (!window.Chart) {
@@ -2661,374 +2683,6 @@
     }
     
 
-    // ========== Analytics Functions ==========
-    let analyticsRange = 24;
-    let analyticsData = {};
-    
-    function setAnalyticsRange(hours) {
-      analyticsRange = hours;
-      document.querySelectorAll('.time-btn').forEach(btn => {
-        btn.classList.remove('active', 'btn-primary');
-        btn.classList.add('btn-secondary');
-      });
-      event.target.classList.remove('btn-secondary');
-      event.target.classList.add('active', 'btn-primary');
-      refreshAnalytics();
-    }
-    
-    async function refreshAnalytics() {
-      try {
-        const [summary, threats, blocks, chartData] = await Promise.all([
-          fetch('/api/analytics/summary').then(r => r.json()),
-          fetch('/api/analytics/threats?hours=' + analyticsRange).then(r => r.json()),
-          fetch('/api/analytics/blocks?hours=' + analyticsRange).then(r => r.json()),
-          fetch('/api/analytics/chart/threats?hours=' + analyticsRange).then(r => r.json())
-        ]);
-        
-        analyticsData = { summary, threats, blocks, chartData };
-        
-        // Update threat count
-        animateValue(document.getElementById('analyticsThreatCount'), 0, threats.total || 0, 1000);
-        
-        // Update block count
-        animateValue(document.getElementById('analyticsBlockCount'), 0, blocks.total || 0, 1000);
-        
-        // Critical count
-        const critical = (threats.bySeverity?.critical || 0) + (threats.bySeverity?.high || 0);
-        document.getElementById('analyticsCriticalCount').textContent = critical;
-        
-        // Avg risk (from recent scans)
-        const scans = summary.recentScans || [];
-        const avgRisk = scans.length > 0 
-          ? Math.round(scans.reduce((a, s) => a + (s.riskScore || 0), 0) / scans.length)
-          : 0;
-        document.getElementById('analyticsAvgRisk').textContent = avgRisk;
-        
-        // Trends
-        updateTrendBadge('analyticsThreatTrend', threats.trend);
-        updateTrendBadge('analyticsBlockTrend', blocks.trend);
-        
-        // Render charts
-        renderTimelineChart(chartData);
-        renderByTypeChart(threats.byType || {});
-        renderBySeverityChart(threats.bySeverity || {});
-        renderTopBlocked(blocks.topBlocked || []);
-        
-      } catch (err) {
-        console.error('Analytics refresh error:', err);
-      }
-    }
-    
-    function updateTrendBadge(elementId, trend) {
-      const badge = document.getElementById(elementId);
-      if (!badge) return;
-      
-      if (trend === 'increasing') {
-        badge.textContent = '↑ Increasing';
-        badge.className = 'badge badge-danger';
-      } else if (trend === 'decreasing') {
-        badge.textContent = '↓ Decreasing';
-        badge.className = 'badge badge-success';
-      } else {
-        badge.textContent = '→ Stable';
-        badge.className = 'badge badge-info';
-      }
-    }
-    
-    function renderTimelineChart(data) {
-      const chart = document.getElementById('analyticsTimelineChart');
-      if (!chart || !data.length) {
-        chart.innerHTML = '<p style="text-align:center;color:#94a3b8;width:100%;">No data available</p>';
-        return;
-      }
-      
-      const maxVal = Math.max(...data.map(d => d.value), 1);
-      let html = '';
-      
-      data.forEach(item => {
-        const height = Math.max(5, (item.value / maxVal) * 100);
-        const color = item.value > 5 ? '#ef4444' : item.value > 2 ? '#f59e0b' : '#10b981';
-        
-        html += '<div style="display:flex;flex-direction:column;align-items:center;min-width:30px;">';
-        html += '<div style="width:100%;background:' + color + ';height:' + height + '%;border-radius:4px 4px 0 0;transition:height 0.3s;min-height:5px;" title="' + item.value + '"></div>';
-        html += '<div style="font-size:10px;color:#94a3b8;margin-top:4px;white-space:nowrap;">' + item.label.split(' ')[1] + '</div>';
-        html += '</div>';
-      });
-      
-      chart.innerHTML = html;
-    }
-    
-    function renderByTypeChart(byType) {
-      const container = document.getElementById('analyticsByType');
-      const types = Object.entries(byType);
-      
-      if (types.length === 0) {
-        container.innerHTML = '<p style="text-align:center;color:#10b981;"><i class="fas fa-check-circle"></i> No threats detected</p>';
-        return;
-      }
-      
-      const total = types.reduce((a, [_, v]) => a + v, 0);
-      const colors = ['#ef4444', '#f59e0b', '#3b82f6', '#10b981', '#a855f7', '#ec4899'];
-      
-      let html = '';
-      types.forEach(([type, count], i) => {
-        const pct = Math.round((count / total) * 100);
-        const color = colors[i % colors.length];
-        
-        html += '<div style="margin-bottom:12px;">';
-        html += '<div style="display:flex;justify-content:space-between;margin-bottom:4px;">';
-        html += '<span>' + type + '</span><span style="color:#94a3b8;">' + count + ' (' + pct + '%)</span>';
-        html += '</div>';
-        html += '<div style="background:#1e293b;border-radius:4px;height:8px;overflow:hidden;">';
-        html += '<div style="background:' + color + ';width:' + pct + '%;height:100%;transition:width 0.5s;"></div>';
-        html += '</div></div>';
-      });
-      
-      container.innerHTML = html;
-    }
-    
-    function renderBySeverityChart(bySeverity) {
-      const container = document.getElementById('analyticsBySeverity');
-      const severities = [
-        { key: 'critical', label: 'Critical', color: '#ef4444' },
-        { key: 'high', label: 'High', color: '#f97316' },
-        { key: 'medium', label: 'Medium', color: '#f59e0b' },
-        { key: 'low', label: 'Low', color: '#10b981' }
-      ];
-      
-      const total = Object.values(bySeverity).reduce((a, b) => a + b, 0) || 1;
-      
-      let html = '';
-      severities.forEach(sev => {
-        const count = bySeverity[sev.key] || 0;
-        const pct = Math.round((count / total) * 100);
-        
-        html += '<div style="margin-bottom:12px;">';
-        html += '<div style="display:flex;justify-content:space-between;margin-bottom:4px;">';
-        html += '<span style="color:' + sev.color + ';">' + sev.label + '</span>';
-        html += '<span style="color:#94a3b8;">' + count + ' (' + pct + '%)</span>';
-        html += '</div>';
-        html += '<div style="background:#1e293b;border-radius:4px;height:8px;overflow:hidden;">';
-        html += '<div style="background:' + sev.color + ';width:' + pct + '%;height:100%;transition:width 0.5s;"></div>';
-        html += '</div></div>';
-      });
-      
-      container.innerHTML = html;
-    }
-    
-    function renderTopBlocked(topBlocked) {
-      const tbody = document.getElementById('analyticsTopBlockedBody');
-      
-      if (topBlocked.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:#10b981;"><i class="fas fa-check-circle"></i> No blocks recorded</td></tr>';
-        return;
-      }
-      
-      const total = topBlocked.reduce((a, b) => a + b.count, 0);
-      
-      let html = '';
-      topBlocked.forEach((item, i) => {
-        const pct = Math.round((item.count / total) * 100);
-        html += '<tr>';
-        html += '<td><i class="fas fa-user-slash" style="color:#ef4444;margin-right:8px;"></i>' + item.ip + '</td>';
-        html += '<td>' + item.count + '</td>';
-        html += '<td>';
-        html += '<div style="display:flex;align-items:center;gap:8px;">';
-        html += '<div style="flex:1;background:#1e293b;border-radius:4px;height:6px;overflow:hidden;">';
-        html += '<div style="background:#ef4444;width:' + pct + '%;height:100%;"></div>';
-        html += '</div>';
-        html += '<span style="color:#94a3b8;min-width:40px;">' + pct + '%</span>';
-        html += '</div></td>';
-        html += '</tr>';
-      });
-      
-      tbody.innerHTML = html;
-    }
-
-
-    // ========== Analytics Functions ==========
-    let analyticsRange = 24;
-    let analyticsData = {};
-    
-    function setAnalyticsRange(hours) {
-      analyticsRange = hours;
-      document.querySelectorAll('.time-btn').forEach(btn => {
-        btn.classList.remove('active', 'btn-primary');
-        btn.classList.add('btn-secondary');
-      });
-      event.target.classList.remove('btn-secondary');
-      event.target.classList.add('active', 'btn-primary');
-      refreshAnalytics();
-    }
-    
-    async function refreshAnalytics() {
-      try {
-        const [summary, threats, blocks, chartData] = await Promise.all([
-          fetch('/api/analytics/summary').then(r => r.json()),
-          fetch('/api/analytics/threats?hours=' + analyticsRange).then(r => r.json()),
-          fetch('/api/analytics/blocks?hours=' + analyticsRange).then(r => r.json()),
-          fetch('/api/analytics/chart/threats?hours=' + analyticsRange).then(r => r.json())
-        ]);
-        
-        analyticsData = { summary, threats, blocks, chartData };
-        
-        // Update threat count
-        animateValue(document.getElementById('analyticsThreatCount'), 0, threats.total || 0, 1000);
-        
-        // Update block count
-        animateValue(document.getElementById('analyticsBlockCount'), 0, blocks.total || 0, 1000);
-        
-        // Critical count
-        const critical = (threats.bySeverity?.critical || 0) + (threats.bySeverity?.high || 0);
-        document.getElementById('analyticsCriticalCount').textContent = critical;
-        
-        // Avg risk (from recent scans)
-        const scans = summary.recentScans || [];
-        const avgRisk = scans.length > 0 
-          ? Math.round(scans.reduce((a, s) => a + (s.riskScore || 0), 0) / scans.length)
-          : 0;
-        document.getElementById('analyticsAvgRisk').textContent = avgRisk;
-        
-        // Trends
-        updateTrendBadge('analyticsThreatTrend', threats.trend);
-        updateTrendBadge('analyticsBlockTrend', blocks.trend);
-        
-        // Render charts
-        renderTimelineChart(chartData);
-        renderByTypeChart(threats.byType || {});
-        renderBySeverityChart(threats.bySeverity || {});
-        renderTopBlocked(blocks.topBlocked || []);
-        
-      } catch (err) {
-        console.error('Analytics refresh error:', err);
-      }
-    }
-    
-    function updateTrendBadge(elementId, trend) {
-      const badge = document.getElementById(elementId);
-      if (!badge) return;
-      
-      if (trend === 'increasing') {
-        badge.textContent = '↑ Increasing';
-        badge.className = 'badge badge-danger';
-      } else if (trend === 'decreasing') {
-        badge.textContent = '↓ Decreasing';
-        badge.className = 'badge badge-success';
-      } else {
-        badge.textContent = '→ Stable';
-        badge.className = 'badge badge-info';
-      }
-    }
-    
-    function renderTimelineChart(data) {
-      const chart = document.getElementById('analyticsTimelineChart');
-      if (!chart || !data.length) {
-        chart.innerHTML = '<p style="text-align:center;color:#94a3b8;width:100%;">No data available</p>';
-        return;
-      }
-      
-      const maxVal = Math.max(...data.map(d => d.value), 1);
-      let html = '';
-      
-      data.forEach(item => {
-        const height = Math.max(5, (item.value / maxVal) * 100);
-        const color = item.value > 5 ? '#ef4444' : item.value > 2 ? '#f59e0b' : '#10b981';
-        
-        html += '<div style="display:flex;flex-direction:column;align-items:center;min-width:30px;">';
-        html += '<div style="width:100%;background:' + color + ';height:' + height + '%;border-radius:4px 4px 0 0;transition:height 0.3s;min-height:5px;" title="' + item.value + '"></div>';
-        html += '<div style="font-size:10px;color:#94a3b8;margin-top:4px;white-space:nowrap;">' + item.label.split(' ')[1] + '</div>';
-        html += '</div>';
-      });
-      
-      chart.innerHTML = html;
-    }
-    
-    function renderByTypeChart(byType) {
-      const container = document.getElementById('analyticsByType');
-      const types = Object.entries(byType);
-      
-      if (types.length === 0) {
-        container.innerHTML = '<p style="text-align:center;color:#10b981;"><i class="fas fa-check-circle"></i> No threats detected</p>';
-        return;
-      }
-      
-      const total = types.reduce((a, [_, v]) => a + v, 0);
-      const colors = ['#ef4444', '#f59e0b', '#3b82f6', '#10b981', '#a855f7', '#ec4899'];
-      
-      let html = '';
-      types.forEach(([type, count], i) => {
-        const pct = Math.round((count / total) * 100);
-        const color = colors[i % colors.length];
-        
-        html += '<div style="margin-bottom:12px;">';
-        html += '<div style="display:flex;justify-content:space-between;margin-bottom:4px;">';
-        html += '<span>' + type + '</span><span style="color:#94a3b8;">' + count + ' (' + pct + '%)</span>';
-        html += '</div>';
-        html += '<div style="background:#1e293b;border-radius:4px;height:8px;overflow:hidden;">';
-        html += '<div style="background:' + color + ';width:' + pct + '%;height:100%;transition:width 0.5s;"></div>';
-        html += '</div></div>';
-      });
-      
-      container.innerHTML = html;
-    }
-    
-    function renderBySeverityChart(bySeverity) {
-      const container = document.getElementById('analyticsBySeverity');
-      const severities = [
-        { key: 'critical', label: 'Critical', color: '#ef4444' },
-        { key: 'high', label: 'High', color: '#f97316' },
-        { key: 'medium', label: 'Medium', color: '#f59e0b' },
-        { key: 'low', label: 'Low', color: '#10b981' }
-      ];
-      
-      const total = Object.values(bySeverity).reduce((a, b) => a + b, 0) || 1;
-      
-      let html = '';
-      severities.forEach(sev => {
-        const count = bySeverity[sev.key] || 0;
-        const pct = Math.round((count / total) * 100);
-        
-        html += '<div style="margin-bottom:12px;">';
-        html += '<div style="display:flex;justify-content:space-between;margin-bottom:4px;">';
-        html += '<span style="color:' + sev.color + ';">' + sev.label + '</span>';
-        html += '<span style="color:#94a3b8;">' + count + ' (' + pct + '%)</span>';
-        html += '</div>';
-        html += '<div style="background:#1e293b;border-radius:4px;height:8px;overflow:hidden;">';
-        html += '<div style="background:' + sev.color + ';width:' + pct + '%;height:100%;transition:width 0.5s;"></div>';
-        html += '</div></div>';
-      });
-      
-      container.innerHTML = html;
-    }
-    
-    function renderTopBlocked(topBlocked) {
-      const tbody = document.getElementById('analyticsTopBlockedBody');
-      
-      if (topBlocked.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:#10b981;"><i class="fas fa-check-circle"></i> No blocks recorded</td></tr>';
-        return;
-      }
-      
-      const total = topBlocked.reduce((a, b) => a + b.count, 0);
-      
-      let html = '';
-      topBlocked.forEach((item, i) => {
-        const pct = Math.round((item.count / total) * 100);
-        html += '<tr>';
-        html += '<td><i class="fas fa-user-slash" style="color:#ef4444;margin-right:8px;"></i>' + item.ip + '</td>';
-        html += '<td>' + item.count + '</td>';
-        html += '<td>';
-        html += '<div style="display:flex;align-items:center;gap:8px;">';
-        html += '<div style="flex:1;background:#1e293b;border-radius:4px;height:6px;overflow:hidden;">';
-        html += '<div style="background:#ef4444;width:' + pct + '%;height:100%;"></div>';
-        html += '</div>';
-        html += '<span style="color:#94a3b8;min-width:40px;">' + pct + '%</span>';
-        html += '</div></td>';
-        html += '</tr>';
-      });
-      
-      tbody.innerHTML = html;
-    }
 
     // ========== FIM Functions ==========
     let fimData = { status: {}, alerts: [] };
@@ -3042,43 +2696,25 @@
         
         fimData = { status, alerts };
         
-        // Update stats
-        const fileCount = Object.keys(status.baseline || {}).length;
-        document.getElementById('fimFileCount').textContent = fileCount;
-        
-        // Last check time
-        if (status.lastCheck) {
-          document.getElementById('fimLastCheck').textContent = new Date(status.lastCheck).toLocaleTimeString();
-        }
-        
-        // Alerts
-        const unackAlerts = alerts.filter(a => !a.acknowledged);
-        document.getElementById('fimAlertCount').textContent = unackAlerts.length;
-        
-        // Status indicator
+        // Update status
         const statusEl = document.getElementById('fimStatus');
-        if (unackAlerts.length > 0) {
-          statusEl.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Changes Detected';
-          statusEl.style.color = '#ef4444';
-        } else {
-          statusEl.innerHTML = '<i class="fas fa-shield-check"></i> Secure';
+        if (status.isMonitoring) {
+          statusEl.innerHTML = '<i class="fas fa-shield-alt"></i> Monitoring Active';
           statusEl.style.color = '#10b981';
+        } else {
+          statusEl.innerHTML = '<i class="fas fa-shield-alt"></i> Monitoring Inactive';
+          statusEl.style.color = '#94a3b8';
         }
         
-        // Alert badge
-        const badge = document.getElementById('fimAlertBadge');
-        if (unackAlerts.length > 0) {
-          badge.style.display = 'inline';
-          badge.textContent = unackAlerts.length;
-        } else {
-          badge.style.display = 'none';
-        }
+        // Update stats
+        document.getElementById('fimFilesMonitored').textContent = status.filesMonitored || 0;
+        document.getElementById('fimLastCheck').textContent = status.lastCheck 
+          ? new Date(status.lastCheck).toLocaleTimeString('th-TH')
+          : '-';
+        document.getElementById('fimAlertCount').textContent = alerts.length || 0;
         
         // Render alerts
         renderFIMAlerts(alerts);
-        
-        // Render file list
-        renderFIMFiles(status.baseline || {});
         
       } catch (err) {
         console.error('FIM refresh error:', err);
@@ -3087,744 +2723,580 @@
     
     function renderFIMAlerts(alerts) {
       const container = document.getElementById('fimAlertsList');
-      const unackAlerts = alerts.filter(a => !a.acknowledged);
-      
-      if (unackAlerts.length === 0) {
-        container.innerHTML = '<p style="text-align:center;color:#10b981;padding:40px;"><i class="fas fa-check-circle"></i> ไม่พบการเปลี่ยนแปลง - ระบบปลอดภัย</p>';
+      if (!alerts || alerts.length === 0) {
+        container.innerHTML = '<p style="text-align:center;color:#10b981;padding:40px;"><i class="fas fa-check-circle"></i> ไม่พบการเปลี่ยนแปลงไฟล์ - ระบบปลอดภัย</p>';
         return;
       }
       
       let html = '';
-      unackAlerts.forEach(alert => {
-        const typeColors = { added: '#10b981', modified: '#f59e0b', deleted: '#ef4444' };
-        const typeIcons = { added: 'plus-circle', modified: 'edit', deleted: 'trash' };
-        const color = typeColors[alert.type] || '#f59e0b';
-        const icon = typeIcons[alert.type] || 'exclamation-triangle';
+      alerts.slice(0, 20).forEach(alert => {
+        const typeIcon = alert.type === 'modified' ? 'edit' : alert.type === 'deleted' ? 'trash' : 'plus';
+        const typeColor = alert.type === 'modified' ? '#f59e0b' : alert.type === 'deleted' ? '#ef4444' : '#3b82f6';
         
-        html += '<div class="log-entry" style="border-left:3px solid ' + color + ';">';
+        html += '<div class="log-entry" style="border-left:3px solid ' + typeColor + ';">';
         html += '<div style="display:flex;justify-content:space-between;align-items:center;">';
-        html += '<span><i class="fas fa-' + icon + '" style="color:' + color + ';margin-right:8px;"></i>' + alert.path + '</span>';
-        html += '<span class="badge" style="background:' + color + ';">' + alert.type.toUpperCase() + '</span>';
+        html += '<span><i class="fas fa-' + typeIcon + '" style="color:' + typeColor + ';margin-right:8px;"></i>';
+        html += '<strong>' + alert.type.toUpperCase() + '</strong></span>';
+        html += '<span class="badge" style="background:' + typeColor + ';">' + new Date(alert.timestamp).toLocaleString('th-TH') + '</span>';
         html += '</div>';
-        html += '<div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;">';
-        html += '<span style="color:#94a3b8;font-size:12px;">' + new Date(alert.detectedAt).toLocaleString() + '</span>';
-        html += '<button class="btn btn-sm" onclick="acknowledgeFIMAlert(\'' + alert.path + '\')"><i class="fas fa-check"></i> Acknowledge</button>';
+        html += '<div style="margin-top:8px;color:#94a3b8;word-break:break-all;">' + alert.path + '</div>';
+        html += '</div>';
+      });
+      
+      container.innerHTML = html;
+    }
+    
+    async function createFIMBaseline() {
+      if (!confirm('สร้าง Baseline ใหม่? จะรีเซ็ต hash ทั้งหมด')) return;
+      
+      try {
+        const res = await fetch('/api/fim/baseline', { method: 'POST' });
+        const data = await res.json();
+        alert('Baseline Created: ' + data.filesHashed + ' files');
+        refreshFIM();
+      } catch (err) {
+        alert('Error: ' + err.message);
+      }
+    }
+    
+    async function runFIMCheck() {
+      try {
+        const res = await fetch('/api/fim/check', { method: 'POST' });
+        const data = await res.json();
+        
+        if (data.changes && data.changes.length > 0) {
+          alert('พบการเปลี่ยนแปลง ' + data.changes.length + ' ไฟล์!');
+        } else {
+          alert('ไม่พบการเปลี่ยนแปลง - ระบบปลอดภัย');
+        }
+        refreshFIM();
+      } catch (err) {
+        alert('Error: ' + err.message);
+      }
+    }
+
+    // ========== Analytics Functions ==========
+    let analyticsRange = 24;
+    let analyticsData = {};
+    
+    function setAnalyticsRange(hours) {
+      analyticsRange = hours;
+      document.querySelectorAll('.time-btn').forEach(btn => {
+        btn.classList.remove('active', 'btn-primary');
+        btn.classList.add('btn-secondary');
+      });
+      event.target.classList.remove('btn-secondary');
+      event.target.classList.add('active', 'btn-primary');
+      refreshAnalytics();
+    }
+    
+    async function refreshAnalytics() {
+      try {
+        const [summary, threats, blocks, chartData] = await Promise.all([
+          fetch('/api/analytics/summary').then(r => r.json()),
+          fetch('/api/analytics/threats?hours=' + analyticsRange).then(r => r.json()),
+          fetch('/api/analytics/blocks?hours=' + analyticsRange).then(r => r.json()),
+          fetch('/api/analytics/chart/threats?hours=' + analyticsRange).then(r => r.json())
+        ]);
+        
+        analyticsData = { summary, threats, blocks, chartData };
+        
+        // Update threat count
+        animateValue(document.getElementById('analyticsThreatCount'), 0, threats.total || 0, 1000);
+        
+        // Update block count
+        animateValue(document.getElementById('analyticsBlockCount'), 0, blocks.total || 0, 1000);
+        
+        // Critical count
+        const critical = (threats.bySeverity?.critical || 0) + (threats.bySeverity?.high || 0);
+        document.getElementById('analyticsCriticalCount').textContent = critical;
+        
+        // Avg risk (from recent scans)
+        const scans = summary.recentScans || [];
+        const avgRisk = scans.length > 0 
+          ? Math.round(scans.reduce((a, s) => a + (s.riskScore || 0), 0) / scans.length)
+          : 0;
+        document.getElementById('analyticsAvgRisk').textContent = avgRisk;
+        
+        // Trends
+        updateTrendBadge('analyticsThreatTrend', threats.trend);
+        updateTrendBadge('analyticsBlockTrend', blocks.trend);
+        
+        // Render charts
+        renderTimelineChart(chartData);
+        renderByTypeChart(threats.byType || {});
+        renderBySeverityChart(threats.bySeverity || {});
+        renderTopBlocked(blocks.topBlocked || []);
+        
+      } catch (err) {
+        console.error('Analytics refresh error:', err);
+      }
+    }
+    
+    function updateTrendBadge(elementId, trend) {
+      const badge = document.getElementById(elementId);
+      if (!badge) return;
+      
+      if (trend === 'increasing') {
+        badge.textContent = '↑ Increasing';
+        badge.className = 'badge badge-danger';
+      } else if (trend === 'decreasing') {
+        badge.textContent = '↓ Decreasing';
+        badge.className = 'badge badge-success';
+      } else {
+        badge.textContent = '→ Stable';
+        badge.className = 'badge badge-info';
+      }
+    }
+    
+    function renderTimelineChart(data) {
+      const chart = document.getElementById('analyticsTimelineChart');
+      if (!chart || !data.length) {
+        chart.innerHTML = '<p style="text-align:center;color:#94a3b8;width:100%;">No data available</p>';
+        return;
+      }
+      
+      const maxVal = Math.max(...data.map(d => d.value), 1);
+      let html = '';
+      
+      data.forEach(item => {
+        const height = Math.max(5, (item.value / maxVal) * 100);
+        const color = item.value > 5 ? '#ef4444' : item.value > 2 ? '#f59e0b' : '#10b981';
+        
+        html += '<div style="display:flex;flex-direction:column;align-items:center;min-width:30px;">';
+        html += '<div style="width:100%;background:' + color + ';height:' + height + '%;border-radius:4px 4px 0 0;transition:height 0.3s;min-height:5px;" title="' + item.value + '"></div>';
+        html += '<div style="font-size:10px;color:#94a3b8;margin-top:4px;white-space:nowrap;">' + item.label.split(' ')[1] + '</div>';
+        html += '</div>';
+      });
+      
+      chart.innerHTML = html;
+    }
+    
+    function renderByTypeChart(byType) {
+      const container = document.getElementById('analyticsByType');
+      const types = Object.entries(byType);
+      
+      if (types.length === 0) {
+        container.innerHTML = '<p style="text-align:center;color:#10b981;"><i class="fas fa-check-circle"></i> No threats detected</p>';
+        return;
+      }
+      
+      const total = types.reduce((a, [_, v]) => a + v, 0);
+      const colors = ['#ef4444', '#f59e0b', '#3b82f6', '#10b981', '#a855f7', '#ec4899'];
+      
+      let html = '';
+      types.forEach(([type, count], i) => {
+        const pct = Math.round((count / total) * 100);
+        const color = colors[i % colors.length];
+        
+        html += '<div style="margin-bottom:12px;">';
+        html += '<div style="display:flex;justify-content:space-between;margin-bottom:4px;">';
+        html += '<span>' + type + '</span><span style="color:#94a3b8;">' + count + ' (' + pct + '%)</span>';
+        html += '</div>';
+        html += '<div style="background:#1e293b;border-radius:4px;height:8px;overflow:hidden;">';
+        html += '<div style="background:' + color + ';width:' + pct + '%;height:100%;transition:width 0.5s;"></div>';
         html += '</div></div>';
       });
       
       container.innerHTML = html;
     }
     
-    function renderFIMFiles(baseline) {
-      const tbody = document.getElementById('fimFilesBody');
-      const files = Object.keys(baseline);
+    function renderBySeverityChart(bySeverity) {
+      const container = document.getElementById('analyticsBySeverity');
+      const severities = [
+        { key: 'critical', label: 'Critical', color: '#ef4444' },
+        { key: 'high', label: 'High', color: '#f97316' },
+        { key: 'medium', label: 'Medium', color: '#f59e0b' },
+        { key: 'low', label: 'Low', color: '#10b981' }
+      ];
       
-      if (files.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:#94a3b8;">No baseline created yet. Click "Create Baseline" to start.</td></tr>';
+      const total = Object.values(bySeverity).reduce((a, b) => a + b, 0) || 1;
+      
+      let html = '';
+      severities.forEach(sev => {
+        const count = bySeverity[sev.key] || 0;
+        const pct = Math.round((count / total) * 100);
+        
+        html += '<div style="margin-bottom:12px;">';
+        html += '<div style="display:flex;justify-content:space-between;margin-bottom:4px;">';
+        html += '<span style="color:' + sev.color + ';">' + sev.label + '</span>';
+        html += '<span style="color:#94a3b8;">' + count + ' (' + pct + '%)</span>';
+        html += '</div>';
+        html += '<div style="background:#1e293b;border-radius:4px;height:8px;overflow:hidden;">';
+        html += '<div style="background:' + sev.color + ';width:' + pct + '%;height:100%;transition:width 0.5s;"></div>';
+        html += '</div></div>';
+      });
+      
+      container.innerHTML = html;
+    }
+    
+    function renderTopBlocked(topBlocked) {
+      const tbody = document.getElementById('analyticsTopBlockedBody');
+      
+      if (topBlocked.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:#10b981;"><i class="fas fa-check-circle"></i> No blocks recorded</td></tr>';
         return;
       }
       
+      const total = topBlocked.reduce((a, b) => a + b.count, 0);
+      
       let html = '';
-      files.forEach(path => {
-        const hash = baseline[path];
+      topBlocked.forEach((item, i) => {
+        const pct = Math.round((item.count / total) * 100);
         html += '<tr>';
-        html += '<td><i class="fas fa-file" style="color:#3b82f6;margin-right:8px;"></i>' + path + '</td>';
-        html += '<td style="font-family:monospace;font-size:11px;color:#94a3b8;">' + hash.substring(0, 16) + '...</td>';
-        html += '<td><span class="badge badge-success">Monitored</span></td>';
+        html += '<td><i class="fas fa-user-slash" style="color:#ef4444;margin-right:8px;"></i>' + item.ip + '</td>';
+        html += '<td>' + item.count + '</td>';
+        html += '<td>';
+        html += '<div style="display:flex;align-items:center;gap:8px;">';
+        html += '<div style="flex:1;background:#1e293b;border-radius:4px;height:6px;overflow:hidden;">';
+        html += '<div style="background:#ef4444;width:' + pct + '%;height:100%;"></div>';
+        html += '</div>';
+        html += '<span style="color:#94a3b8;min-width:40px;">' + pct + '%</span>';
+        html += '</div></td>';
         html += '</tr>';
       });
       
       tbody.innerHTML = html;
     }
-    
-    async function fimCheck() {
-      try {
-        showNotification('Checking file integrity...', 'info');
-        const result = await fetch('/api/fim/check', { method: 'POST' }).then(r => r.json());
-        showNotification('File integrity check complete. Changes: ' + (result.changes?.length || 0), result.changes?.length > 0 ? 'warning' : 'success');
-        refreshFIM();
-      } catch (err) {
-        showNotification('Error checking files', 'error');
-      }
-    }
-    
-    async function fimCreateBaseline() {
-      try {
-        showNotification('Creating baseline...', 'info');
-        const result = await fetch('/api/fim/baseline', { method: 'POST' }).then(r => r.json());
-        showNotification('Baseline created for ' + result.fileCount + ' files', 'success');
-        refreshFIM();
-      } catch (err) {
-        showNotification('Error creating baseline', 'error');
-      }
-    }
-    
-    async function acknowledgeFIMAlert(path) {
-      try {
-        await fetch('/api/fim/acknowledge', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ path })
-        });
-        showNotification('Alert acknowledged', 'success');
-        refreshFIM();
-      } catch (err) {
-        showNotification('Error acknowledging alert', 'error');
-      }
-    }
 
 
 
-    // ========== AI Functions ==========
-    let aiData = { anomalies: [], insights: {}, predictions: [] };
-    let anomalyHistory = [];
+    let intelData = { stats: {}, topThreats: [] };
     
-    async function refreshAI() {
+    async function refreshIntel() {
       try {
-        const [insights, anomalies, predictions] = await Promise.all([
-          fetch('/api/ai/insights').then(r => r.json()),
-          fetch('/api/ai/anomalies').then(r => r.json()),
-          fetch('/api/ai/predictions').then(r => r.json())
+        const [stats, topThreats] = await Promise.all([
+          fetch('/api/intel/stats').then(r => r.json()),
+          fetch('/api/intel/top-threats?limit=20').then(r => r.json())
         ]);
         
-        aiData = { insights, anomalies, predictions };
+        intelData = { stats, topThreats };
         
-        // Update anomaly score
-        const score = Math.round(insights.overallAnomaly || 0);
-        animateValue(document.getElementById('aiAnomalyScore'), 0, score, 1000);
+        // Update stats
+        document.getElementById('intelTotalIPs').textContent = (stats.totalIPs || 0).toLocaleString();
+        document.getElementById('intelMaliciousIPs').textContent = (stats.maliciousIPs || 0).toLocaleString();
+        document.getElementById('intelFeedsActive').textContent = stats.feedsActive || 0;
         
-        // Color based on score
-        const scoreEl = document.getElementById('aiAnomalyScore');
-        if (score < 30) scoreEl.style.color = '#10b981';
-        else if (score < 60) scoreEl.style.color = '#f59e0b';
-        else scoreEl.style.color = '#ef4444';
-        
-        // Baseline status
-        const samples = insights.baselineSamples || 0;
-        document.getElementById('aiBaselineSamples').textContent = samples + '/100';
-        const statusBadge = document.getElementById('aiBaselineStatus');
-        if (samples >= 100) {
-          statusBadge.textContent = 'Ready';
-          statusBadge.className = 'badge badge-success';
-        } else {
-          statusBadge.textContent = 'Learning';
-          statusBadge.className = 'badge badge-warning';
-        }
-        
-        // Anomaly count
-        document.getElementById('aiAnomalyCount').textContent = anomalies.length || 0;
-        
-        // Predictions count
-        document.getElementById('aiPredictionCount').textContent = predictions.length || 0;
-        
-        // Render insights list
-        renderAIInsights(insights);
-        
-        // Render predictions
-        renderPredictions(predictions);
-        
-        // Update history chart
-        anomalyHistory.push(score);
-        if (anomalyHistory.length > 30) anomalyHistory.shift();
-        renderAnomalyChart();
+        // Render top threats
+        renderIntelThreats(topThreats);
         
       } catch (err) {
-        console.error('AI refresh error:', err);
+        console.error('Intel refresh error:', err);
       }
     }
     
-    function renderAIInsights(insights) {
-      const container = document.getElementById('aiInsightsList');
-      if (!insights || !insights.metrics) {
-        container.innerHTML = '<p style="text-align:center;color:#94a3b8;padding:40px;"><i class="fas fa-brain"></i> AI กำลังเรียนรู้...</p>';
+    function renderIntelThreats(threats) {
+      const container = document.getElementById('intelTopThreats');
+      if (!threats || threats.length === 0) {
+        container.innerHTML = '<p style="text-align:center;color:#94a3b8;padding:40px;"><i class="fas fa-shield-alt"></i> No threats in database</p>';
         return;
       }
       
       let html = '';
-      const metrics = insights.metrics || {};
-      
-      Object.keys(metrics).forEach(key => {
-        const m = metrics[key];
-        const isAnomaly = m.isAnomaly;
-        const icon = isAnomaly ? 'triangle-exclamation' : 'check-circle';
-        const color = isAnomaly ? '#f59e0b' : '#10b981';
+      threats.forEach(t => {
+        const scoreColor = t.score >= 80 ? '#ef4444' : t.score >= 50 ? '#f59e0b' : '#10b981';
         
-        html += '<div class="log-entry" style="border-left:3px solid ' + color + ';">';
+        html += '<div class="log-entry" style="border-left:3px solid ' + scoreColor + ';">';
         html += '<div style="display:flex;justify-content:space-between;align-items:center;">';
-        html += '<span><i class="fas fa-' + icon + '" style="color:' + color + ';margin-right:8px;"></i><strong>' + key.toUpperCase() + '</strong></span>';
-        html += '<span class="badge ' + (isAnomaly ? 'badge-warning' : 'badge-success') + '">' + (isAnomaly ? 'Anomaly' : 'Normal') + '</span>';
+        html += '<span><i class="fas fa-skull" style="color:' + scoreColor + ';margin-right:8px;"></i>';
+        html += '<strong style="font-family:monospace;">' + t.ip + '</strong></span>';
+        html += '<span class="badge" style="background:' + scoreColor + ';">Score: ' + t.score + '</span>';
         html += '</div>';
         html += '<div style="margin-top:8px;color:#94a3b8;">';
-        html += 'Current: <strong>' + (m.current || 0).toFixed(2) + '</strong> | ';
-        html += 'Mean: ' + (m.mean || 0).toFixed(2) + ' | ';
-        html += 'Z-Score: ' + (m.zScore || 0).toFixed(2);
+        if (t.tags && t.tags.length) {
+          t.tags.slice(0, 3).forEach(tag => {
+            html += '<span class="badge badge-secondary" style="margin-right:5px;">' + tag + '</span>';
+          });
+        }
         html += '</div></div>';
-      });
-      
-      container.innerHTML = html || '<p style="text-align:center;color:#94a3b8;padding:40px;">No data yet</p>';
-    }
-    
-    function renderPredictions(predictions) {
-      const container = document.getElementById('aiPredictionsList');
-      if (!predictions || predictions.length === 0) {
-        container.innerHTML = '<p style="text-align:center;color:#10b981;padding:40px;"><i class="fas fa-check-circle"></i> ไม่มีการทำนายภัยคุกคาม - ระบบปลอดภัย</p>';
-        return;
-      }
-      
-      let html = '';
-      predictions.forEach(p => {
-        const probColor = p.probability > 70 ? '#ef4444' : p.probability > 40 ? '#f59e0b' : '#10b981';
-        html += '<div class="log-entry" style="border-left:3px solid ' + probColor + ';">';
-        html += '<div style="display:flex;justify-content:space-between;align-items:center;">';
-        html += '<span><i class="fas fa-robot" style="color:#a855f7;margin-right:8px;"></i><strong>' + p.type + '</strong></span>';
-        html += '<span style="color:' + probColor + ';">' + p.probability + '% probability</span>';
-        html += '</div>';
-        html += '<div style="margin-top:8px;color:#94a3b8;">' + p.reason + '</div>';
-        html += '</div>';
       });
       
       container.innerHTML = html;
     }
     
-    function renderAnomalyChart() {
-      const chart = document.getElementById('aiAnomalyChart');
-      if (!chart) return;
+    async function checkIPReputation() {
+      const ip = document.getElementById('intelCheckIP').value.trim();
+      if (!ip) return alert('Please enter an IP address');
       
-      let html = '';
-      const maxVal = Math.max(...anomalyHistory, 100);
+      const resultDiv = document.getElementById('intelCheckResult');
+      resultDiv.style.display = 'block';
+      resultDiv.innerHTML = '<p style="text-align:center;"><i class="fas fa-spinner fa-spin"></i> Checking...</p>';
       
-      anomalyHistory.forEach((val, i) => {
-        const height = Math.max(5, (val / maxVal) * 100);
-        let color = '#10b981';
-        if (val > 30) color = '#f59e0b';
-        if (val > 60) color = '#ef4444';
-        
-        html += '<div style="flex:1;background:' + color + ';height:' + height + '%;border-radius:2px;transition:height 0.3s;" title="' + val + '%"></div>';
-      });
-      
-      chart.innerHTML = html;
-    }
-    
-
-    // ========== Analytics Functions ==========
-    let analyticsRange = 24;
-    let analyticsData = {};
-    
-    function setAnalyticsRange(hours) {
-      analyticsRange = hours;
-      document.querySelectorAll('.time-btn').forEach(btn => {
-        btn.classList.remove('active', 'btn-primary');
-        btn.classList.add('btn-secondary');
-      });
-      event.target.classList.remove('btn-secondary');
-      event.target.classList.add('active', 'btn-primary');
-      refreshAnalytics();
-    }
-    
-    async function refreshAnalytics() {
       try {
-        const [summary, threats, blocks, chartData] = await Promise.all([
-          fetch('/api/analytics/summary').then(r => r.json()),
-          fetch('/api/analytics/threats?hours=' + analyticsRange).then(r => r.json()),
-          fetch('/api/analytics/blocks?hours=' + analyticsRange).then(r => r.json()),
-          fetch('/api/analytics/chart/threats?hours=' + analyticsRange).then(r => r.json())
-        ]);
+        const res = await fetch('/api/intel/check/' + ip);
+        const data = await res.json();
         
-        analyticsData = { summary, threats, blocks, chartData };
+        const scoreColor = data.score >= 80 ? '#ef4444' : data.score >= 50 ? '#f59e0b' : '#10b981';
+        const threatLevel = data.threat.charAt(0).toUpperCase() + data.threat.slice(1);
         
-        // Update threat count
-        animateValue(document.getElementById('analyticsThreatCount'), 0, threats.total || 0, 1000);
+        let html = '<div style="padding:15px;background:#1e293b;border-radius:8px;border-left:4px solid ' + scoreColor + ';">';
+        html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">';
+        html += '<span style="font-size:18px;font-weight:bold;">' + data.ip + '</span>';
+        html += '<span class="badge" style="background:' + scoreColor + ';font-size:14px;">Score: ' + data.score + '/100</span>';
+        html += '</div>';
+        html += '<div style="margin-bottom:10px;"><strong>Threat Level:</strong> <span style="color:' + scoreColor + ';">' + threatLevel + '</span></div>';
+        html += '<div style="margin-bottom:10px;"><strong>Recommendation:</strong> ' + data.recommendation + '</div>';
+        if (data.isTor) html += '<span class="badge badge-warning" style="margin-right:5px;">TOR Exit Node</span>';
+        if (data.isBadActor) html += '<span class="badge badge-danger" style="margin-right:5px;">Known Bad Actor</span>';
+        if (data.isLocalThreat) html += '<span class="badge badge-danger" style="margin-right:5px;">Locally Banned</span>';
+        html += '</div>';
         
-        // Update block count
-        animateValue(document.getElementById('analyticsBlockCount'), 0, blocks.total || 0, 1000);
-        
-        // Critical count
-        const critical = (threats.bySeverity?.critical || 0) + (threats.bySeverity?.high || 0);
-        document.getElementById('analyticsCriticalCount').textContent = critical;
-        
-        // Avg risk (from recent scans)
-        const scans = summary.recentScans || [];
-        const avgRisk = scans.length > 0 
-          ? Math.round(scans.reduce((a, s) => a + (s.riskScore || 0), 0) / scans.length)
-          : 0;
-        document.getElementById('analyticsAvgRisk').textContent = avgRisk;
-        
-        // Trends
-        updateTrendBadge('analyticsThreatTrend', threats.trend);
-        updateTrendBadge('analyticsBlockTrend', blocks.trend);
-        
-        // Render charts
-        renderTimelineChart(chartData);
-        renderByTypeChart(threats.byType || {});
-        renderBySeverityChart(threats.bySeverity || {});
-        renderTopBlocked(blocks.topBlocked || []);
-        
+        resultDiv.innerHTML = html;
       } catch (err) {
-        console.error('Analytics refresh error:', err);
+        resultDiv.innerHTML = '<p style="color:#ef4444;">Error: ' + err.message + '</p>';
       }
     }
     
-    function updateTrendBadge(elementId, trend) {
-      const badge = document.getElementById(elementId);
-      if (!badge) return;
-      
-      if (trend === 'increasing') {
-        badge.textContent = '↑ Increasing';
-        badge.className = 'badge badge-danger';
-      } else if (trend === 'decreasing') {
-        badge.textContent = '↓ Decreasing';
-        badge.className = 'badge badge-success';
-      } else {
-        badge.textContent = '→ Stable';
-        badge.className = 'badge badge-info';
-      }
-    }
+    // ========== Auto Response Functions ==========
+    let responseData = { stats: {}, playbooks: {}, incidents: [] };
     
-    function renderTimelineChart(data) {
-      const chart = document.getElementById('analyticsTimelineChart');
-      if (!chart || !data.length) {
-        chart.innerHTML = '<p style="text-align:center;color:#94a3b8;width:100%;">No data available</p>';
-        return;
-      }
-      
-      const maxVal = Math.max(...data.map(d => d.value), 1);
-      let html = '';
-      
-      data.forEach(item => {
-        const height = Math.max(5, (item.value / maxVal) * 100);
-        const color = item.value > 5 ? '#ef4444' : item.value > 2 ? '#f59e0b' : '#10b981';
-        
-        html += '<div style="display:flex;flex-direction:column;align-items:center;min-width:30px;">';
-        html += '<div style="width:100%;background:' + color + ';height:' + height + '%;border-radius:4px 4px 0 0;transition:height 0.3s;min-height:5px;" title="' + item.value + '"></div>';
-        html += '<div style="font-size:10px;color:#94a3b8;margin-top:4px;white-space:nowrap;">' + item.label.split(' ')[1] + '</div>';
-        html += '</div>';
-      });
-      
-      chart.innerHTML = html;
-    }
-    
-    function renderByTypeChart(byType) {
-      const container = document.getElementById('analyticsByType');
-      const types = Object.entries(byType);
-      
-      if (types.length === 0) {
-        container.innerHTML = '<p style="text-align:center;color:#10b981;"><i class="fas fa-check-circle"></i> No threats detected</p>';
-        return;
-      }
-      
-      const total = types.reduce((a, [_, v]) => a + v, 0);
-      const colors = ['#ef4444', '#f59e0b', '#3b82f6', '#10b981', '#a855f7', '#ec4899'];
-      
-      let html = '';
-      types.forEach(([type, count], i) => {
-        const pct = Math.round((count / total) * 100);
-        const color = colors[i % colors.length];
-        
-        html += '<div style="margin-bottom:12px;">';
-        html += '<div style="display:flex;justify-content:space-between;margin-bottom:4px;">';
-        html += '<span>' + type + '</span><span style="color:#94a3b8;">' + count + ' (' + pct + '%)</span>';
-        html += '</div>';
-        html += '<div style="background:#1e293b;border-radius:4px;height:8px;overflow:hidden;">';
-        html += '<div style="background:' + color + ';width:' + pct + '%;height:100%;transition:width 0.5s;"></div>';
-        html += '</div></div>';
-      });
-      
-      container.innerHTML = html;
-    }
-    
-    function renderBySeverityChart(bySeverity) {
-      const container = document.getElementById('analyticsBySeverity');
-      const severities = [
-        { key: 'critical', label: 'Critical', color: '#ef4444' },
-        { key: 'high', label: 'High', color: '#f97316' },
-        { key: 'medium', label: 'Medium', color: '#f59e0b' },
-        { key: 'low', label: 'Low', color: '#10b981' }
-      ];
-      
-      const total = Object.values(bySeverity).reduce((a, b) => a + b, 0) || 1;
-      
-      let html = '';
-      severities.forEach(sev => {
-        const count = bySeverity[sev.key] || 0;
-        const pct = Math.round((count / total) * 100);
-        
-        html += '<div style="margin-bottom:12px;">';
-        html += '<div style="display:flex;justify-content:space-between;margin-bottom:4px;">';
-        html += '<span style="color:' + sev.color + ';">' + sev.label + '</span>';
-        html += '<span style="color:#94a3b8;">' + count + ' (' + pct + '%)</span>';
-        html += '</div>';
-        html += '<div style="background:#1e293b;border-radius:4px;height:8px;overflow:hidden;">';
-        html += '<div style="background:' + sev.color + ';width:' + pct + '%;height:100%;transition:width 0.5s;"></div>';
-        html += '</div></div>';
-      });
-      
-      container.innerHTML = html;
-    }
-    
-    function renderTopBlocked(topBlocked) {
-      const tbody = document.getElementById('analyticsTopBlockedBody');
-      
-      if (topBlocked.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:#10b981;"><i class="fas fa-check-circle"></i> No blocks recorded</td></tr>';
-        return;
-      }
-      
-      const total = topBlocked.reduce((a, b) => a + b.count, 0);
-      
-      let html = '';
-      topBlocked.forEach((item, i) => {
-        const pct = Math.round((item.count / total) * 100);
-        html += '<tr>';
-        html += '<td><i class="fas fa-user-slash" style="color:#ef4444;margin-right:8px;"></i>' + item.ip + '</td>';
-        html += '<td>' + item.count + '</td>';
-        html += '<td>';
-        html += '<div style="display:flex;align-items:center;gap:8px;">';
-        html += '<div style="flex:1;background:#1e293b;border-radius:4px;height:6px;overflow:hidden;">';
-        html += '<div style="background:#ef4444;width:' + pct + '%;height:100%;"></div>';
-        html += '</div>';
-        html += '<span style="color:#94a3b8;min-width:40px;">' + pct + '%</span>';
-        html += '</div></td>';
-        html += '</tr>';
-      });
-      
-      tbody.innerHTML = html;
-    }
-
-
-    // ========== Analytics Functions ==========
-    let analyticsRange = 24;
-    let analyticsData = {};
-    
-    function setAnalyticsRange(hours) {
-      analyticsRange = hours;
-      document.querySelectorAll('.time-btn').forEach(btn => {
-        btn.classList.remove('active', 'btn-primary');
-        btn.classList.add('btn-secondary');
-      });
-      event.target.classList.remove('btn-secondary');
-      event.target.classList.add('active', 'btn-primary');
-      refreshAnalytics();
-    }
-    
-    async function refreshAnalytics() {
+    async function refreshAutoResponse() {
       try {
-        const [summary, threats, blocks, chartData] = await Promise.all([
-          fetch('/api/analytics/summary').then(r => r.json()),
-          fetch('/api/analytics/threats?hours=' + analyticsRange).then(r => r.json()),
-          fetch('/api/analytics/blocks?hours=' + analyticsRange).then(r => r.json()),
-          fetch('/api/analytics/chart/threats?hours=' + analyticsRange).then(r => r.json())
+        const [stats, playbooks, incidents] = await Promise.all([
+          fetch('/api/response/stats').then(r => r.json()),
+          fetch('/api/response/playbooks').then(r => r.json()),
+          fetch('/api/response/incidents?limit=30').then(r => r.json())
         ]);
         
-        analyticsData = { summary, threats, blocks, chartData };
-        
-        // Update threat count
-        animateValue(document.getElementById('analyticsThreatCount'), 0, threats.total || 0, 1000);
-        
-        // Update block count
-        animateValue(document.getElementById('analyticsBlockCount'), 0, blocks.total || 0, 1000);
-        
-        // Critical count
-        const critical = (threats.bySeverity?.critical || 0) + (threats.bySeverity?.high || 0);
-        document.getElementById('analyticsCriticalCount').textContent = critical;
-        
-        // Avg risk (from recent scans)
-        const scans = summary.recentScans || [];
-        const avgRisk = scans.length > 0 
-          ? Math.round(scans.reduce((a, s) => a + (s.riskScore || 0), 0) / scans.length)
-          : 0;
-        document.getElementById('analyticsAvgRisk').textContent = avgRisk;
-        
-        // Trends
-        updateTrendBadge('analyticsThreatTrend', threats.trend);
-        updateTrendBadge('analyticsBlockTrend', blocks.trend);
-        
-        // Render charts
-        renderTimelineChart(chartData);
-        renderByTypeChart(threats.byType || {});
-        renderBySeverityChart(threats.bySeverity || {});
-        renderTopBlocked(blocks.topBlocked || []);
-        
-      } catch (err) {
-        console.error('Analytics refresh error:', err);
-      }
-    }
-    
-    function updateTrendBadge(elementId, trend) {
-      const badge = document.getElementById(elementId);
-      if (!badge) return;
-      
-      if (trend === 'increasing') {
-        badge.textContent = '↑ Increasing';
-        badge.className = 'badge badge-danger';
-      } else if (trend === 'decreasing') {
-        badge.textContent = '↓ Decreasing';
-        badge.className = 'badge badge-success';
-      } else {
-        badge.textContent = '→ Stable';
-        badge.className = 'badge badge-info';
-      }
-    }
-    
-    function renderTimelineChart(data) {
-      const chart = document.getElementById('analyticsTimelineChart');
-      if (!chart || !data.length) {
-        chart.innerHTML = '<p style="text-align:center;color:#94a3b8;width:100%;">No data available</p>';
-        return;
-      }
-      
-      const maxVal = Math.max(...data.map(d => d.value), 1);
-      let html = '';
-      
-      data.forEach(item => {
-        const height = Math.max(5, (item.value / maxVal) * 100);
-        const color = item.value > 5 ? '#ef4444' : item.value > 2 ? '#f59e0b' : '#10b981';
-        
-        html += '<div style="display:flex;flex-direction:column;align-items:center;min-width:30px;">';
-        html += '<div style="width:100%;background:' + color + ';height:' + height + '%;border-radius:4px 4px 0 0;transition:height 0.3s;min-height:5px;" title="' + item.value + '"></div>';
-        html += '<div style="font-size:10px;color:#94a3b8;margin-top:4px;white-space:nowrap;">' + item.label.split(' ')[1] + '</div>';
-        html += '</div>';
-      });
-      
-      chart.innerHTML = html;
-    }
-    
-    function renderByTypeChart(byType) {
-      const container = document.getElementById('analyticsByType');
-      const types = Object.entries(byType);
-      
-      if (types.length === 0) {
-        container.innerHTML = '<p style="text-align:center;color:#10b981;"><i class="fas fa-check-circle"></i> No threats detected</p>';
-        return;
-      }
-      
-      const total = types.reduce((a, [_, v]) => a + v, 0);
-      const colors = ['#ef4444', '#f59e0b', '#3b82f6', '#10b981', '#a855f7', '#ec4899'];
-      
-      let html = '';
-      types.forEach(([type, count], i) => {
-        const pct = Math.round((count / total) * 100);
-        const color = colors[i % colors.length];
-        
-        html += '<div style="margin-bottom:12px;">';
-        html += '<div style="display:flex;justify-content:space-between;margin-bottom:4px;">';
-        html += '<span>' + type + '</span><span style="color:#94a3b8;">' + count + ' (' + pct + '%)</span>';
-        html += '</div>';
-        html += '<div style="background:#1e293b;border-radius:4px;height:8px;overflow:hidden;">';
-        html += '<div style="background:' + color + ';width:' + pct + '%;height:100%;transition:width 0.5s;"></div>';
-        html += '</div></div>';
-      });
-      
-      container.innerHTML = html;
-    }
-    
-    function renderBySeverityChart(bySeverity) {
-      const container = document.getElementById('analyticsBySeverity');
-      const severities = [
-        { key: 'critical', label: 'Critical', color: '#ef4444' },
-        { key: 'high', label: 'High', color: '#f97316' },
-        { key: 'medium', label: 'Medium', color: '#f59e0b' },
-        { key: 'low', label: 'Low', color: '#10b981' }
-      ];
-      
-      const total = Object.values(bySeverity).reduce((a, b) => a + b, 0) || 1;
-      
-      let html = '';
-      severities.forEach(sev => {
-        const count = bySeverity[sev.key] || 0;
-        const pct = Math.round((count / total) * 100);
-        
-        html += '<div style="margin-bottom:12px;">';
-        html += '<div style="display:flex;justify-content:space-between;margin-bottom:4px;">';
-        html += '<span style="color:' + sev.color + ';">' + sev.label + '</span>';
-        html += '<span style="color:#94a3b8;">' + count + ' (' + pct + '%)</span>';
-        html += '</div>';
-        html += '<div style="background:#1e293b;border-radius:4px;height:8px;overflow:hidden;">';
-        html += '<div style="background:' + sev.color + ';width:' + pct + '%;height:100%;transition:width 0.5s;"></div>';
-        html += '</div></div>';
-      });
-      
-      container.innerHTML = html;
-    }
-    
-    function renderTopBlocked(topBlocked) {
-      const tbody = document.getElementById('analyticsTopBlockedBody');
-      
-      if (topBlocked.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:#10b981;"><i class="fas fa-check-circle"></i> No blocks recorded</td></tr>';
-        return;
-      }
-      
-      const total = topBlocked.reduce((a, b) => a + b.count, 0);
-      
-      let html = '';
-      topBlocked.forEach((item, i) => {
-        const pct = Math.round((item.count / total) * 100);
-        html += '<tr>';
-        html += '<td><i class="fas fa-user-slash" style="color:#ef4444;margin-right:8px;"></i>' + item.ip + '</td>';
-        html += '<td>' + item.count + '</td>';
-        html += '<td>';
-        html += '<div style="display:flex;align-items:center;gap:8px;">';
-        html += '<div style="flex:1;background:#1e293b;border-radius:4px;height:6px;overflow:hidden;">';
-        html += '<div style="background:#ef4444;width:' + pct + '%;height:100%;"></div>';
-        html += '</div>';
-        html += '<span style="color:#94a3b8;min-width:40px;">' + pct + '%</span>';
-        html += '</div></td>';
-        html += '</tr>';
-      });
-      
-      tbody.innerHTML = html;
-    }
-
-    // ========== FIM Functions ==========
-    let fimData = { status: {}, alerts: [] };
-    
-    async function refreshFIM() {
-      try {
-        const [status, alerts] = await Promise.all([
-          fetch('/api/fim/status').then(r => r.json()),
-          fetch('/api/fim/alerts').then(r => r.json())
-        ]);
-        
-        fimData = { status, alerts };
+        responseData = { stats, playbooks, incidents };
         
         // Update stats
-        const fileCount = Object.keys(status.baseline || {}).length;
-        document.getElementById('fimFileCount').textContent = fileCount;
+        document.getElementById('responseIncidents').textContent = stats.totalIncidents || 0;
+        document.getElementById('responseBlocked').textContent = stats.autoBlocked || 0;
+        document.getElementById('responseAlerts').textContent = stats.alertsSent || 0;
+        document.getElementById('responseActiveBlocks').textContent = stats.activeBlocks || 0;
         
-        // Last check time
-        if (status.lastCheck) {
-          document.getElementById('fimLastCheck').textContent = new Date(status.lastCheck).toLocaleTimeString();
-        }
+        // Render playbooks
+        renderPlaybooks(playbooks);
         
-        // Alerts
-        const unackAlerts = alerts.filter(a => !a.acknowledged);
-        document.getElementById('fimAlertCount').textContent = unackAlerts.length;
-        
-        // Status indicator
-        const statusEl = document.getElementById('fimStatus');
-        if (unackAlerts.length > 0) {
-          statusEl.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Changes Detected';
-          statusEl.style.color = '#ef4444';
-        } else {
-          statusEl.innerHTML = '<i class="fas fa-shield-check"></i> Secure';
-          statusEl.style.color = '#10b981';
-        }
-        
-        // Alert badge
-        const badge = document.getElementById('fimAlertBadge');
-        if (unackAlerts.length > 0) {
-          badge.style.display = 'inline';
-          badge.textContent = unackAlerts.length;
-        } else {
-          badge.style.display = 'none';
-        }
-        
-        // Render alerts
-        renderFIMAlerts(alerts);
-        
-        // Render file list
-        renderFIMFiles(status.baseline || {});
+        // Render incidents
+        renderIncidents(incidents);
         
       } catch (err) {
-        console.error('FIM refresh error:', err);
+        console.error('AutoResponse refresh error:', err);
       }
     }
     
-    function renderFIMAlerts(alerts) {
-      const container = document.getElementById('fimAlertsList');
-      const unackAlerts = alerts.filter(a => !a.acknowledged);
-      
-      if (unackAlerts.length === 0) {
-        container.innerHTML = '<p style="text-align:center;color:#10b981;padding:40px;"><i class="fas fa-check-circle"></i> ไม่พบการเปลี่ยนแปลง - ระบบปลอดภัย</p>';
+    function renderPlaybooks(playbooks) {
+      const container = document.getElementById('responsePlaybooks');
+      if (!playbooks || Object.keys(playbooks).length === 0) {
+        container.innerHTML = '<p style="text-align:center;color:#94a3b8;">No playbooks configured</p>';
         return;
       }
       
       let html = '';
-      unackAlerts.forEach(alert => {
-        const typeColors = { added: '#10b981', modified: '#f59e0b', deleted: '#ef4444' };
-        const typeIcons = { added: 'plus-circle', modified: 'edit', deleted: 'trash' };
-        const color = typeColors[alert.type] || '#f59e0b';
-        const icon = typeIcons[alert.type] || 'exclamation-triangle';
+      Object.entries(playbooks).forEach(([name, pb]) => {
+        const severityColor = pb.severity === 'critical' ? '#ef4444' : pb.severity === 'high' ? '#f59e0b' : '#3b82f6';
         
-        html += '<div class="log-entry" style="border-left:3px solid ' + color + ';">';
-        html += '<div style="display:flex;justify-content:space-between;align-items:center;">';
-        html += '<span><i class="fas fa-' + icon + '" style="color:' + color + ';margin-right:8px;"></i>' + alert.path + '</span>';
-        html += '<span class="badge" style="background:' + color + ';">' + alert.type.toUpperCase() + '</span>';
+        html += '<div style="padding:15px;background:#1e293b;border-radius:8px;border-left:3px solid ' + severityColor + ';">';
+        html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">';
+        html += '<strong>' + name.replace(/-/g, ' ').toUpperCase() + '</strong>';
+        html += '<span class="badge" style="background:' + (pb.enabled ? '#10b981' : '#64748b') + ';">' + (pb.enabled ? 'Active' : 'Disabled') + '</span>';
         html += '</div>';
-        html += '<div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;">';
-        html += '<span style="color:#94a3b8;font-size:12px;">' + new Date(alert.detectedAt).toLocaleString() + '</span>';
-        html += '<button class="btn btn-sm" onclick="acknowledgeFIMAlert(\'' + alert.path + '\')"><i class="fas fa-check"></i> Acknowledge</button>';
+        html += '<div style="color:#94a3b8;font-size:12px;">';
+        html += '<span class="badge badge-secondary" style="margin-right:5px;">' + pb.severity + '</span>';
+        pb.actions.forEach(action => {
+          html += '<span class="badge" style="background:#334155;margin-right:3px;">' + action + '</span>';
+        });
         html += '</div></div>';
       });
       
       container.innerHTML = html;
     }
     
-    function renderFIMFiles(baseline) {
-      const tbody = document.getElementById('fimFilesBody');
-      const files = Object.keys(baseline);
-      
-      if (files.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:#94a3b8;">No baseline created yet. Click "Create Baseline" to start.</td></tr>';
+    function renderIncidents(incidents) {
+      const container = document.getElementById('responseIncidentsList');
+      if (!incidents || incidents.length === 0) {
+        container.innerHTML = '<p style="text-align:center;color:#10b981;padding:40px;"><i class="fas fa-check-circle"></i> No incidents recorded</p>';
         return;
       }
       
       let html = '';
-      files.forEach(path => {
-        const hash = baseline[path];
-        html += '<tr>';
-        html += '<td><i class="fas fa-file" style="color:#3b82f6;margin-right:8px;"></i>' + path + '</td>';
-        html += '<td style="font-family:monospace;font-size:11px;color:#94a3b8;">' + hash.substring(0, 16) + '...</td>';
-        html += '<td><span class="badge badge-success">Monitored</span></td>';
-        html += '</tr>';
+      incidents.forEach(inc => {
+        const severityColor = inc.severity === 'critical' ? '#ef4444' : inc.severity === 'high' ? '#f59e0b' : '#3b82f6';
+        
+        html += '<div class="log-entry" style="border-left:3px solid ' + severityColor + ';">';
+        html += '<div style="display:flex;justify-content:space-between;align-items:center;">';
+        html += '<span><i class="fas fa-exclamation-triangle" style="color:' + severityColor + ';margin-right:8px;"></i>';
+        html += '<strong>' + inc.type + '</strong></span>';
+        html += '<span class="badge" style="background:' + severityColor + ';">' + inc.severity + '</span>';
+        html += '</div>';
+        html += '<div style="margin-top:5px;color:#94a3b8;font-size:12px;">';
+        html += '<span style="margin-right:15px;"><i class="fas fa-clock"></i> ' + new Date(inc.timestamp).toLocaleString('th-TH') + '</span>';
+        if (inc.ip) html += '<span><i class="fas fa-network-wired"></i> ' + inc.ip + '</span>';
+        html += '</div>';
+        html += '<div style="margin-top:5px;">';
+        inc.actions.forEach(a => {
+          const icon = a.success ? 'check' : 'times';
+          const color = a.success ? '#10b981' : '#ef4444';
+          html += '<span style="color:' + color + ';margin-right:10px;font-size:12px;"><i class="fas fa-' + icon + '"></i> ' + a.action + '</span>';
+        });
+        html += '</div></div>';
       });
       
-      tbody.innerHTML = html;
+      container.innerHTML = html;
     }
     
-    async function fimCheck() {
+    // ========== Security Score Functions ==========
+    let scoreData = { overall: 0, grade: '-', categories: {}, recommendations: [], complianceStatus: {} };
+    
+    async function refreshScore() {
       try {
-        showNotification('Checking file integrity...', 'info');
-        const result = await fetch('/api/fim/check', { method: 'POST' }).then(r => r.json());
-        showNotification('File integrity check complete. Changes: ' + (result.changes?.length || 0), result.changes?.length > 0 ? 'warning' : 'success');
-        refreshFIM();
+        const [score, benchmark] = await Promise.all([
+          fetch('/api/score').then(r => r.json()),
+          fetch('/api/score/benchmark').then(r => r.json())
+        ]);
+        
+        scoreData = score;
+        
+        // Animate score value
+        animateValue(document.getElementById('scoreValue'), 0, score.overall, 1500);
+        
+        // Update gauge
+        updateScoreGauge(score.overall);
+        
+        // Update grade
+        const gradeColor = score.overall >= 80 ? '#10b981' : score.overall >= 60 ? '#f59e0b' : '#ef4444';
+        const gradeEl = document.getElementById('scoreGrade');
+        gradeEl.textContent = score.grade;
+        gradeEl.style.color = gradeColor;
+        document.getElementById('scoreValue').style.color = gradeColor;
+        
+        // Update benchmark
+        document.getElementById('scoreBenchmark').textContent = 
+          'Percentile: ' + benchmark.percentile + '% | ' + benchmark.comparison;
+        
+        // Render categories
+        renderScoreCategories(score.categories);
+        
+        // Render compliance
+        renderCompliance(score.complianceStatus);
+        
+        // Render recommendations
+        renderScoreRecommendations(score.recommendations);
+        
       } catch (err) {
-        showNotification('Error checking files', 'error');
+        console.error('Score refresh error:', err);
       }
     }
     
-    async function fimCreateBaseline() {
+    function updateScoreGauge(score) {
+      const arc = document.getElementById('scoreArc');
+      if (!arc) return;
+      
+      const maxOffset = 283;
+      const offset = maxOffset - (score / 100 * maxOffset);
+      
+      const color = score >= 80 ? '#10b981' : score >= 60 ? '#f59e0b' : '#ef4444';
+      arc.style.stroke = color;
+      arc.style.strokeDashoffset = offset;
+    }
+    
+    function renderScoreCategories(categories) {
+      const container = document.getElementById('scoreCategoriesList');
+      if (!categories || Object.keys(categories).length === 0) {
+        container.innerHTML = '<p style="text-align:center;color:#94a3b8;">No data</p>';
+        return;
+      }
+      
+      let html = '';
+      Object.entries(categories).forEach(([name, cat]) => {
+        const color = cat.score >= 80 ? '#10b981' : cat.score >= 60 ? '#f59e0b' : '#ef4444';
+        const displayName = name.replace(/([A-Z])/g, ' $1').trim();
+        
+        html += '<div style="margin-bottom:15px;">';
+        html += '<div style="display:flex;justify-content:space-between;margin-bottom:5px;">';
+        html += '<span style="text-transform:capitalize;">' + displayName + '</span>';
+        html += '<span style="color:' + color + ';font-weight:bold;">' + cat.score + '%</span>';
+        html += '</div>';
+        html += '<div style="background:#1e293b;border-radius:4px;height:8px;overflow:hidden;">';
+        html += '<div style="background:' + color + ';width:' + cat.score + '%;height:100%;transition:width 1s;"></div>';
+        html += '</div></div>';
+      });
+      
+      container.innerHTML = html;
+    }
+    
+    function renderCompliance(compliance) {
+      const container = document.getElementById('scoreCompliance');
+      if (!compliance || Object.keys(compliance).length === 0) {
+        container.innerHTML = '<p style="text-align:center;color:#94a3b8;">No compliance data</p>';
+        return;
+      }
+      
+      let html = '';
+      Object.entries(compliance).forEach(([id, comp]) => {
+        const color = comp.compliance >= 80 ? '#10b981' : comp.compliance >= 50 ? '#f59e0b' : '#ef4444';
+        const statusIcon = comp.status === 'compliant' ? 'check-circle' : comp.status === 'partial' ? 'exclamation-triangle' : 'times-circle';
+        
+        html += '<div style="padding:15px;background:#1e293b;border-radius:8px;border-left:3px solid ' + color + ';">';
+        html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">';
+        html += '<strong>' + comp.name + '</strong>';
+        html += '<span class="badge" style="background:' + color + ';"><i class="fas fa-' + statusIcon + '"></i> ' + comp.compliance + '%</span>';
+        html += '</div>';
+        html += '<div style="color:#94a3b8;font-size:12px;">' + comp.passed + '/' + comp.total + ' checks passed</div>';
+        html += '</div>';
+      });
+      
+      container.innerHTML = html;
+    }
+    
+    function renderScoreRecommendations(recommendations) {
+      const container = document.getElementById('scoreRecommendations');
+      if (!recommendations || recommendations.length === 0) {
+        container.innerHTML = '<p style="text-align:center;color:#10b981;padding:40px;"><i class="fas fa-check-circle"></i> No recommendations - Great job!</p>';
+        return;
+      }
+      
+      let html = '';
+      recommendations.forEach(rec => {
+        const severityColor = rec.severity === 'critical' ? '#ef4444' : rec.severity === 'high' ? '#f59e0b' : rec.severity === 'medium' ? '#3b82f6' : '#10b981';
+        const icon = rec.severity === 'critical' ? 'skull' : rec.severity === 'high' ? 'exclamation-triangle' : 'info-circle';
+        
+        html += '<div class="log-entry" style="border-left:3px solid ' + severityColor + ';">';
+        html += '<div style="display:flex;justify-content:space-between;align-items:center;">';
+        html += '<span><i class="fas fa-' + icon + '" style="color:' + severityColor + ';margin-right:8px;"></i>';
+        html += '<strong>' + rec.title + '</strong></span>';
+        html += '<span class="badge" style="background:' + severityColor + ';">' + rec.severity + '</span>';
+        html += '</div>';
+        html += '<div style="margin-top:8px;color:#94a3b8;">' + rec.description + '</div>';
+        html += '</div>';
+      });
+      
+      container.innerHTML = html;
+    }
+    
+    async function recalculateScore() {
+      const btn = event.target;
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Calculating...';
+      
       try {
-        showNotification('Creating baseline...', 'info');
-        const result = await fetch('/api/fim/baseline', { method: 'POST' }).then(r => r.json());
-        showNotification('Baseline created for ' + result.fileCount + ' files', 'success');
-        refreshFIM();
+        await fetch('/api/score/recalculate', { method: 'POST' });
+        await refreshScore();
       } catch (err) {
-        showNotification('Error creating baseline', 'error');
+        alert('Error: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-sync"></i> Recalculate';
       }
     }
     
-    async function acknowledgeFIMAlert(path) {
-      try {
-        await fetch('/api/fim/acknowledge', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ path })
-        });
-        showNotification('Alert acknowledged', 'success');
-        refreshFIM();
-      } catch (err) {
-        showNotification('Error acknowledging alert', 'error');
-      }
-    }
+    // Update showPage for new pages
+    const __origShowPage = showPage;
+    showPage = function(page) {
+      __origShowPage(page);
+      
+      if (page === 'intel') refreshIntel();
+      if (page === 'autoresponse') refreshAutoResponse();
+      if (page === 'score') refreshScore();
+    };
+
+
 
 
   </script>
-</body>
-</html>
-
-  <!-- AI Insights Page -->
-  <div id="aiPage" class="page" style="display:none;">
+  <div id="aiPage" class="content" style="display:none;">
     <h2><i class="fas fa-brain"></i> AI Security Insights</h2>
     <p style="color:#94a3b8;margin-bottom:20px;">🤖 ระบบ AI วิเคราะห์พฤติกรรมผิดปกติและทำนายภัยคุกคาม</p>
     
@@ -3904,7 +3376,7 @@
   </div>
 
   <!-- File Integrity Monitor Page -->
-  <div id="fimPage" class="page" style="display:none;">
+  <div id="fimPage" class="content" style="display:none;">
     <h2><i class="fas fa-file-shield"></i> File Integrity Monitor</h2>
     <p style="color:#94a3b8;margin-bottom:20px;">🔒 ตรวจสอบการเปลี่ยนแปลงไฟล์สำคัญของระบบ</p>
     
@@ -4002,7 +3474,7 @@
   </div>
 
   <!-- Analytics Page -->
-  <div id="analyticsPage" class="page" style="display:none;">
+  <div id="analyticsPage" class="content" style="display:none;">
     <h2><i class="fas fa-chart-area"></i> Historical Analytics</h2>
     <p style="color:#94a3b8;margin-bottom:20px;">📊 วิเคราะห์ข้อมูลความปลอดภัยย้อนหลัง</p>
     
@@ -4103,6 +3575,187 @@
             <tr><td colspan="3" style="text-align:center;color:#94a3b8;">Loading...</td></tr>
           </tbody>
         </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Threat Intelligence Page -->
+  <div id="intelPage" class="content" style="display:none;">
+    <h2><i class="fas fa-globe"></i> Threat Intelligence</h2>
+    <p style="color:#94a3b8;margin-bottom:20px;">🌍 Global threat intelligence feeds & IP reputation</p>
+    
+    <!-- Intel Stats -->
+    <div class="grid-3" style="margin-bottom:20px;">
+      <div class="card stat-card">
+        <div class="stat-icon" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8);">
+          <i class="fas fa-database"></i>
+        </div>
+        <div class="stat-info">
+          <h3 id="intelTotalIPs">0</h3>
+          <p>IPs in Database</p>
+        </div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-icon" style="background:linear-gradient(135deg,#ef4444,#b91c1c);">
+          <i class="fas fa-skull-crossbones"></i>
+        </div>
+        <div class="stat-info">
+          <h3 id="intelMaliciousIPs">0</h3>
+          <p>Known Malicious</p>
+        </div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-icon" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9);">
+          <i class="fas fa-rss"></i>
+        </div>
+        <div class="stat-info">
+          <h3 id="intelFeedsActive">0</h3>
+          <p>Active Feeds</p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- IP Check -->
+    <div class="card" style="margin-bottom:20px;">
+      <h3 style="margin-bottom:15px;"><i class="fas fa-search"></i> IP Reputation Check</h3>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <input type="text" id="intelCheckIP" placeholder="Enter IP address..." 
+          style="flex:1;min-width:200px;padding:10px;border:1px solid #334155;border-radius:8px;background:#1e293b;color:white;">
+        <button class="btn btn-primary" onclick="checkIPReputation()">
+          <i class="fas fa-search"></i> Check
+        </button>
+      </div>
+      <div id="intelCheckResult" style="margin-top:15px;display:none;"></div>
+    </div>
+    
+    <!-- Top Threats -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;">
+        <h3><i class="fas fa-skull"></i> Top Threats</h3>
+        <button class="btn btn-secondary btn-sm" onclick="refreshIntel()">
+          <i class="fas fa-sync"></i> Refresh
+        </button>
+      </div>
+      <div id="intelTopThreats" style="max-height:400px;overflow-y:auto;">
+        <p style="text-align:center;color:#94a3b8;padding:40px;">Loading...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Auto Response Page -->
+  <div id="autoresponsePage" class="content" style="display:none;">
+    <h2><i class="fas fa-robot"></i> Auto Response</h2>
+    <p style="color:#94a3b8;margin-bottom:20px;">🤖 Automated incident response & playbooks</p>
+    
+    <!-- Response Stats -->
+    <div class="grid-4" style="margin-bottom:20px;">
+      <div class="card stat-card">
+        <div class="stat-icon" style="background:linear-gradient(135deg,#10b981,#059669);">
+          <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="stat-info">
+          <h3 id="responseIncidents">0</h3>
+          <p>Total Incidents</p>
+        </div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-icon" style="background:linear-gradient(135deg,#ef4444,#b91c1c);">
+          <i class="fas fa-ban"></i>
+        </div>
+        <div class="stat-info">
+          <h3 id="responseBlocked">0</h3>
+          <p>Auto-Blocked</p>
+        </div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-icon" style="background:linear-gradient(135deg,#f59e0b,#d97706);">
+          <i class="fas fa-bell"></i>
+        </div>
+        <div class="stat-info">
+          <h3 id="responseAlerts">0</h3>
+          <p>Alerts Sent</p>
+        </div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-icon" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9);">
+          <i class="fas fa-lock"></i>
+        </div>
+        <div class="stat-info">
+          <h3 id="responseActiveBlocks">0</h3>
+          <p>Active Blocks</p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Playbooks -->
+    <div class="card" style="margin-bottom:20px;">
+      <h3 style="margin-bottom:15px;"><i class="fas fa-book"></i> Playbooks</h3>
+      <div id="responsePlaybooks" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:15px;">
+        <p style="text-align:center;color:#94a3b8;">Loading...</p>
+      </div>
+    </div>
+    
+    <!-- Recent Incidents -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;">
+        <h3><i class="fas fa-history"></i> Recent Incidents</h3>
+        <button class="btn btn-secondary btn-sm" onclick="refreshAutoResponse()">
+          <i class="fas fa-sync"></i> Refresh
+        </button>
+      </div>
+      <div id="responseIncidentsList" style="max-height:400px;overflow-y:auto;">
+        <p style="text-align:center;color:#94a3b8;padding:40px;">Loading...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Security Score Page -->
+  <div id="scorePage" class="content" style="display:none;">
+    <h2><i class="fas fa-shield-check"></i> Security Score</h2>
+    <p style="color:#94a3b8;margin-bottom:20px;">📊 Comprehensive security assessment & compliance</p>
+    
+    <!-- Overall Score -->
+    <div class="card" style="margin-bottom:20px;text-align:center;padding:40px;">
+      <div id="scoreGauge" style="position:relative;width:200px;height:100px;margin:0 auto 20px;">
+        <svg viewBox="0 0 200 100" style="width:100%;height:100%;">
+          <path d="M 10 100 A 90 90 0 0 1 190 100" stroke="#334155" stroke-width="15" fill="none"/>
+          <path id="scoreArc" d="M 10 100 A 90 90 0 0 1 190 100" stroke="#10b981" stroke-width="15" fill="none" stroke-dasharray="283" stroke-dashoffset="283"/>
+        </svg>
+        <div style="position:absolute;bottom:10px;left:50%;transform:translateX(-50%);text-align:center;">
+          <span id="scoreValue" style="font-size:48px;font-weight:bold;color:#10b981;">0</span>
+          <span style="font-size:24px;color:#94a3b8;">/100</span>
+        </div>
+      </div>
+      <div id="scoreGrade" style="font-size:36px;font-weight:bold;color:#10b981;margin-bottom:10px;">-</div>
+      <div id="scoreBenchmark" style="color:#94a3b8;">Calculating...</div>
+    </div>
+    
+    <!-- Category Scores -->
+    <div class="card" style="margin-bottom:20px;">
+      <h3 style="margin-bottom:15px;"><i class="fas fa-list-check"></i> Category Scores</h3>
+      <div id="scoreCategoriesList">
+        <p style="text-align:center;color:#94a3b8;">Loading...</p>
+      </div>
+    </div>
+    
+    <!-- Compliance Status -->
+    <div class="card" style="margin-bottom:20px;">
+      <h3 style="margin-bottom:15px;"><i class="fas fa-certificate"></i> Compliance Status</h3>
+      <div id="scoreCompliance" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:15px;">
+        <p style="text-align:center;color:#94a3b8;">Loading...</p>
+      </div>
+    </div>
+    
+    <!-- Recommendations -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;">
+        <h3><i class="fas fa-lightbulb"></i> Recommendations</h3>
+        <button class="btn btn-primary btn-sm" onclick="recalculateScore()">
+          <i class="fas fa-sync"></i> Recalculate
+        </button>
+      </div>
+      <div id="scoreRecommendations">
+        <p style="text-align:center;color:#94a3b8;padding:40px;">Loading...</p>
       </div>
     </div>
   </div>
