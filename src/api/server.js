@@ -9,6 +9,7 @@ const ThreatEngine = require('../core/ThreatEngine');
 const SIEMEngine = require('../core/SIEMEngine');
 const MultiServerManager = require('../core/MultiServerManager');
 const AlertNotifier = require('../core/AlertNotifier');
+const ComplianceReportGenerator = require('../core/ComplianceReportGenerator');
 
 const app = express();
 const server = http.createServer(app);
@@ -22,6 +23,7 @@ siemEngine.startMonitoring(30000);
 siemEngine.on('alert', (alert) => { broadcast('siem:alert', alert); console.log('[SIEM Alert] ' + alert.severity.toUpperCase() + ': ' + alert.ruleName); });
 const serverManager = new MultiServerManager();
 const alertNotifier = new AlertNotifier();
+const complianceReports = new ComplianceReportGenerator();
 serverManager.startHealthCheck(60000);
 serverManager.on('server:offline', (server) => { broadcast('server:offline', server); console.log('[MultiServer] Server offline: ' + server.name); });
 
@@ -819,6 +821,46 @@ app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, '../dashboard/public/index.html'));
 });
 
+// ============ COMPLIANCE REPORTS API ============
+
+app.get('/api/compliance/frameworks', (req, res) => {
+  res.json({ success: true, frameworks: complianceReports.getFrameworks() });
+});
+
+app.post('/api/compliance/generate', async (req, res) => {
+  try {
+    const { framework, options } = req.body;
+    if (!framework) return res.status(400).json({ error: 'Framework required' });
+    const result = await complianceReports.generateReport(framework, options || {});
+    res.json(result);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get('/api/compliance/reports', (req, res) => {
+  const limit = parseInt(req.query.limit) || 50;
+  res.json({ success: true, reports: complianceReports.getReports(limit) });
+});
+
+app.get('/api/compliance/reports/:id', (req, res) => {
+  const report = complianceReports.getReport(req.params.id);
+  if (!report) return res.status(404).json({ error: 'Not found' });
+  res.json({ success: true, report });
+});
+
+app.delete('/api/compliance/reports/:id', (req, res) => {
+  const success = complianceReports.deleteReport(req.params.id);
+  res.json({ success, message: success ? 'Deleted' : 'Failed' });
+});
+
+app.get('/api/compliance/reports/:id/download', (req, res) => {
+  const htmlPath = path.join(complianceReports.reportsDir, `${req.params.id}.html`);
+  if (!fs.existsSync(htmlPath)) return res.status(404).json({ error: 'Not found' });
+  res.sendFile(htmlPath);
+});
+
+
 app.get('{/*path}', (req, res) => {
   if (!req.path.startsWith('/api/')) {
     res.sendFile(path.join(__dirname, '../dashboard/public/index.html'));
@@ -844,3 +886,4 @@ server.listen(PORT, '0.0.0.0', () => {
 ╚══════════════════════════════════════════════════════════════╝
   `);
 });
+
