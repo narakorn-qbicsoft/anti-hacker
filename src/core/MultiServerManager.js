@@ -14,6 +14,12 @@ class MultiServerManager extends EventEmitter {
   constructor() {
     super();
     this.dataDir = path.join(__dirname, '../../data/servers');
+    
+    // Create directory FIRST before any file operations
+    if (!fs.existsSync(this.dataDir)) {
+      fs.mkdirSync(this.dataDir, { recursive: true });
+    }
+    
     this.servers = new Map();
     this.agentKey = this.generateAgentKey();
     this.stats = {
@@ -24,10 +30,6 @@ class MultiServerManager extends EventEmitter {
       totalAlerts: 0,
       lastSync: null
     };
-    
-    if (!fs.existsSync(this.dataDir)) {
-      fs.mkdirSync(this.dataDir, { recursive: true });
-    }
     
     this.loadServers();
     console.log('[MultiServer] Multi-Server Manager initialized');

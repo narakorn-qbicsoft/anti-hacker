@@ -1,0 +1,125 @@
+{
+  "channels": {
+    "email": {
+      "enabled": false,
+      "type": "smtp",
+      "smtp": {
+        "host": "smtp.gmail.com",
+        "port": 587,
+        "secure": false,
+        "user": "",
+        "pass": ""
+      },
+      "from": "security@yourdomain.com",
+      "to": [
+        "admin@yourdomain.com"
+      ],
+      "cc": [],
+      "minSeverity": "medium"
+    },
+    "slack": {
+      "enabled": false,
+      "webhookUrl": "",
+      "channel": "#security-alerts",
+      "username": "ThreatShield",
+      "iconEmoji": ":shield:",
+      "minSeverity": "low"
+    },
+    "discord": {
+      "enabled": false,
+      "webhookUrl": "",
+      "username": "ThreatShield Security",
+      "avatarUrl": "",
+      "minSeverity": "low"
+    },
+    "line": {
+      "enabled": false,
+      "accessToken": "",
+      "minSeverity": "medium"
+    },
+    "telegram": {
+      "enabled": false,
+      "botToken": "",
+      "chatId": "",
+      "minSeverity": "low"
+    },
+    "webhook": {
+      "enabled": false,
+      "url": "",
+      "method": "POST",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "authType": "none",
+      "authToken": "",
+      "minSeverity": "low"
+    }
+  },
+  "rules": {
+    "rateLimit": {
+      "enabled": true,
+      "maxPerMinute": 10,
+      "maxPerHour": 100
+    },
+    "deduplication": {
+      "enabled": true,
+      "windowMinutes": 30
+    },
+    "batching": {
+      "enabled": false,
+      "intervalSeconds": 60,
+      "maxBatchSize": 10
+    },
+    "escalation": {
+      "enabled": true,
+      "rules": [
+        {
+          "severity": "critical",
+          "channels": [
+            "email",
+            "slack",
+            "telegram"
+          ],
+          "immediate": true
+        },
+        {
+          "severity": "high",
+          "channels": [
+            "slack",
+            "discord"
+          ],
+          "immediate": true
+        },
+        {
+          "severity": "medium",
+          "channels": [
+            "slack"
+          ],
+          "immediate": false
+        },
+        {
+          "severity": "low",
+          "channels": [
+            "discord"
+          ],
+          "immediate": false
+        }
+      ]
+    },
+    "quietHours": {
+      "enabled": false,
+      "start": "22:00",
+      "end": "08:00",
+      "timezone": "Asia/Bangkok",
+      "exceptSeverities": [
+        "critical"
+      ]
+    }
+  },
+  "templates": {
+    "default": {
+      "title": "�� Security Alert: {{severity}} - {{type}}",
+      "body": "**Alert Details**\n━━━━━━━━━━━━━━━━━━━━\n**Type:** {{type}}\n**Severity:** {{severity}}\n**Source:** {{source}}\n**Time:** {{timestamp}}\n\n**Description:**\n{{description}}\n\n**Details:**\n{{details}}\n\n━━━━━━━━━━━━━━━━━━━━\nThreatShield Security Platform"
+    }
+  }
+}

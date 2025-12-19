@@ -8,6 +8,7 @@ const { execSync } = require('child_process');
 const ThreatEngine = require('../core/ThreatEngine');
 const SIEMEngine = require('../core/SIEMEngine');
 const MultiServerManager = require('../core/MultiServerManager');
+const AlertNotifier = require('../core/AlertNotifier');
 
 const app = express();
 const server = http.createServer(app);
@@ -20,6 +21,7 @@ const siemEngine = new SIEMEngine();
 siemEngine.startMonitoring(30000);
 siemEngine.on('alert', (alert) => { broadcast('siem:alert', alert); console.log('[SIEM Alert] ' + alert.severity.toUpperCase() + ': ' + alert.ruleName); });
 const serverManager = new MultiServerManager();
+const alertNotifier = new AlertNotifier();
 serverManager.startHealthCheck(60000);
 serverManager.on('server:offline', (server) => { broadcast('server:offline', server); console.log('[MultiServer] Server offline: ' + server.name); });
 
@@ -764,6 +766,53 @@ app.get('/api/health', (req, res) => {
 });
 
 console.log('[API] Multi-Server APIs loaded');
+
+// ============ ALERT NOTIFIER API ============
+console.log('[API] Alert Notifier APIs loading...');
+
+// Get notification stats
+app.get('/api/notifications/stats', (req, res) => {
+  res.json(alertNotifier.getStats());
+});
+
+// Get notification config (masked)
+app.get('/api/notifications/config', (req, res) => {
+  res.json(alertNotifier.getConfig());
+});
+
+// Configure a channel
+app.put('/api/notifications/channels/:channel', (req, res) => {
+  const result = alertNotifier.configureChannel(req.params.channel, req.body);
+  res.json(result);
+});
+
+// Test a channel
+app.post('/api/notifications/channels/:channel/test', async (req, res) => {
+  try {
+    const result = await alertNotifier.testChannel(req.params.channel);
+    res.json(result);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Send manual alert
+app.post('/api/notifications/send', async (req, res) => {
+  try {
+    const result = await alertNotifier.sendAlert(req.body);
+    res.json(result);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Get notification history
+app.get('/api/notifications/history', (req, res) => {
+  const limit = parseInt(req.query.limit) || 50;
+  res.json(alertNotifier.history.slice(-limit).reverse());
+});
+
+console.log('[API] Alert Notifier APIs loaded');
 
 // ============ SERVE DASHBOARD ============
 app.get('/', (req, res) => {
