@@ -1132,6 +1132,79 @@
     }
 
 
+      /* ============ NEW FEATURES STYLES ============ */
+    #siemPage, #serversPage, #notificationsPage { display: none; }
+    #siemPage.active, #serversPage.active, #notificationsPage.active { display: block; }
+    
+    .severity-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 16px; margin: 8px 0; border-radius: 8px;
+      background: var(--bg-card); border-left: 4px solid;
+    }
+    .severity-item.severity-critical { border-color: #dc3545; background: rgba(220,53,69,0.1); }
+    .severity-item.severity-high { border-color: #fd7e14; background: rgba(253,126,20,0.1); }
+    .severity-item.severity-medium { border-color: #ffc107; background: rgba(255,193,7,0.1); }
+    .severity-item.severity-low { border-color: #28a745; background: rgba(40,167,69,0.1); }
+    .severity-item.severity-info { border-color: #17a2b8; background: rgba(23,162,184,0.1); }
+    .sev-label { font-weight: 600; text-transform: uppercase; font-size: 12px; }
+    .sev-count { font-weight: bold; font-size: 18px; }
+    
+    .alert-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px; margin: 8px 0; border-radius: 8px;
+      background: var(--bg-card); border-left: 4px solid var(--border);
+    }
+    .alert-item.critical { border-color: #dc3545; }
+    .alert-item.high { border-color: #fd7e14; }
+    .alert-item.medium { border-color: #ffc107; }
+    .alert-item.low { border-color: #28a745; }
+    .alert-icon { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.1); }
+    .alert-content { flex: 1; }
+    .alert-title { font-weight: 600; margin-bottom: 4px; }
+    .alert-time { font-size: 12px; color: var(--text-dim); }
+    
+    .server-card {
+      display: flex; align-items: center; gap: 16px;
+      padding: 16px; margin: 12px 0; border-radius: 12px;
+      background: var(--bg-card); border: 1px solid var(--border);
+      transition: all 0.2s;
+    }
+    .server-card:hover { transform: translateX(4px); border-color: var(--primary); }
+    .server-status-dot { width: 12px; height: 12px; border-radius: 50%; }
+    .server-status-dot.online { background: #28a745; box-shadow: 0 0 8px #28a745; }
+    .server-status-dot.offline { background: #dc3545; }
+    .server-status-dot.unknown { background: #6c757d; }
+    .server-info { flex: 1; }
+    .server-name { font-weight: 600; font-size: 16px; margin-bottom: 4px; }
+    .server-host { font-size: 13px; color: var(--text-dim); font-family: monospace; }
+    .server-metrics { display: flex; gap: 16px; }
+    .server-metrics .metric { font-size: 13px; color: var(--text-dim); }
+    .server-actions button { background: transparent; border: none; color: var(--text-dim); padding: 8px; cursor: pointer; border-radius: 8px; }
+    .server-actions button:hover { background: var(--bg-hover); color: var(--primary); }
+    
+    .channel-card {
+      display: flex; align-items: center; gap: 12px;
+      padding: 16px; margin: 8px 0; border-radius: 12px;
+      background: var(--bg-card); border: 1px solid var(--border);
+    }
+    .channel-card.enabled { border-color: #28a745; }
+    .channel-card.disabled { opacity: 0.6; }
+    .channel-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: var(--primary); color: white; font-size: 20px; }
+    .channel-info { flex: 1; }
+    .channel-name { font-weight: 600; }
+    .channel-status { font-size: 12px; color: var(--text-dim); }
+    .channel-stats { font-size: 14px; color: var(--text-dim); }
+    
+    .history-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px; border-bottom: 1px solid var(--border);
+    }
+    .history-time { font-size: 12px; color: var(--text-dim); min-width: 150px; }
+    .history-title { flex: 1; }
+    
+    .empty-state { text-align: center; padding: 40px; color: var(--text-dim); }
+    .loading { text-align: center; padding: 20px; color: var(--text-dim); }
+
   </style>
 </head>
 <body>
@@ -1207,6 +1280,18 @@
       <div class="nav-item" onclick="showPage('vuln')">
         <i class="fas fa-bug"></i>
         <span>Vulnerability</span>
+      </div>
+            <div class="nav-item" onclick="showPage('siem')">
+        <i class="fas fa-database"></i>
+        <span>SIEM</span>
+      </div>
+      <div class="nav-item" onclick="showPage('servers')">
+        <i class="fas fa-server"></i>
+        <span>Servers</span>
+      </div>
+      <div class="nav-item" onclick="showPage('notifications')">
+        <i class="fas fa-bell"></i>
+        <span>Notifications</span>
       </div>
       <div class="nav-item" onclick="showPage('settings')">
         <i class="fas fa-cog"></i>
@@ -4343,4 +4428,77 @@ document.querySelectorAll('a[data-page="vulns"]').forEach(el => {
 .btn-secondary:hover {
   background: #444;
 }
-</style>
+    /* ============ NEW FEATURES STYLES ============ */
+    #siemPage, #serversPage, #notificationsPage { display: none; }
+    #siemPage.active, #serversPage.active, #notificationsPage.active { display: block; }
+    
+    .severity-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 16px; margin: 8px 0; border-radius: 8px;
+      background: var(--bg-card); border-left: 4px solid;
+    }
+    .severity-item.severity-critical { border-color: #dc3545; background: rgba(220,53,69,0.1); }
+    .severity-item.severity-high { border-color: #fd7e14; background: rgba(253,126,20,0.1); }
+    .severity-item.severity-medium { border-color: #ffc107; background: rgba(255,193,7,0.1); }
+    .severity-item.severity-low { border-color: #28a745; background: rgba(40,167,69,0.1); }
+    .severity-item.severity-info { border-color: #17a2b8; background: rgba(23,162,184,0.1); }
+    .sev-label { font-weight: 600; text-transform: uppercase; font-size: 12px; }
+    .sev-count { font-weight: bold; font-size: 18px; }
+    
+    .alert-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px; margin: 8px 0; border-radius: 8px;
+      background: var(--bg-card); border-left: 4px solid var(--border);
+    }
+    .alert-item.critical { border-color: #dc3545; }
+    .alert-item.high { border-color: #fd7e14; }
+    .alert-item.medium { border-color: #ffc107; }
+    .alert-item.low { border-color: #28a745; }
+    .alert-icon { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.1); }
+    .alert-content { flex: 1; }
+    .alert-title { font-weight: 600; margin-bottom: 4px; }
+    .alert-time { font-size: 12px; color: var(--text-dim); }
+    
+    .server-card {
+      display: flex; align-items: center; gap: 16px;
+      padding: 16px; margin: 12px 0; border-radius: 12px;
+      background: var(--bg-card); border: 1px solid var(--border);
+      transition: all 0.2s;
+    }
+    .server-card:hover { transform: translateX(4px); border-color: var(--primary); }
+    .server-status-dot { width: 12px; height: 12px; border-radius: 50%; }
+    .server-status-dot.online { background: #28a745; box-shadow: 0 0 8px #28a745; }
+    .server-status-dot.offline { background: #dc3545; }
+    .server-status-dot.unknown { background: #6c757d; }
+    .server-info { flex: 1; }
+    .server-name { font-weight: 600; font-size: 16px; margin-bottom: 4px; }
+    .server-host { font-size: 13px; color: var(--text-dim); font-family: monospace; }
+    .server-metrics { display: flex; gap: 16px; }
+    .server-metrics .metric { font-size: 13px; color: var(--text-dim); }
+    .server-actions button { background: transparent; border: none; color: var(--text-dim); padding: 8px; cursor: pointer; border-radius: 8px; }
+    .server-actions button:hover { background: var(--bg-hover); color: var(--primary); }
+    
+    .channel-card {
+      display: flex; align-items: center; gap: 12px;
+      padding: 16px; margin: 8px 0; border-radius: 12px;
+      background: var(--bg-card); border: 1px solid var(--border);
+    }
+    .channel-card.enabled { border-color: #28a745; }
+    .channel-card.disabled { opacity: 0.6; }
+    .channel-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: var(--primary); color: white; font-size: 20px; }
+    .channel-info { flex: 1; }
+    .channel-name { font-weight: 600; }
+    .channel-status { font-size: 12px; color: var(--text-dim); }
+    .channel-stats { font-size: 14px; color: var(--text-dim); }
+    
+    .history-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px; border-bottom: 1px solid var(--border);
+    }
+    .history-time { font-size: 12px; color: var(--text-dim); min-width: 150px; }
+    .history-title { flex: 1; }
+    
+    .empty-state { text-align: center; padding: 40px; color: var(--text-dim); }
+    .loading { text-align: center; padding: 20px; color: var(--text-dim); }
+
+  </style>

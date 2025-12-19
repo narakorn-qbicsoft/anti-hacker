@@ -1,6 +1,116 @@
 {
   "alerts": [
     {
+      "id": "ALERT-1766116124354-acvy",
+      "timestamp": "2025-12-19T03:48:44.354Z",
+      "ruleId": "IP_BANNED",
+      "ruleName": "IP Banned by Fail2ban",
+      "severity": "medium",
+      "category": "security",
+      "eventCount": 3,
+      "sourceIPs": [
+        "91.244.197.175",
+        "62.60.131.157",
+        "129.212.185.91"
+      ],
+      "users": [],
+      "groupInfo": null,
+      "evidence": [
+        {
+          "timestamp": "2025-12-19T03:48:39.879Z",
+          "message": "Banned 91.244.197.175 in jail sshd",
+          "source": "fail2ban"
+        },
+        {
+          "timestamp": "2025-12-19T03:48:31.851Z",
+          "message": "Banned 62.60.131.157 in jail sshd",
+          "source": "fail2ban"
+        },
+        {
+          "timestamp": "2025-12-19T03:47:59.617Z",
+          "message": "Banned 129.212.185.91 in jail sshd",
+          "source": "fail2ban"
+        }
+      ],
+      "status": "new",
+      "acknowledged": false
+    },
+    {
+      "id": "ALERT-1766116038147-opqr",
+      "timestamp": "2025-12-19T03:47:18.147Z",
+      "ruleId": "IP_BANNED",
+      "ruleName": "IP Banned by Fail2ban",
+      "severity": "medium",
+      "category": "security",
+      "eventCount": 2,
+      "sourceIPs": [
+        "45.135.232.92",
+        "193.46.255.217"
+      ],
+      "users": [],
+      "groupInfo": null,
+      "evidence": [
+        {
+          "timestamp": "2025-12-19T03:47:17.150Z",
+          "message": "Banned 45.135.232.92 in jail sshd",
+          "source": "fail2ban"
+        },
+        {
+          "timestamp": "2025-12-19T03:47:03.118Z",
+          "message": "Banned 193.46.255.217 in jail sshd",
+          "source": "fail2ban"
+        }
+      ],
+      "status": "new",
+      "acknowledged": false
+    },
+    {
+      "id": "ALERT-1766115497546-dnb8",
+      "timestamp": "2025-12-19T03:38:17.546Z",
+      "ruleId": "IP_BANNED",
+      "ruleName": "IP Banned by Fail2ban",
+      "severity": "medium",
+      "category": "security",
+      "eventCount": 1,
+      "sourceIPs": [
+        "129.212.185.91"
+      ],
+      "users": [],
+      "groupInfo": null,
+      "evidence": [
+        {
+          "timestamp": "2025-12-19T03:37:48.595Z",
+          "message": "Banned 129.212.185.91 in jail sshd",
+          "source": "fail2ban"
+        }
+      ],
+      "status": "new",
+      "acknowledged": false
+    },
+    {
+      "id": "ALERT-1766115347633-6vjc",
+      "timestamp": "2025-12-19T03:35:47.633Z",
+      "ruleId": "IP_BANNED",
+      "ruleName": "IP Banned by Fail2ban",
+      "severity": "medium",
+      "category": "security",
+      "eventCount": 1,
+      "sourceIPs": [
+        "91.202.233.33"
+      ],
+      "users": [],
+      "groupInfo": null,
+      "evidence": [
+        {
+          "timestamp": "2025-12-19T03:35:43.328Z",
+          "message": "Banned 91.202.233.33 in jail sshd",
+          "source": "fail2ban"
+        }
+      ],
+      "status": "new",
+      "acknowledged": false
+    },
+    {
       "id": "ALERT-1766115047339-w896",
       "timestamp": "2025-12-19T03:30:47.339Z",
       "ruleId": "IP_BANNED",
@@ -3187,22 +3297,22 @@
     }
   ],
   "stats": {
-    "totalEvents": 457178,
+    "totalEvents": 468750,
     "eventsBySource": {
-      "fail2ban": 58177,
-      "nginx-access": 193606,
-      "nginx-error": 177831,
-      "dpkg": 27564
+      "fail2ban": 60418,
+      "nginx-access": 199705,
+      "nginx-error": 180227,
+      "dpkg": 28400
     },
     "eventsBySeverity": {
       "critical": 627,
-      "high": 66362,
-      "medium": 188252,
-      "low": 128808,
-      "info": 73129
+      "high": 69796,
+      "medium": 190990,
+      "low": 131201,
+      "info": 76136
     },
-    "alertsGenerated": 134,
-    "correlationsMatched": 134
+    "alertsGenerated": 138,
+    "correlationsMatched": 138
   },
-  "lastSaved": "2025-12-19T03:31:17.231Z"
+  "lastSaved": "2025-12-19T03:50:44.722Z"
 }
