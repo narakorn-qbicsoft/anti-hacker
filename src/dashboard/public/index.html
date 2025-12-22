@@ -486,6 +486,7 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       overflow: hidden;
+      padding: 24px;
     }
     
     .card-header {
@@ -3773,7 +3774,7 @@
     
     <!-- Top Threats -->
     <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
         <h3><i class="fas fa-skull"></i> Top Threats</h3>
         <button class="btn btn-secondary btn-sm" onclick="refreshIntel()">
           <i class="fas fa-sync"></i> Refresh
@@ -3840,7 +3841,7 @@
     
     <!-- Recent Incidents -->
     <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
         <h3><i class="fas fa-history"></i> Recent Incidents</h3>
         <button class="btn btn-secondary btn-sm" onclick="refreshAutoResponse()">
           <i class="fas fa-sync"></i> Refresh
@@ -3891,7 +3892,7 @@
     
     <!-- Recommendations -->
     <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
         <h3><i class="fas fa-lightbulb"></i> Recommendations</h3>
         <button class="btn btn-primary btn-sm" onclick="recalculateScore()">
           <i class="fas fa-sync"></i> Recalculate
@@ -4038,13 +4039,13 @@
     
     <!-- Generated Reports List -->
     <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
         <h3><i class="fas fa-file-alt"></i> Generated Reports</h3>
         <button onclick="loadComplianceReports()" style="padding:8px 16px;background:#3b82f6;color:white;border:none;border-radius:6px;cursor:pointer;font-size:13px;">
           <i class="fas fa-sync"></i> Refresh
         </button>
       </div>
-      <div id="complianceReportsList" style="max-height:500px;overflow-y:auto;">
+      <div id="complianceReportsList" style="max-height:500px;overflow-y:auto;padding:10px;">
         <p style="text-align:center;color:#94a3b8;padding:20px;">Loading reports...</p>
       </div>
     </div>
