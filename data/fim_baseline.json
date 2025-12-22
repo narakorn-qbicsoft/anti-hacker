@@ -24,6 +24,9 @@
     "/etc/systemd/system/dbus-org.freedesktop.timesync1.service": "f7e5b08e61f52c3fd8fc9d3f96668cc12109499a3e4eb74f0e91cf068e7e063a",
     "/etc/systemd/system/default.target.wants/ollama.service": "e1c79690951475a9859fe7d71d8eff451f24dfe1e70b10c0d91d94de4c3c0516",
     "/etc/systemd/system/display-manager.service.wants/gpu-manager.service": "b6cc69b7a56ec1d29687d88bf36dde9930579e86dbc5208cf9747a68ac194591",
+    "/etc/systemd/system/election-api.service": "ba03376d1b6724b433ee9a40b8738e71a5eac8cfd083fd1e25795ea50a457218",
+    "/etc/systemd/system/election-http.service": "dd8b0a768b8cc41c3c82d641ed64f151717e427b12c077a358e59078f94e1545",
+    "/etc/systemd/system/election-survey.service": "571ad03e3eca08864c8d4cb6ebb9c0d1d5fac2765fb6b4cc8df15d3f16a3c5aa",
     "/etc/systemd/system/emergency.target.wants/grub-initrd-fallback.service": "1d01ee1b57f8301b01b1aa9cb10a0116608827a3e0c27a817b46024e8395d807",
     "/etc/systemd/system/final.target.wants/snapd.system-shutdown.service": "1b69a8fe7dffd24f7d8a5576062c536cc9f1626a21f0a1259c596f6777f1e39f",
     "/etc/systemd/system/getty.target.wants/getty@tty1.service": "6aa3ee077105e9af6979d4be40126af8db7ac402e8600b29390b8e7ff7505684",
@@ -46,6 +49,9 @@
     "/etc/systemd/system/multi-user.target.wants/dmesg.service": "9a9364d95eef682c52aa385851924ef5695625d7e93c7ee97f377e62e8133673",
     "/etc/systemd/system/multi-user.target.wants/docker.service": "a12d90fd03761bf79659a185c4a2c40e08934d7ada9e05130e64bd5eb4d634aa",
     "/etc/systemd/system/multi-user.target.wants/e2scrub_reap.service": "35405e2a877fe17ccf05c96db2e037a29605f8719ba3e4b2f1670c721aa7b5aa",
+    "/etc/systemd/system/multi-user.target.wants/election-api.service": "ba03376d1b6724b433ee9a40b8738e71a5eac8cfd083fd1e25795ea50a457218",
+    "/etc/systemd/system/multi-user.target.wants/election-http.service": "dd8b0a768b8cc41c3c82d641ed64f151717e427b12c077a358e59078f94e1545",
+    "/etc/systemd/system/multi-user.target.wants/election-survey.service": "571ad03e3eca08864c8d4cb6ebb9c0d1d5fac2765fb6b4cc8df15d3f16a3c5aa",
     "/etc/systemd/system/multi-user.target.wants/fail2ban.service": "1ce60983492b5059aea6ae74ac24b118ce00a18b40c3677d56ce3eba02551119",
     "/etc/systemd/system/multi-user.target.wants/grub-common.service": "d366345261aff78a0f2971968e0148500e990986cf10127d88abba50f8dc5a9a",
     "/etc/systemd/system/multi-user.target.wants/grub-initrd-fallback.service": "1d01ee1b57f8301b01b1aa9cb10a0116608827a3e0c27a817b46024e8395d807",
@@ -163,5 +169,5 @@
     "/etc/init.d/x11-common": "f3970ef5cc93144c5e91108aeb5cb64aa36a10de26bba0104ada8e2fb1fd7e17"
   },
   "alerts": [],
-  "lastUpdated": "2025-12-19T06:44:00.162Z"
+  "lastUpdated": "2025-12-22T15:12:15.172Z"
 }

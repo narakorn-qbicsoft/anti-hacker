@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>HIPAA - 12/22/2025</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;line-height:1.6;color:#1f2937;background:#f9fafb;padding:40px 20px}
+.container{max-width:1200px;margin:0 auto;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,0.1);border-radius:8px}
+.header{background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:#fff;padding:40px;border-radius:8px 8px 0 0}
+.header h1{font-size:32px;margin-bottom:8px}
+.score{padding:40px;text-align:center;background:linear-gradient(to bottom,#f0fdf4,#fff)}
+.score-circle{width:200px;height:200px;margin:0 auto 20px;border-radius:50%;background:conic-gradient(#10b981 360deg,#e5e7eb 0deg);display:flex;align-items:center;justify-content:center;position:relative}
+.score-circle::before{content:'';width:160px;height:160px;background:#fff;border-radius:50%;position:absolute}
+.score-value{font-size:48px;font-weight:700;color:#10b981;position:relative;z-index:1}
+.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding:30px 40px}
+.summary-card{padding:20px;border-radius:8px;border:2px solid #e5e7eb;text-align:center}
+.summary-card.compliant{border-color:#10b981;background:#f0fdf4}
+.summary-card.partial{border-color:#f59e0b;background:#fffbeb}
+.summary-card.non-compliant{border-color:#ef4444;background:#fef2f2}
+.summary-count{font-size:36px;font-weight:700;margin-bottom:4px}
+.content{padding:40px}
+.section-title{font-size:24px;font-weight:700;margin-bottom:20px;padding-bottom:10px;border-bottom:2px solid #e5e7eb}
+.requirement{background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;padding:20px;margin-bottom:16px;border-left:4px solid}
+.requirement.compliant{border-left-color:#10b981}
+.requirement.partial{border-left-color:#f59e0b}
+.requirement.non-compliant{border-left-color:#ef4444}
+.req-header{display:flex;justify-content:space-between;margin-bottom:12px}
+.req-status{display:inline-flex;gap:6px;padding:6px 12px;border-radius:20px;font-size:13px;font-weight:600;border:2px solid}
+.req-status.compliant{color:#10b981;border-color:#10b981}
+.req-status.partial{color:#f59e0b;border-color:#f59e0b}
+.evidence{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.evidence-badge{background:#dbeafe;color:#1e40af;padding:4px 12px;border-radius:12px;font-size:12px}
+.footer{background:#f3f4f6;padding:30px 40px;text-align:center;color:#6b7280;font-size:14px}
+</style></head><body>
+<div class="container">
+<div class="header"><h1>🛡️ HIPAA</h1><p>Compliance Report</p></div>
+<div class="score"><div class="score-circle"><div class="score-value">100%</div></div>
+<h2 style="color:#10b981;margin-bottom:8px">Overall Compliance Score</h2></div>
+<div class="summary">
+<div class="summary-card compliant"><div class="summary-count" style="color:#10b981">7</div><div>Compliant</div></div>
+<div class="summary-card partial"><div class="summary-count" style="color:#f59e0b">0</div><div>Partial</div></div>
+<div class="summary-card non-compliant"><div class="summary-count" style="color:#ef4444">0</div><div>Non-Compliant</div></div>
+<div class="summary-card"><div class="summary-count" style="color:#6b7280">1</div><div>N/A</div></div>
+</div>
+<div class="content"><h2 class="section-title">📋 Requirements</h2>
+<div class="requirement compliant">
+<div class="req-header"><span style="font-weight:600">ADMIN1</span>
+<span class="req-status compliant">✓ COMPLIANT</span></div>
+<div style="font-weight:600;margin-bottom:8px">Security Management</div>
+<div class="evidence"><span class="evidence-badge">✓ Risk scoring</span><span class="evidence-badge">✓ SIEM</span><span class="evidence-badge">✓ Alerts</span></div>
+</div><div class="requirement compliant">
+<div class="req-header"><span style="font-weight:600">ADMIN2</span>
+<span class="req-status compliant">✓ COMPLIANT</span></div>
+<div style="font-weight:600;margin-bottom:8px">Workforce Security</div>
+<div class="evidence"><span class="evidence-badge">✓ Access control</span><span class="evidence-badge">✓ User mgmt</span></div>
+</div><div class="requirement not-applicable">
+<div class="req-header"><span style="font-weight:600">PHYSICAL1</span>
+<span class="req-status not-applicable">○ NOT-APPLICABLE</span></div>
+<div style="font-weight:600;margin-bottom:8px">Facility Access</div>
+<div class="evidence"><span class="evidence-badge">✓ Cloud</span></div>
+</div><div class="requirement compliant">
+<div class="req-header"><span style="font-weight:600">PHYSICAL2</span>
+<span class="req-status compliant">✓ COMPLIANT</span></div>
+<div style="font-weight:600;margin-bottom:8px">Workstation Security</div>
+<div class="evidence"><span class="evidence-badge">✓ Auto-lock</span><span class="evidence-badge">✓ Encryption</span></div>
+</div><div class="requirement compliant">
+<div class="req-header"><span style="font-weight:600">TECHNICAL1</span>
+<span class="req-status compliant">✓ COMPLIANT</span></div>
+<div style="font-weight:600;margin-bottom:8px">Access Control</div>
+<div class="evidence"><span class="evidence-badge">✓ Auth</span><span class="evidence-badge">✓ Session timeout</span><span class="evidence-badge">✓ Encryption</span></div>
+</div><div class="requirement compliant">
+<div class="req-header"><span style="font-weight:600">TECHNICAL2</span>
+<span class="req-status compliant">✓ COMPLIANT</span></div>
+<div style="font-weight:600;margin-bottom:8px">Audit Controls</div>
+<div class="evidence"><span class="evidence-badge">✓ SIEM 503K+</span><span class="evidence-badge">✓ FIM</span></div>
+</div><div class="requirement compliant">
+<div class="req-header"><span style="font-weight:600">TECHNICAL3</span>
+<span class="req-status compliant">✓ COMPLIANT</span></div>
+<div style="font-weight:600;margin-bottom:8px">Integrity</div>
+<div class="evidence"><span class="evidence-badge">✓ Checksums</span><span class="evidence-badge">✓ FIM</span><span class="evidence-badge">✓ Tamper detect</span></div>
+</div><div class="requirement compliant">
+<div class="req-header"><span style="font-weight:600">TECHNICAL4</span>
+<span class="req-status compliant">✓ COMPLIANT</span></div>
+<div style="font-weight:600;margin-bottom:8px">Transmission Security</div>
+<div class="evidence"><span class="evidence-badge">✓ TLS 1.3</span><span class="evidence-badge">✓ HTTPS</span></div>
+</div>
+
+</div>
+<div class="footer"><strong>ThreatShield v3.0</strong> - Generated 12/22/2025, 3:03:35 PM</div>
+</div></body></html>

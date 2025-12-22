@@ -1,0 +1,146 @@
+{
+  "id": "pci-dss-1766415706926",
+  "framework": "pci-dss",
+  "frameworkName": "PCI-DSS v4.0",
+  "version": "4.0",
+  "generatedAt": "2025-12-22T15:01:46.926Z",
+  "generatedBy": "ThreatShield v3.0",
+  "complianceScore": 86,
+  "summary": {
+    "total": 12,
+    "compliant": 8,
+    "partial": 3,
+    "nonCompliant": 0,
+    "notApplicable": 1
+  },
+  "requirements": [
+    {
+      "id": "req1",
+      "control": "1. Network Security Controls",
+      "status": "compliant",
+      "evidence": [
+        "Firewall",
+        "Fail2ban",
+        "UFW"
+      ]
+    },
+    {
+      "id": "req2",
+      "control": "2. Secure Configurations",
+      "status": "compliant",
+      "evidence": [
+        "Hardened",
+        "SSH keys"
+      ]
+    },
+    {
+      "id": "req3",
+      "control": "3. Protect Stored Data",
+      "status": "partial",
+      "evidence": [
+        "Encryption at rest"
+      ]
+    },
+    {
+      "id": "req4",
+      "control": "4. Strong Cryptography",
+      "status": "compliant",
+      "evidence": [
+        "TLS 1.3",
+        "HTTPS"
+      ]
+    },
+    {
+      "id": "req5",
+      "control": "5. Anti-Malware",
+      "status": "compliant",
+      "evidence": [
+        "ThreatShield",
+        "Real-time scan"
+      ]
+    },
+    {
+      "id": "req6",
+      "control": "6. Secure Systems",
+      "status": "compliant",
+      "evidence": [
+        "Vuln scan",
+        "Auto-update"
+      ]
+    },
+    {
+      "id": "req7",
+      "control": "7. Access Control",
+      "status": "compliant",
+      "evidence": [
+        "RBAC",
+        "sudo",
+        "Logs"
+      ]
+    },
+    {
+      "id": "req8",
+      "control": "8. User Authentication",
+      "status": "partial",
+      "evidence": [
+        "SSH keys",
+        "MFA recommended"
+      ]
+    },
+    {
+      "id": "req9",
+      "control": "9. Physical Access",
+      "status": "not-applicable",
+      "evidence": [
+        "Cloud hosted"
+      ]
+    },
+    {
+      "id": "req10",
+      "control": "10. Logging & Monitoring",
+      "status": "compliant",
+      "evidence": [
+        "SIEM 503K+ events",
+        "Alerts"
+      ]
+    },
+    {
+      "id": "req11",
+      "control": "11. Security Testing",
+      "status": "compliant",
+      "evidence": [
+        "Vuln scanner",
+        "Port scan"
+      ]
+    },
+    {
+      "id": "req12",
+      "control": "12. Security Policies",
+      "status": "partial",
+      "evidence": [
+        "Documented",
+        "Auto-checks"
+      ]
+    }
+  ],
+  "recommendations": [
+    {
+      "severity": "medium",
+      "control": "3. Protect Stored Data",
+      "suggestion": "Complete 3. Protect Stored Data",
+      "priority": "high"
+    },
+    {
+      "severity": "medium",
+      "control": "8. User Authentication",
+      "suggestion": "Complete 8. User Authentication",
+      "priority": "high"
+    },
+    {
+      "severity": "medium",
+      "control": "12. Security Policies",
+      "suggestion": "Complete 12. Security Policies",
+      "priority": "high"
+    }
+  ]
+}

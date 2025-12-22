@@ -108,9 +108,24 @@ app.post('/api/response', async (req, res) => {
 });
 
 app.get('/api/network', (req, res) => res.json({ connections: engine.getNetworkConnections(), listeners: engine.getListeningPorts() }));
+// Cache for processes (reduce CPU usage)
+let processCache = { data: null, timestamp: 0 };
+const PROCESS_CACHE_TTL = 5000; // 5 seconds
+
 app.get('/api/processes', (req, res) => {
-  const ps = execSync('ps aux --sort=-%cpu | head -50', { encoding: 'utf-8' });
-  res.json({ processes: engine.parseProcessList(ps.split('\n').slice(1).join('\n')) });
+  const now = Date.now();
+  if (processCache.data && (now - processCache.timestamp) < PROCESS_CACHE_TTL) {
+    return res.json(processCache.data);
+  }
+  
+  try {
+    const ps = execSync('ps aux --sort=-%cpu | head -50', { encoding: 'utf-8', timeout: 3000 });
+    const result = { processes: engine.parseProcessList(ps.split('\n').slice(1).join('\n')) };
+    processCache = { data: result, timestamp: now };
+    res.json(result);
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to fetch processes' });
+  }
 });
 
 app.get('/api/fail2ban', (req, res) => {
