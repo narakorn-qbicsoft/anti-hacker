@@ -1,6 +1,41 @@
 {
   "alerts": [
     {
+      "id": "ALERT-1766421465630-k180",
+      "timestamp": "2025-12-22T16:37:45.630Z",
+      "ruleId": "IP_BANNED",
+      "ruleName": "IP Banned by Fail2ban",
+      "severity": "medium",
+      "category": "security",
+      "eventCount": 3,
+      "sourceIPs": [
+        "62.60.131.157",
+        "92.118.39.95",
+        "142.93.142.20"
+      ],
+      "users": [],
+      "groupInfo": null,
+      "evidence": [
+        {
+          "timestamp": "2025-12-22T16:37:43.379Z",
+          "message": "Banned 62.60.131.157 in jail sshd",
+          "source": "fail2ban"
+        },
+        {
+          "timestamp": "2025-12-22T16:37:43.360Z",
+          "message": "Banned 92.118.39.95 in jail sshd",
+          "source": "fail2ban"
+        },
+        {
+          "timestamp": "2025-12-22T16:37:21.320Z",
+          "message": "Banned 142.93.142.20 in jail sshd",
+          "source": "fail2ban"
+        }
+      ],
+      "status": "new",
+      "acknowledged": false
+    },
+    {
       "id": "ALERT-1766420990653-98xp",
       "timestamp": "2025-12-22T16:29:50.653Z",
       "ruleId": "IP_BANNED",
@@ -11812,48 +11847,25 @@
       ],
       "status": "new",
       "acknowledged": false
-    },
-    {
-      "id": "ALERT-1766305313743-467r",
-      "timestamp": "2025-12-21T08:21:53.743Z",
-      "ruleId": "IP_BANNED",
-      "ruleName": "IP Banned by Fail2ban",
-      "severity": "medium",
-      "category": "security",
-      "eventCount": 1,
-      "sourceIPs": [
-        "45.135.232.92"
-      ],
-      "users": [],
-      "groupInfo": null,
-      "evidence": [
-        {
-          "timestamp": "2025-12-21T08:21:24.304Z",
-          "message": "Banned 45.135.232.92 in jail sshd",
-          "source": "fail2ban"
-        }
-      ],
-      "status": "new",
-      "acknowledged": false
     }
   ],
   "stats": {
-    "totalEvents": 4459010,
+    "totalEvents": 4462747,
     "eventsBySource": {
-      "fail2ban": 514023,
-      "nginx-access": 2086148,
-      "nginx-error": 1607227,
-      "dpkg": 251612
+      "fail2ban": 514448,
+      "nginx-access": 2087684,
+      "nginx-error": 1608827,
+      "dpkg": 251788
     },
     "eventsBySeverity": {
-      "critical": 2960,
-      "high": 834976,
-      "medium": 1709789,
-      "low": 1250883,
-      "info": 660402
+      "critical": 2976,
+      "high": 835993,
+      "medium": 1711517,
+      "low": 1251419,
+      "info": 660842
     },
-    "alertsGenerated": 1284,
-    "correlationsMatched": 1284
+    "alertsGenerated": 1285,
+    "correlationsMatched": 1285
   },
-  "lastSaved": "2025-12-22T16:35:40.737Z"
+  "lastSaved": "2025-12-22T16:40:29.732Z"
 }

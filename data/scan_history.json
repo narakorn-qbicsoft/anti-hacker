@@ -1,35 +1,6 @@
 [
   {
-    "timestamp": "2025-12-22T16:35:43.235Z",
-    "riskScore": 24,
-    "threatCount": 3,
-    "summary": {
-      "total": 3,
-      "critical": 0,
-      "high": 0,
-      "medium": 3,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "BRUTE_FORCE_ATTEMPT",
-        "severity": "medium",
-        "details": "6 failed login attempts from 92.118.39.95"
-      },
-      {
-        "type": "BRUTE_FORCE_ATTEMPT",
-        "severity": "medium",
-        "details": "6 failed login attempts from 142.93.142.20"
-      },
-      {
-        "type": "BRUTE_FORCE_ATTEMPT",
-        "severity": "medium",
-        "details": "5 failed login attempts from 193.46.255.33"
-      }
-    ]
-  },
-  {
-    "timestamp": "2025-12-22T16:35:16.525Z",
+    "timestamp": "2025-12-22T16:39:58.829Z",
     "riskScore": 16,
     "threatCount": 2,
     "summary": {
@@ -43,8 +14,27 @@
       {
         "type": "BRUTE_FORCE_ATTEMPT",
         "severity": "medium",
-        "details": "5 failed login attempts from 91.202.233.33"
+        "details": "5 failed login attempts from 193.46.255.33"
       },
+      {
+        "type": "BRUTE_FORCE_ATTEMPT",
+        "severity": "medium",
+        "details": "7 failed login attempts from 142.93.228.159"
+      }
+    ]
+  },
+  {
+    "timestamp": "2025-12-22T16:39:28.126Z",
+    "riskScore": 8,
+    "threatCount": 1,
+    "summary": {
+      "total": 1,
+      "critical": 0,
+      "high": 0,
+      "medium": 1,
+      "low": 0
+    },
+    "threats": [
       {
         "type": "BRUTE_FORCE_ATTEMPT",
         "severity": "medium",
