@@ -1224,6 +1224,30 @@
     .empty-state { text-align: center; padding: 40px; color: var(--text-dim); }
     .loading { text-align: center; padding: 20px; color: var(--text-dim); }
 
+  
+    /* Compliance Page Styles */
+    .framework-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+      border-width: 3px;
+    }
+    
+    .framework-card:active {
+      transform: translateY(-2px);
+    }
+
+  
+    /* Compliance Page Styles */
+    .framework-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+      border-width: 3px;
+    }
+    
+    .framework-card:active {
+      transform: translateY(-2px);
+    }
+
   </style>
 </head>
 <body>
@@ -1311,6 +1335,10 @@
       <div class="nav-item" onclick="showPage('servers')">
         <i class="fas fa-server"></i>
         <span>Multi-Server</span>
+      </div>
+      <div class="nav-item" onclick="showPage('compliance')">
+        <i class="fas fa-file-shield"></i>
+        <span>Compliance</span>
       </div>
       <div class="nav-item" onclick="showPage('notifications')">
         <i class="fas fa-bell"></i>
@@ -3965,7 +3993,62 @@
     </div>
   </div>
 
-  <!-- ============ SIEM PAGE ============ -->
+
+  <!-- ============ COMPLIANCE PAGE ============ -->
+  <div id="compliancePage" class="content">
+    <div class="page-header" style="margin-bottom:20px;">
+      <h2 style="font-size:24px;margin-bottom:8px;"><i class="fas fa-file-shield"></i> Compliance Reports</h2>
+      <p style="color:#94a3b8;">Generate and manage compliance audit reports for industry standards</p>
+    </div>
+    
+    <!-- Framework Selection -->
+    <div class="card" style="margin-bottom:20px;">
+      <h3 style="margin-bottom:15px;"><i class="fas fa-clipboard-check"></i> Generate Compliance Report</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px;margin-bottom:20px;">
+        <div class="framework-card" onclick="generateComplianceReport('pci-dss')" style="cursor:pointer;padding:20px;border:2px solid #3b82f6;border-radius:12px;text-align:center;transition:all 0.3s;background:linear-gradient(135deg,rgba(59,130,246,0.1),rgba(59,130,246,0.05));">
+          <div style="font-size:32px;margin-bottom:10px;">💳</div>
+          <div style="font-weight:bold;margin-bottom:5px;">PCI-DSS</div>
+          <div style="font-size:12px;color:#94a3b8;">Payment Card Industry</div>
+        </div>
+        <div class="framework-card" onclick="generateComplianceReport('hipaa')" style="cursor:pointer;padding:20px;border:2px solid #22c55e;border-radius:12px;text-align:center;transition:all 0.3s;background:linear-gradient(135deg,rgba(34,197,94,0.1),rgba(34,197,94,0.05));">
+          <div style="font-size:32px;margin-bottom:10px;">🏥</div>
+          <div style="font-weight:bold;margin-bottom:5px;">HIPAA</div>
+          <div style="font-size:12px;color:#94a3b8;">Healthcare Data</div>
+        </div>
+        <div class="framework-card" onclick="generateComplianceReport('soc2')" style="cursor:pointer;padding:20px;border:2px solid #f59e0b;border-radius:12px;text-align:center;transition:all 0.3s;background:linear-gradient(135deg,rgba(245,158,11,0.1),rgba(245,158,11,0.05));">
+          <div style="font-size:32px;margin-bottom:10px;">🔐</div>
+          <div style="font-weight:bold;margin-bottom:5px;">SOC 2</div>
+          <div style="font-size:12px;color:#94a3b8;">Service Organization</div>
+        </div>
+        <div class="framework-card" onclick="generateComplianceReport('iso27001')" style="cursor:pointer;padding:20px;border:2px solid #8b5cf6;border-radius:12px;text-align:center;transition:all 0.3s;background:linear-gradient(135deg,rgba(139,92,246,0.1),rgba(139,92,246,0.05));">
+          <div style="font-size:32px;margin-bottom:10px;">📋</div>
+          <div style="font-weight:bold;margin-bottom:5px;">ISO 27001</div>
+          <div style="font-size:12px;color:#94a3b8;">Information Security</div>
+        </div>
+        <div class="framework-card" onclick="generateComplianceReport('gdpr')" style="cursor:pointer;padding:20px;border:2px solid #ec4899;border-radius:12px;text-align:center;transition:all 0.3s;background:linear-gradient(135deg,rgba(236,72,153,0.1),rgba(236,72,153,0.05));">
+          <div style="font-size:32px;margin-bottom:10px;">🇪🇺</div>
+          <div style="font-weight:bold;margin-bottom:5px;">GDPR</div>
+          <div style="font-size:12px;color:#94a3b8;">EU Privacy</div>
+        </div>
+      </div>
+      <div id="complianceGenerateStatus" style="padding:10px;text-align:center;color:#94a3b8;display:none;"></div>
+    </div>
+    
+    <!-- Generated Reports List -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;">
+        <h3><i class="fas fa-file-alt"></i> Generated Reports</h3>
+        <button onclick="loadComplianceReports()" style="padding:8px 16px;background:#3b82f6;color:white;border:none;border-radius:6px;cursor:pointer;font-size:13px;">
+          <i class="fas fa-sync"></i> Refresh
+        </button>
+      </div>
+      <div id="complianceReportsList" style="max-height:500px;overflow-y:auto;">
+        <p style="text-align:center;color:#94a3b8;padding:20px;">Loading reports...</p>
+      </div>
+    </div>
+  </div>
+
+    <!-- ============ SIEM PAGE ============ -->
   <div id="siemPage" class="content">
     <div class="page-header" style="margin-bottom:20px;">
       <h2 style="font-size:24px;margin-bottom:8px;"><i class="fas fa-database"></i> SIEM - Security Information & Event Management</h2>
@@ -4866,3 +4949,217 @@ window.showPage = function(page) {
 
 console.log('✅ Enterprise features loaded: SIEM, Multi-Server, Notifications');
 </script>
+
+// ============ COMPLIANCE REPORTS FUNCTIONS ============
+
+async function loadComplianceReports() {
+  const listDiv = document.getElementById('complianceReportsList');
+  listDiv.innerHTML = '<p style="text-align:center;color:#94a3b8;padding:20px;"><i class="fas fa-spinner fa-spin"></i> Loading...</p>';
+  
+  try {
+    const response = await fetch('/api/compliance/reports');
+    const reports = await response.json();
+    
+    if (reports.length === 0) {
+      listDiv.innerHTML = '<p style="text-align:center;color:#94a3b8;padding:20px;">No reports generated yet. Click a framework above to generate one.</p>';
+      return;
+    }
+    
+    let html = '<div style="display:grid;gap:12px;">';
+    reports.forEach(report => {
+      const date = new Date(report.timestamp).toLocaleString('th-TH');
+      const scoreColor = report.score >= 90 ? '#22c55e' : report.score >= 70 ? '#f59e0b' : '#ef4444';
+      const frameworkIcons = {
+        'pci-dss': '💳',
+        'hipaa': '🏥',
+        'soc2': '🔐',
+        'iso27001': '📋',
+        'gdpr': '🇪🇺'
+      };
+      
+      html += `
+        <div style="border:1px solid #334155;border-radius:8px;padding:15px;display:flex;justify-content:space-between;align-items:center;background:rgba(30,41,59,0.5);">
+          <div style="flex:1;">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:5px;">
+              <span style="font-size:24px;">${frameworkIcons[report.framework] || '📄'}</span>
+              <div>
+                <div style="font-weight:bold;font-size:16px;">${report.title}</div>
+                <div style="color:#94a3b8;font-size:13px;">${date}</div>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:15px;">
+            <div style="text-align:center;">
+              <div style="font-size:24px;font-weight:bold;color:${scoreColor};">${report.score}%</div>
+              <div style="font-size:11px;color:#94a3b8;">Score</div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button onclick="viewComplianceReport('${report.id}')" style="padding:8px 12px;background:#3b82f6;color:white;border:none;border-radius:6px;cursor:pointer;font-size:13px;" title="View Report">
+                <i class="fas fa-eye"></i>
+              </button>
+              <button onclick="downloadComplianceReport('${report.id}')" style="padding:8px 12px;background:#22c55e;color:white;border:none;border-radius:6px;cursor:pointer;font-size:13px;" title="Download HTML">
+                <i class="fas fa-download"></i>
+              </button>
+              <button onclick="deleteComplianceReport('${report.id}')" style="padding:8px 12px;background:#ef4444;color:white;border:none;border-radius:6px;cursor:pointer;font-size:13px;" title="Delete">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    });
+    html += '</div>';
+    listDiv.innerHTML = html;
+    
+  } catch (error) {
+    console.error('Error loading compliance reports:', error);
+    listDiv.innerHTML = '<p style="text-align:center;color:#ef4444;padding:20px;"><i class="fas fa-exclamation-triangle"></i> Error loading reports</p>';
+  }
+}
+
+async function generateComplianceReport(framework) {
+  const statusDiv = document.getElementById('complianceGenerateStatus');
+  statusDiv.style.display = 'block';
+  statusDiv.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating report...';
+  statusDiv.style.color = '#3b82f6';
+  
+  try {
+    const response = await fetch('/api/compliance/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ framework })
+    });
+    
+    const result = await response.json();
+    
+    if (response.ok) {
+      statusDiv.innerHTML = `<i class="fas fa-check-circle"></i> Report generated successfully! Score: ${result.report.score}%`;
+      statusDiv.style.color = '#22c55e';
+      setTimeout(() => {
+        statusDiv.style.display = 'none';
+        loadComplianceReports();
+      }, 2000);
+    } else {
+      throw new Error(result.error || 'Failed to generate report');
+    }
+  } catch (error) {
+    console.error('Error generating report:', error);
+    statusDiv.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Error: ' + error.message;
+    statusDiv.style.color = '#ef4444';
+    setTimeout(() => statusDiv.style.display = 'none', 3000);
+  }
+}
+
+async function viewComplianceReport(reportId) {
+  try {
+    const response = await fetch(`/api/compliance/reports/${reportId}`);
+    const report = await response.json();
+    
+    // สร้าง modal แสดง report details
+    const modal = document.createElement('div');
+    modal.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.8);display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px;';
+    
+    const content = document.createElement('div');
+    content.style.cssText = 'background:#1e293b;border-radius:12px;padding:30px;max-width:800px;max-height:80vh;overflow-y:auto;position:relative;';
+    
+    let requirementsHtml = '';
+    report.requirements.forEach(req => {
+      const statusColors = {
+        'compliant': '#22c55e',
+        'partial': '#f59e0b',
+        'non-compliant': '#ef4444',
+        'not-applicable': '#64748b'
+      };
+      const statusIcons = {
+        'compliant': '✓',
+        'partial': '⚠',
+        'non-compliant': '✗',
+        'not-applicable': '○'
+      };
+      requirementsHtml += `
+        <div style="border-left:3px solid ${statusColors[req.status]};padding:10px 15px;margin-bottom:10px;background:rgba(30,41,59,0.5);border-radius:4px;">
+          <div style="display:flex;justify-content:space-between;align-items:start;">
+            <div style="flex:1;">
+              <div style="font-weight:bold;margin-bottom:5px;">${req.id}: ${req.name}</div>
+              <div style="color:#94a3b8;font-size:13px;">${req.description}</div>
+            </div>
+            <div style="background:${statusColors[req.status]};color:white;padding:4px 12px;border-radius:12px;font-size:12px;white-space:nowrap;margin-left:15px;">
+              ${statusIcons[req.status]} ${req.status.toUpperCase()}
+            </div>
+          </div>
+        </div>
+      `;
+    });
+    
+    content.innerHTML = `
+      <button onclick="this.parentElement.parentElement.remove()" style="position:absolute;top:15px;right:15px;background:#ef4444;color:white;border:none;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:18px;">×</button>
+      <h2 style="margin-bottom:20px;"><i class="fas fa-file-shield"></i> ${report.title}</h2>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-bottom:20px;">
+        <div style="text-align:center;padding:15px;background:rgba(59,130,246,0.1);border-radius:8px;">
+          <div style="font-size:24px;font-weight:bold;color:#3b82f6;">${report.score}%</div>
+          <div style="font-size:12px;color:#94a3b8;">Overall Score</div>
+        </div>
+        <div style="text-align:center;padding:15px;background:rgba(34,197,94,0.1);border-radius:8px;">
+          <div style="font-size:24px;font-weight:bold;color:#22c55e;">${report.summary.compliant}</div>
+          <div style="font-size:12px;color:#94a3b8;">Compliant</div>
+        </div>
+        <div style="text-align:center;padding:15px;background:rgba(239,68,68,0.1);border-radius:8px;">
+          <div style="font-size:24px;font-weight:bold;color:#ef4444;">${report.summary.nonCompliant}</div>
+          <div style="font-size:12px;color:#94a3b8;">Non-Compliant</div>
+        </div>
+      </div>
+      <h3 style="margin:20px 0 10px;">Requirements Status:</h3>
+      <div style="max-height:400px;overflow-y:auto;">
+        ${requirementsHtml}
+      </div>
+      <div style="margin-top:20px;text-align:center;">
+        <button onclick="downloadComplianceReport('${reportId}')" style="padding:10px 20px;background:#22c55e;color:white;border:none;border-radius:6px;cursor:pointer;font-size:14px;">
+          <i class="fas fa-download"></i> Download Full Report
+        </button>
+      </div>
+    `;
+    
+    modal.appendChild(content);
+    document.body.appendChild(modal);
+    
+  } catch (error) {
+    console.error('Error viewing report:', error);
+    alert('Error loading report details');
+  }
+}
+
+function downloadComplianceReport(reportId) {
+  window.open(`/api/compliance/reports/${reportId}/download`, '_blank');
+}
+
+async function deleteComplianceReport(reportId) {
+  if (!confirm('Are you sure you want to delete this report?')) return;
+  
+  try {
+    const response = await fetch(`/api/compliance/reports/${reportId}`, {
+      method: 'DELETE'
+    });
+    
+    if (response.ok) {
+      loadComplianceReports();
+    } else {
+      alert('Error deleting report');
+    }
+  } catch (error) {
+    console.error('Error deleting report:', error);
+    alert('Error deleting report');
+  }
+}
+
+// Load reports when compliance page is shown
+document.addEventListener('DOMContentLoaded', () => {
+  const originalShowPage = window.showPage;
+  window.showPage = function(page) {
+    originalShowPage(page);
+    if (page === 'compliance') {
+      loadComplianceReports();
+    }
+  };
+});
+
+console.log('✅ Compliance Reports module loaded');
