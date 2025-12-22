@@ -1,44 +1,6 @@
 [
   {
-    "timestamp": "2025-12-22T15:34:28.332Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "BRUTE_FORCE_ATTEMPT",
-        "severity": "medium",
-        "details": "5 failed login attempts from 176.117.107.232"
-      }
-    ]
-  },
-  {
-    "timestamp": "2025-12-22T15:33:58.043Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "BRUTE_FORCE_ATTEMPT",
-        "severity": "medium",
-        "details": "5 failed login attempts from 176.117.107.232"
-      }
-    ]
-  },
-  {
-    "timestamp": "2025-12-22T15:33:27.240Z",
+    "timestamp": "2025-12-22T15:52:32.356Z",
     "riskScore": 16,
     "threatCount": 2,
     "summary": {
@@ -50,33 +12,43 @@
     },
     "threats": [
       {
-        "type": "HIGH_CPU_USAGE",
+        "type": "BRUTE_FORCE_ATTEMPT",
         "severity": "medium",
-        "details": "High CPU usage: 337%"
+        "details": "5 failed login attempts from 45.135.232.92"
       },
       {
         "type": "BRUTE_FORCE_ATTEMPT",
         "severity": "medium",
-        "details": "5 failed login attempts from 176.117.107.232"
+        "details": "6 failed login attempts from 142.93.228.159"
       }
     ]
   },
   {
-    "timestamp": "2025-12-22T15:33:00.026Z",
-    "riskScore": 8,
-    "threatCount": 1,
+    "timestamp": "2025-12-22T15:52:02.943Z",
+    "riskScore": 24,
+    "threatCount": 3,
     "summary": {
-      "total": 1,
+      "total": 3,
       "critical": 0,
       "high": 0,
-      "medium": 1,
+      "medium": 3,
       "low": 0
     },
     "threats": [
       {
         "type": "BRUTE_FORCE_ATTEMPT",
         "severity": "medium",
-        "details": "5 failed login attempts from 176.117.107.232"
+        "details": "6 failed login attempts from 142.93.228.159"
+      },
+      {
+        "type": "BRUTE_FORCE_ATTEMPT",
+        "severity": "medium",
+        "details": "9 failed login attempts from 142.93.142.20"
+      },
+      {
+        "type": "BRUTE_FORCE_ATTEMPT",
+        "severity": "medium",
+        "details": "5 failed login attempts from 45.135.232.92"
       }
     ]
   }

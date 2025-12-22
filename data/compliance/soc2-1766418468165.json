@@ -1,0 +1,107 @@
+{
+  "id": "soc2-1766418468165",
+  "framework": "soc2",
+  "frameworkName": "SOC 2 Type II",
+  "version": "2017",
+  "generatedAt": "2025-12-22T15:47:48.165Z",
+  "generatedBy": "ThreatShield v3.0",
+  "complianceScore": 100,
+  "summary": {
+    "total": 9,
+    "compliant": 9,
+    "partial": 0,
+    "nonCompliant": 0,
+    "notApplicable": 0
+  },
+  "requirements": [
+    {
+      "id": "cc1",
+      "control": "Control Environment",
+      "status": "compliant",
+      "evidence": [
+        "Security arch",
+        "Monitoring"
+      ]
+    },
+    {
+      "id": "cc2",
+      "control": "Communication",
+      "status": "compliant",
+      "evidence": [
+        "6-channel alerts",
+        "Dashboards"
+      ]
+    },
+    {
+      "id": "cc3",
+      "control": "Risk Assessment",
+      "status": "compliant",
+      "evidence": [
+        "Vuln scan",
+        "Threat intel",
+        "Scoring"
+      ]
+    },
+    {
+      "id": "cc4",
+      "control": "Monitoring",
+      "status": "compliant",
+      "evidence": [
+        "SIEM 503K+",
+        "Real-time",
+        "Anomaly"
+      ]
+    },
+    {
+      "id": "cc5",
+      "control": "Control Activities",
+      "status": "compliant",
+      "evidence": [
+        "Auto-response",
+        "Firewall",
+        "ACL"
+      ]
+    },
+    {
+      "id": "cc6",
+      "control": "Access Control",
+      "status": "compliant",
+      "evidence": [
+        "RBAC",
+        "SSH",
+        "MFA",
+        "Sessions"
+      ]
+    },
+    {
+      "id": "cc7",
+      "control": "System Operations",
+      "status": "compliant",
+      "evidence": [
+        "Git",
+        "Backups",
+        "Monitoring"
+      ]
+    },
+    {
+      "id": "cc8",
+      "control": "Change Management",
+      "status": "compliant",
+      "evidence": [
+        "Git commits",
+        "Testing",
+        "Rollback"
+      ]
+    },
+    {
+      "id": "cc9",
+      "control": "Risk Mitigation",
+      "status": "compliant",
+      "evidence": [
+        "Continuous scan",
+        "Auto-patch"
+      ]
+    }
+  ],
+  "recommendations": []
+}

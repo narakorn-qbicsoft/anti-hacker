@@ -4957,7 +4957,8 @@ async function loadComplianceReports() {
   
   try {
     const response = await fetch('/api/compliance/reports');
-    const reports = await response.json();
+    const data = await response.json();
+    const reports = data.reports || [];
     
     if (reports.length === 0) {
       listDiv.innerHTML = '<p style="text-align:center;color:#94a3b8;padding:20px;">No reports generated yet. Click a framework above to generate one.</p>';
@@ -4966,8 +4967,8 @@ async function loadComplianceReports() {
     
     let html = '<div style="display:grid;gap:12px;">';
     reports.forEach(report => {
-      const date = new Date(report.timestamp).toLocaleString('th-TH');
-      const scoreColor = report.score >= 90 ? '#22c55e' : report.score >= 70 ? '#f59e0b' : '#ef4444';
+      const date = new Date(report.generatedAt).toLocaleString('th-TH');
+      const scoreColor = report.complianceScore >= 90 ? '#22c55e' : report.complianceScore >= 70 ? '#f59e0b' : '#ef4444';
       const frameworkIcons = {
         'pci-dss': '💳',
         'hipaa': '🏥',
@@ -4982,14 +4983,14 @@ async function loadComplianceReports() {
             <div style="display:flex;align-items:center;gap:10px;margin-bottom:5px;">
               <span style="font-size:24px;">${frameworkIcons[report.framework] || '📄'}</span>
               <div>
-                <div style="font-weight:bold;font-size:16px;">${report.title}</div>
+                <div style="font-weight:bold;font-size:16px;">${report.frameworkName}</div>
                 <div style="color:#94a3b8;font-size:13px;">${date}</div>
               </div>
             </div>
           </div>
           <div style="display:flex;align-items:center;gap:15px;">
             <div style="text-align:center;">
-              <div style="font-size:24px;font-weight:bold;color:${scoreColor};">${report.score}%</div>
+              <div style="font-size:24px;font-weight:bold;color:${scoreColor};">${report.complianceScore}%</div>
               <div style="font-size:11px;color:#94a3b8;">Score</div>
             </div>
             <div style="display:flex;gap:8px;">
@@ -5032,7 +5033,7 @@ async function generateComplianceReport(framework) {
     const result = await response.json();
     
     if (response.ok) {
-      statusDiv.innerHTML = `<i class="fas fa-check-circle"></i> Report generated successfully! Score: ${result.report.score}%`;
+      statusDiv.innerHTML = `<i class="fas fa-check-circle"></i> Report generated successfully! Score: ${result.report.complianceScore}%`;
       statusDiv.style.color = '#22c55e';
       setTimeout(() => {
         statusDiv.style.display = 'none';
@@ -5095,7 +5096,7 @@ async function viewComplianceReport(reportId) {
       <h2 style="margin-bottom:20px;"><i class="fas fa-file-shield"></i> ${report.title}</h2>
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-bottom:20px;">
         <div style="text-align:center;padding:15px;background:rgba(59,130,246,0.1);border-radius:8px;">
-          <div style="font-size:24px;font-weight:bold;color:#3b82f6;">${report.score}%</div>
+          <div style="font-size:24px;font-weight:bold;color:#3b82f6;">${report.complianceScore}%</div>
           <div style="font-size:12px;color:#94a3b8;">Overall Score</div>
         </div>
         <div style="text-align:center;padding:15px;background:rgba(34,197,94,0.1);border-radius:8px;">
