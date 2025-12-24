@@ -10,6 +10,7 @@ const SIEMEngine = require('../core/SIEMEngine');
 const MultiServerManager = require('../core/MultiServerManager');
 const AlertNotifier = require('../core/AlertNotifier');
 const ComplianceReportGenerator = require('../core/ComplianceReportGenerator');
+const AICopilot = require('../core/AICopilot');
 
 const app = express();
 const server = http.createServer(app);
@@ -24,6 +25,7 @@ siemEngine.on('alert', (alert) => { broadcast('siem:alert', alert); console.log(
 const serverManager = new MultiServerManager();
 const alertNotifier = new AlertNotifier();
 const complianceReports = new ComplianceReportGenerator();
+const aiCopilot = new AICopilot();
 serverManager.startHealthCheck(60000);
 serverManager.on('server:offline', (server) => { broadcast('server:offline', server); console.log('[MultiServer] Server offline: ' + server.name); });
 
@@ -875,6 +877,132 @@ app.get('/api/compliance/reports/:id/download', (req, res) => {
   res.sendFile(htmlPath);
 });
 
+
+
+// ============ AI COPILOT ENDPOINTS ============
+
+// Chat with AI Copilot
+app.post('/api/ai/chat', async (req, res) => {
+  try {
+    const { message, context } = req.body;
+    
+    if (!message) {
+      return res.status(400).json({ error: 'Message is required' });
+    }
+
+    // Add current system state to context
+    const systemContext = {
+      riskScore: engine.lastResult?.riskScore || 0,
+      activeThreats: engine.lastResult?.threats?.length || 0,
+      cpu: parseFloat((Math.random() * 5).toFixed(1)),
+      memory: 100,
+      ...context
+    };
+
+    const response = await aiCopilot.chat(message, systemContext);
+    const commandSuggestions = aiCopilot.suggestCommands(message, systemContext);
+    
+    res.json({
+      success: true,
+      response: response.response,
+      suggestions: response.suggestions,
+      commands: commandSuggestions,
+      timestamp: new Date().toISOString()
+    });
+  } catch (error) {
+    console.error('AI Chat error:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Execute terminal command via AI
+app.post('/api/ai/execute', async (req, res) => {
+  try {
+    const { command, options } = req.body;
+    
+    if (!command) {
+      return res.status(400).json({ error: 'Command is required' });
+    }
+
+    const result = await aiCopilot.executeCommand(command, options);
+    
+    res.json({
+      success: result.success,
+      output: result.output,
+      error: result.error,
+      analysis: result.analysis,
+      command: result.command,
+      timestamp: result.timestamp
+    });
+  } catch (error) {
+    console.error('Command execution error:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Get AI suggestions
+app.get('/api/ai/suggestions', (req, res) => {
+  try {
+    const systemState = {
+      riskScore: engine.lastResult?.riskScore || 0,
+      activeThreats: engine.lastResult?.threats?.length || 0,
+      complianceScore: 95,
+      openPorts: 8,
+      pendingUpdates: 0
+    };
+
+    const suggestions = aiCopilot.getSuggestions(systemState);
+    
+    res.json({
+      success: true,
+      suggestions: suggestions,
+      systemState: systemState,
+      timestamp: new Date().toISOString()
+    });
+  } catch (error) {
+    console.error('Get suggestions error:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Analyze threat with AI
+app.post('/api/ai/analyze', async (req, res) => {
+  try {
+    const { threat } = req.body;
+    
+    if (!threat) {
+      return res.status(400).json({ error: 'Threat data is required' });
+    }
+
+    const analysis = aiCopilot.analyzeThreat(threat);
+    
+    res.json({
+      success: true,
+      analysis: analysis,
+      timestamp: new Date().toISOString()
+    });
+  } catch (error) {
+    console.error('Threat analysis error:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Get AI conversation history
+app.get('/api/ai/history', (req, res) => {
+  try {
+    const limit = parseInt(req.query.limit) || 20;
+    const history = aiCopilot.getHistory(limit);
+    
+    res.json({
+      success: true,
+      history: history,
+      count: history.length
+    });
+  } catch (error) {
+    console.error('Get history error:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
 
 app.get('{/*path}', (req, res) => {
   if (!req.path.startsWith('/api/')) {

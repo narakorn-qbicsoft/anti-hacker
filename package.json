@@ -24,8 +24,10 @@
     "commander": "^13.1.0",
     "cors": "^2.8.5",
     "crypto-js": "^4.2.0",
+    "dotenv": "^17.2.3",
     "express": "^5.2.1",
     "node-os-utils": "^2.0.1",
+    "openai": "^6.15.0",
     "ws": "^8.18.3"
   }
 }

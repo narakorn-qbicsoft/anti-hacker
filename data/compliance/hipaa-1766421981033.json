@@ -1,0 +1,93 @@
+{
+  "id": "hipaa-1766421981033",
+  "framework": "hipaa",
+  "frameworkName": "HIPAA",
+  "version": "2013",
+  "generatedAt": "2025-12-22T16:46:21.033Z",
+  "generatedBy": "ThreatShield v3.0",
+  "complianceScore": 100,
+  "summary": {
+    "total": 8,
+    "compliant": 7,
+    "partial": 0,
+    "nonCompliant": 0,
+    "notApplicable": 1
+  },
+  "requirements": [
+    {
+      "id": "admin1",
+      "control": "Security Management",
+      "status": "compliant",
+      "evidence": [
+        "Risk scoring",
+        "SIEM",
+        "Alerts"
+      ]
+    },
+    {
+      "id": "admin2",
+      "control": "Workforce Security",
+      "status": "compliant",
+      "evidence": [
+        "Access control",
+        "User mgmt"
+      ]
+    },
+    {
+      "id": "physical1",
+      "control": "Facility Access",
+      "status": "not-applicable",
+      "evidence": [
+        "Cloud"
+      ]
+    },
+    {
+      "id": "physical2",
+      "control": "Workstation Security",
+      "status": "compliant",
+      "evidence": [
+        "Auto-lock",
+        "Encryption"
+      ]
+    },
+    {
+      "id": "technical1",
+      "control": "Access Control",
+      "status": "compliant",
+      "evidence": [
+        "Auth",
+        "Session timeout",
+        "Encryption"
+      ]
+    },
+    {
+      "id": "technical2",
+      "control": "Audit Controls",
+      "status": "compliant",
+      "evidence": [
+        "SIEM 503K+",
+        "FIM"
+      ]
+    },
+    {
+      "id": "technical3",
+      "control": "Integrity",
+      "status": "compliant",
+      "evidence": [
+        "Checksums",
+        "FIM",
+        "Tamper detect"
+      ]
+    },
+    {
+      "id": "technical4",
+      "control": "Transmission Security",
+      "status": "compliant",
+      "evidence": [
+        "TLS 1.3",
+        "HTTPS"
+      ]
+    }
+  ],
+  "recommendations": []
+}

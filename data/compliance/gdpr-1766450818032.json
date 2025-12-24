@@ -1,0 +1,54 @@
+{
+  "id": "gdpr-1766450818032",
+  "framework": "gdpr",
+  "frameworkName": "GDPR",
+  "version": "2018",
+  "generatedAt": "2025-12-23T00:46:58.032Z",
+  "generatedBy": "ThreatShield v3.0",
+  "complianceScore": 100,
+  "summary": {
+    "total": 4,
+    "compliant": 4,
+    "partial": 0,
+    "nonCompliant": 0,
+    "notApplicable": 0
+  },
+  "requirements": [
+    {
+      "id": "art5",
+      "control": "Art.5 Principles of Processing",
+      "status": "compliant",
+      "evidence": [
+        "Data minimization"
+      ]
+    },
+    {
+      "id": "art25",
+      "control": "Art.25 Privacy by Design",
+      "status": "compliant",
+      "evidence": [
+        "Security built-in"
+      ]
+    },
+    {
+      "id": "art32",
+      "control": "Art.32 Security of Processing",
+      "status": "compliant",
+      "evidence": [
+        "Encryption",
+        "ACL",
+        "Monitoring"
+      ]
+    },
+    {
+      "id": "art33",
+      "control": "Art.33 Breach Notification",
+      "status": "compliant",
+      "evidence": [
+        "Alert system",
+        "6 channels"
+      ]
+    }
+  ],
+  "recommendations": []
+}
