@@ -111,6 +111,130 @@ app.get('/api/ai/predictions', (req, res) => {
   res.json({ predictions: [], riskForecast: 'stable' });
 });
 
+
+// FIM Endpoints
+app.get('/api/fim/status', (req, res) => {
+  res.json({
+    enabled: true,
+    lastCheck: new Date().toISOString(),
+    monitoredPaths: ['/etc', '/var/log', '/home'],
+    changesDetected: 0
+  });
+});
+
+app.get('/api/fim/alerts', (req, res) => {
+  res.json({ alerts: [], total: 0 });
+});
+
+
+// FIM Endpoints
+app.get('/api/fim/status', (req, res) => {
+  res.json({
+    enabled: true,
+    lastCheck: new Date().toISOString(),
+    monitoredPaths: ['/etc', '/var/log', '/home'],
+    changesDetected: 0
+  });
+});
+
+app.get('/api/fim/alerts', (req, res) => {
+  res.json({ alerts: [], total: 0 });
+});
+
+
+// Analytics
+app.get('/api/analytics', (req, res) => res.json({ events: [], stats: { total: 0, today: 0 } }));
+
+// Intel
+app.get('/api/intel/feeds', (req, res) => res.json({ feeds: [], lastUpdate: new Date().toISOString() }));
+
+// Auto Response
+app.get('/api/autoresponse/rules', (req, res) => res.json({ rules: [], enabled: true }));
+
+// SIEM
+app.get('/api/siem/events', (req, res) => res.json({ events: [], total: 0 }));
+app.get('/api/siem/stats', (req, res) => res.json({ total: 0, critical: 0, high: 0, medium: 0, low: 0 }));
+
+// Servers
+app.get('/api/servers', (req, res) => res.json({ servers: [{ id: 1, name: 'Main Server', status: 'online', ip: '127.0.0.1' }] }));
+
+// Notifications
+app.get('/api/notifications', (req, res) => res.json({ notifications: [], unread: 0 }));
+
+// Honeypot
+app.get('/api/honeypot/status', (req, res) => res.json({ enabled: false, ports: [], captures: 0 }));
+
+// Rootkit
+app.get('/api/rootkit/status', (req, res) => res.json({ lastScan: new Date().toISOString(), detected: 0, clean: true }));
+
+// Container
+app.get('/api/container/status', (req, res) => res.json({ containers: 0, running: 0, vulnerabilities: 0 }));
+
+// Forensics  
+app.get('/api/forensics/cases', (req, res) => res.json({ cases: [], total: 0 }));
+
+// Deception
+app.get('/api/deception/status', (req, res) => res.json({ enabled: false, decoys: 0, triggers: 0 }));
+
+// Updates
+app.get('/api/updates/status', (req, res) => res.json({ currentVersion: '5.3.0', latestVersion: '5.3.0', upToDate: true }));
+
+// Threat Feed
+app.get('/api/threatfeed', (req, res) => res.json({ feeds: [], lastUpdate: new Date().toISOString() }));
+
+// Email Config
+app.get('/api/email/config', (req, res) => res.json({ configured: false, smtp: null }));
+
+// Agents
+app.get('/api/agents', (req, res) => res.json({ agents: [], total: 0 }));
+
+
+// Analytics
+app.get('/api/analytics', (req, res) => res.json({ events: [], stats: { total: 0, today: 0 } }));
+
+// Intel
+app.get('/api/intel/feeds', (req, res) => res.json({ feeds: [], lastUpdate: new Date().toISOString() }));
+
+// Auto Response
+app.get('/api/autoresponse/rules', (req, res) => res.json({ rules: [], enabled: true }));
+
+// SIEM
+app.get('/api/siem/events', (req, res) => res.json({ events: [], total: 0 }));
+app.get('/api/siem/stats', (req, res) => res.json({ total: 0, critical: 0, high: 0, medium: 0, low: 0 }));
+
+// Servers
+app.get('/api/servers', (req, res) => res.json({ servers: [{ id: 1, name: 'Main Server', status: 'online', ip: '127.0.0.1' }] }));
+
+// Notifications
+app.get('/api/notifications', (req, res) => res.json({ notifications: [], unread: 0 }));
+
+// Honeypot
+app.get('/api/honeypot/status', (req, res) => res.json({ enabled: false, ports: [], captures: 0 }));
+
+// Rootkit
+app.get('/api/rootkit/status', (req, res) => res.json({ lastScan: new Date().toISOString(), detected: 0, clean: true }));
+
+// Container
+app.get('/api/container/status', (req, res) => res.json({ containers: 0, running: 0, vulnerabilities: 0 }));
+
+// Forensics  
+app.get('/api/forensics/cases', (req, res) => res.json({ cases: [], total: 0 }));
+
+// Deception
+app.get('/api/deception/status', (req, res) => res.json({ enabled: false, decoys: 0, triggers: 0 }));
+
+// Updates
+app.get('/api/updates/status', (req, res) => res.json({ currentVersion: '5.3.0', latestVersion: '5.3.0', upToDate: true }));
+
+// Threat Feed
+app.get('/api/threatfeed', (req, res) => res.json({ feeds: [], lastUpdate: new Date().toISOString() }));
+
+// Email Config
+app.get('/api/email/config', (req, res) => res.json({ configured: false, smtp: null }));
+
+// Agents
+app.get('/api/agents', (req, res) => res.json({ agents: [], total: 0 }));
+
 app.get('/api/logins', (req, res) => res.json(getRecentLogins()));
 app.get('/api/auth-failures', (req, res) => res.json(getAuthFailures()));
 app.get('/api/scan', (req, res) => { const r = runSecurityScan(); res.json({ success: true, threats: r.vulnerabilities || [], score: r.score, riskScore: 100 - r.score, results: r }); });
