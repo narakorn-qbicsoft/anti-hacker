@@ -156,7 +156,34 @@ app.get('/api/siem/events', (req, res) => res.json({ events: [], total: 0 }));
 app.get('/api/siem/stats', (req, res) => res.json({ total: 0, critical: 0, high: 0, medium: 0, low: 0 }));
 
 // Servers
-app.get('/api/servers', (req, res) => res.json({ servers: [{ id: 1, name: 'Main Server', status: 'online', ip: '127.0.0.1' }] }));
+app.get('/api/servers', (req, res) => {
+  const os = require('os');
+  const { execSync } = require('child_process');
+  
+  // Get real server info
+  let publicIP = '127.0.0.1';
+  try { publicIP = execSync('curl -s ifconfig.me', { timeout: 3000 }).toString().trim(); } catch(e) {}
+  
+  const uptime = os.uptime();
+  const days = Math.floor(uptime / 86400);
+  const hours = Math.floor((uptime % 86400) / 3600);
+  
+  res.json({ 
+    servers: [{
+      id: 1,
+      name: os.hostname(),
+      status: 'online',
+      ip: publicIP,
+      os: os.platform() + ' ' + os.release(),
+      cpu: os.cpus()[0]?.model || 'Unknown',
+      cores: os.cpus().length,
+      memory: Math.round(os.totalmem() / 1024 / 1024 / 1024) + ' GB',
+      memoryUsed: Math.round((os.totalmem() - os.freemem()) / os.totalmem() * 100) + '%',
+      uptime: days + 'd ' + hours + 'h',
+      loadAvg: os.loadavg()[0].toFixed(2)
+    }]
+  });
+});
 
 // Notifications
 app.get('/api/notifications', (req, res) => res.json({ notifications: [], unread: 0 }));
@@ -203,7 +230,34 @@ app.get('/api/siem/events', (req, res) => res.json({ events: [], total: 0 }));
 app.get('/api/siem/stats', (req, res) => res.json({ total: 0, critical: 0, high: 0, medium: 0, low: 0 }));
 
 // Servers
-app.get('/api/servers', (req, res) => res.json({ servers: [{ id: 1, name: 'Main Server', status: 'online', ip: '127.0.0.1' }] }));
+app.get('/api/servers', (req, res) => {
+  const os = require('os');
+  const { execSync } = require('child_process');
+  
+  // Get real server info
+  let publicIP = '127.0.0.1';
+  try { publicIP = execSync('curl -s ifconfig.me', { timeout: 3000 }).toString().trim(); } catch(e) {}
+  
+  const uptime = os.uptime();
+  const days = Math.floor(uptime / 86400);
+  const hours = Math.floor((uptime % 86400) / 3600);
+  
+  res.json({ 
+    servers: [{
+      id: 1,
+      name: os.hostname(),
+      status: 'online',
+      ip: publicIP,
+      os: os.platform() + ' ' + os.release(),
+      cpu: os.cpus()[0]?.model || 'Unknown',
+      cores: os.cpus().length,
+      memory: Math.round(os.totalmem() / 1024 / 1024 / 1024) + ' GB',
+      memoryUsed: Math.round((os.totalmem() - os.freemem()) / os.totalmem() * 100) + '%',
+      uptime: days + 'd ' + hours + 'h',
+      loadAvg: os.loadavg()[0].toFixed(2)
+    }]
+  });
+});
 
 // Notifications
 app.get('/api/notifications', (req, res) => res.json({ notifications: [], unread: 0 }));
