@@ -1030,3 +1030,212 @@ server.listen(PORT, '0.0.0.0', () => {
   `);
 });
 
+
+// ============ NEW WORLD-CLASS MODULES ============
+
+// Honeypot System
+let honeypotSystem = null;
+try {
+  const HoneypotSystem = require('../core/HoneypotSystem');
+  honeypotSystem = new HoneypotSystem();
+} catch (e) { console.log('[API] HoneypotSystem not available'); }
+
+// Rootkit Scanner
+let rootkitScanner = null;
+try {
+  const RootkitScanner = require('../core/RootkitScanner');
+  rootkitScanner = new RootkitScanner();
+} catch (e) { console.log('[API] RootkitScanner not available'); }
+
+// Container Security
+let containerSecurity = null;
+try {
+  const ContainerSecurity = require('../core/ContainerSecurity');
+  containerSecurity = new ContainerSecurity();
+} catch (e) { console.log('[API] ContainerSecurity not available'); }
+
+// Forensics Collector
+let forensicsCollector = null;
+try {
+  const ForensicsCollector = require('../core/ForensicsCollector');
+  forensicsCollector = new ForensicsCollector();
+} catch (e) { console.log('[API] ForensicsCollector not available'); }
+
+// === HONEYPOT ENDPOINTS ===
+app.get('/api/honeypot/status', (req, res) => {
+  if (!honeypotSystem) return res.status(503).json({ error: 'Honeypot not available' });
+  res.json({
+    status: 'active',
+    ports: honeypotSystem.getPorts(),
+    stats: honeypotSystem.getStats(),
+    recentAttempts: honeypotSystem.getRecentAttempts(10)
+  });
+});
+
+app.post('/api/honeypot/start', async (req, res) => {
+  if (!honeypotSystem) return res.status(503).json({ error: 'Honeypot not available' });
+  try {
+    await honeypotSystem.startAll();
+    broadcast('honeypot:started', { timestamp: new Date().toISOString() });
+    res.json({ success: true, message: 'Honeypot services started' });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.post('/api/honeypot/stop', async (req, res) => {
+  if (!honeypotSystem) return res.status(503).json({ error: 'Honeypot not available' });
+  try {
+    honeypotSystem.stopAll();
+    broadcast('honeypot:stopped', { timestamp: new Date().toISOString() });
+    res.json({ success: true, message: 'Honeypot services stopped' });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// === ROOTKIT SCANNER ENDPOINTS ===
+app.get('/api/rootkit/scan', async (req, res) => {
+  if (!rootkitScanner) return res.status(503).json({ error: 'Rootkit scanner not available' });
+  try {
+    const result = await rootkitScanner.runFullScan();
+    broadcast('rootkit:scan:complete', result.summary);
+    res.json(result);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get('/api/rootkit/quick', async (req, res) => {
+  if (!rootkitScanner) return res.status(503).json({ error: 'Rootkit scanner not available' });
+  try {
+    const result = await rootkitScanner.quickScan();
+    res.json(result);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// === CONTAINER SECURITY ENDPOINTS ===
+app.get('/api/container/status', (req, res) => {
+  if (!containerSecurity) return res.status(503).json({ error: 'Container security not available' });
+  res.json({
+    dockerAvailable: containerSecurity.dockerAvailable,
+    k8sAvailable: containerSecurity.k8sAvailable,
+    stats: containerSecurity.stats
+  });
+});
+
+app.get('/api/container/scan', async (req, res) => {
+  if (!containerSecurity) return res.status(503).json({ error: 'Container security not available' });
+  try {
+    const result = await containerSecurity.runFullScan();
+    broadcast('container:scan:complete', result);
+    res.json(result);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// === FORENSICS ENDPOINTS ===
+app.post('/api/forensics/collect', async (req, res) => {
+  if (!forensicsCollector) return res.status(503).json({ error: 'Forensics not available' });
+  try {
+    const { incidentId } = req.body;
+    const result = await forensicsCollector.collectAll(incidentId);
+    broadcast('forensics:collected', { collectionId: result.collectionId });
+    res.json(result);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get('/api/forensics/collections', (req, res) => {
+  if (!forensicsCollector) return res.status(503).json({ error: 'Forensics not available' });
+  try {
+    const collections = forensicsCollector.listCollections();
+    res.json({ collections });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get('/api/forensics/:collectionId', (req, res) => {
+  if (!forensicsCollector) return res.status(503).json({ error: 'Forensics not available' });
+  try {
+    const manifest = forensicsCollector.getCollection(req.params.collectionId);
+    res.json(manifest);
+  } catch (error) {
+    res.status(404).json({ error: 'Collection not found' });
+  }
+});
+
+// === MASTER SECURITY SCAN ===
+app.get('/api/security/full-scan', async (req, res) => {
+  const startTime = Date.now();
+  const results = {
+    timestamp: new Date().toISOString(),
+    scans: {}
+  };
+
+  // Run all scans in parallel
+  const scanPromises = [];
+
+  // Main threat scan
+  scanPromises.push(
+    engine.runFullScan()
+      .then(r => results.scans.threats = { status: 'completed', data: r })
+      .catch(e => results.scans.threats = { status: 'error', error: e.message })
+  );
+
+  // Rootkit scan
+  if (rootkitScanner) {
+    scanPromises.push(
+      rootkitScanner.runFullScan()
+        .then(r => results.scans.rootkit = { status: 'completed', data: r.summary })
+        .catch(e => results.scans.rootkit = { status: 'error', error: e.message })
+    );
+  }
+
+  // Container scan
+  if (containerSecurity) {
+    scanPromises.push(
+      containerSecurity.runFullScan()
+        .then(r => results.scans.container = { status: 'completed', data: r })
+        .catch(e => results.scans.container = { status: 'error', error: e.message })
+    );
+  }
+
+  await Promise.all(scanPromises);
+  
+  results.duration = Date.now() - startTime;
+  results.overallStatus = Object.values(results.scans).every(s => s.status === 'completed') 
+    ? 'healthy' : 'issues_detected';
+  
+  broadcast('security:full-scan:complete', results);
+  res.json(results);
+});
+
+// Event listeners for new modules
+if (honeypotSystem) {
+  honeypotSystem.on('intrusion', (data) => {
+    broadcast('honeypot:intrusion', data);
+    console.log('[Honeypot] Intrusion detected from ' + data.ip);
+  });
+}
+
+if (rootkitScanner) {
+  rootkitScanner.on('finding', (finding) => {
+    if (finding.severity === 'critical' || finding.severity === 'high') {
+      broadcast('rootkit:alert', finding);
+    }
+  });
+}
+
+if (containerSecurity) {
+  containerSecurity.on('alert', (alert) => {
+    broadcast('container:alert', alert);
+  });
+}
+
+console.log('[API] World-class security modules loaded successfully');

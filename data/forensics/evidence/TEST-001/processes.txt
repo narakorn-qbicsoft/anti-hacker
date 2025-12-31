@@ -1,0 +1,289 @@
+USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
+root           1  0.0  0.0  22920 13720 ?        Ss   Dec30   0:48 /sbin/init
+root           2  0.0  0.0      0     0 ?        S    Dec30   0:00 [kthreadd]
+root           3  0.0  0.0      0     0 ?        S    Dec30   0:00 [pool_workqueue_release]
+root           4  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-rcu_g]
+root           5  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-rcu_p]
+root           6  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-slub_]
+root           7  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-netns]
+root           9  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/0:0H-events_highpri]
+root          11  0.0  0.0      0     0 ?        I    Dec30   0:00 [kworker/u8:0-ext4-rsv-conversion]
+root          12  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-mm_pe]
+root          13  0.0  0.0      0     0 ?        I    Dec30   0:00 [rcu_tasks_kthread]
+root          14  0.0  0.0      0     0 ?        I    Dec30   0:00 [rcu_tasks_rude_kthread]
+root          15  0.0  0.0      0     0 ?        I    Dec30   0:00 [rcu_tasks_trace_kthread]
+root          16  0.0  0.0      0     0 ?        S    Dec30   0:19 [ksoftirqd/0]
+root          17  0.0  0.0      0     0 ?        I    Dec30   0:56 [rcu_preempt]
+root          18  0.0  0.0      0     0 ?        S    Dec30   0:00 [migration/0]
+root          19  0.0  0.0      0     0 ?        S    Dec30   0:00 [idle_inject/0]
+root          20  0.0  0.0      0     0 ?        S    Dec30   0:00 [cpuhp/0]
+root          21  0.0  0.0      0     0 ?        S    Dec30   0:00 [cpuhp/1]
+root          22  0.0  0.0      0     0 ?        S    Dec30   0:00 [idle_inject/1]
+root          23  0.0  0.0      0     0 ?        S    Dec30   0:00 [migration/1]
+root          24  0.0  0.0      0     0 ?        S    Dec30   0:04 [ksoftirqd/1]
+root          26  0.0  0.0      0     0 ?        I<   Dec30   0:06 [kworker/1:0H-kblockd]
+root          27  0.0  0.0      0     0 ?        S    Dec30   0:00 [cpuhp/2]
+root          28  0.0  0.0      0     0 ?        S    Dec30   0:00 [idle_inject/2]
+root          29  0.0  0.0      0     0 ?        S    Dec30   0:00 [migration/2]
+root          30  0.0  0.0      0     0 ?        S    Dec30   0:05 [ksoftirqd/2]
+root          32  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/2:0H-events_highpri]
+root          33  0.0  0.0      0     0 ?        S    Dec30   0:00 [cpuhp/3]
+root          34  0.0  0.0      0     0 ?        S    Dec30   0:00 [idle_inject/3]
+root          35  0.0  0.0      0     0 ?        S    Dec30   0:01 [migration/3]
+root          36  0.0  0.0      0     0 ?        S    Dec30   0:05 [ksoftirqd/3]
+root          38  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/3:0H-events_highpri]
+root          43  0.0  0.0      0     0 ?        S    Dec30   0:00 [kdevtmpfs]
+root          44  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-inet_]
+root          45  0.0  0.0      0     0 ?        S    Dec30   0:00 [kauditd]
+root          46  0.0  0.0      0     0 ?        S    Dec30   0:00 [khungtaskd]
+root          47  0.0  0.0      0     0 ?        S    Dec30   0:00 [oom_reaper]
+root          49  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-write]
+root          51  0.0  0.0      0     0 ?        S    Dec30   0:27 [kcompactd0]
+root          52  0.0  0.0      0     0 ?        SN   Dec30   0:00 [ksmd]
+root          54  0.0  0.0      0     0 ?        SN   Dec30   0:00 [khugepaged]
+root          55  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-kinte]
+root          56  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-kbloc]
+root          57  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-blkcg]
+root          58  0.0  0.0      0     0 ?        S    Dec30   0:00 [irq/9-acpi]
+root          59  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-tpm_d]
+root          60  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-ata_s]
+root          61  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-md]
+root          62  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-md_bi]
+root          63  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-edac-]
+root          64  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-devfr]
+root          65  0.0  0.0      0     0 ?        S    Dec30   0:00 [watchdogd]
+root          67  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/1:1H]
+root          68  0.0  0.0      0     0 ?        S    Dec30   0:04 [kswapd0]
+root          69  0.0  0.0      0     0 ?        S    Dec30   0:00 [ecryptfs-kthread]
+root          70  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-kthro]
+root          71  0.0  0.0      0     0 ?        S    Dec30   0:00 [irq/24-pciehp]
+root          72  0.0  0.0      0     0 ?        S    Dec30   0:00 [irq/25-pciehp]
+root          73  0.0  0.0      0     0 ?        S    Dec30   0:00 [irq/26-pciehp]
+root          74  0.0  0.0      0     0 ?        S    Dec30   0:00 [irq/27-pciehp]
+root          75  0.0  0.0      0     0 ?        S    Dec30   0:00 [irq/28-pciehp]
+root          76  0.0  0.0      0     0 ?        S    Dec30   0:00 [irq/29-pciehp]
+root          77  0.0  0.0      0     0 ?        S    Dec30   0:00 [irq/30-pciehp]
+root          78  0.0  0.0      0     0 ?        S    Dec30   0:00 [irq/31-pciehp]
+root          79  0.0  0.0      0     0 ?        S    Dec30   0:00 [irq/32-pciehp]
+root          80  0.0  0.0      0     0 ?        S    Dec30   0:00 [irq/33-pciehp]
+root          81  0.0  0.0      0     0 ?        S    Dec30   0:00 [irq/34-pciehp]
+root          82  0.0  0.0      0     0 ?        S    Dec30   0:00 [irq/35-pciehp]
+root          83  0.0  0.0      0     0 ?        S    Dec30   0:00 [irq/36-pciehp]
+root          84  0.0  0.0      0     0 ?        S    Dec30   0:00 [irq/37-pciehp]
+root          85  0.0  0.0      0     0 ?        S    Dec30   0:00 [irq/38-pciehp]
+root          86  0.0  0.0      0     0 ?        S    Dec30   0:00 [irq/39-pciehp]
+root          87  0.0  0.0      0     0 ?        S    Dec30   0:00 [irq/40-pciehp]
+root          88  0.0  0.0      0     0 ?        S    Dec30   0:00 [irq/41-pciehp]
+root          89  0.0  0.0      0     0 ?        S    Dec30   0:00 [irq/42-pciehp]
+root          90  0.0  0.0      0     0 ?        S    Dec30   0:00 [irq/43-pciehp]
+root          91  0.0  0.0      0     0 ?        S    Dec30   0:00 [irq/44-pciehp]
+root          92  0.0  0.0      0     0 ?        S    Dec30   0:00 [irq/45-pciehp]
+root          93  0.0  0.0      0     0 ?        S    Dec30   0:00 [irq/46-pciehp]
+root          94  0.0  0.0      0     0 ?        S    Dec30   0:00 [irq/47-pciehp]
+root          95  0.0  0.0      0     0 ?        S    Dec30   0:00 [irq/48-pciehp]
+root          96  0.0  0.0      0     0 ?        S    Dec30   0:00 [irq/49-pciehp]
+root          97  0.0  0.0      0     0 ?        S    Dec30   0:00 [irq/50-pciehp]
+root          98  0.0  0.0      0     0 ?        S    Dec30   0:00 [irq/51-pciehp]
+root          99  0.0  0.0      0     0 ?        S    Dec30   0:00 [irq/52-pciehp]
+root         100  0.0  0.0      0     0 ?        S    Dec30   0:00 [irq/53-pciehp]
+root         101  0.0  0.0      0     0 ?        S    Dec30   0:00 [irq/54-pciehp]
+root         102  0.0  0.0      0     0 ?        S    Dec30   0:00 [irq/55-pciehp]
+root         104  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-acpi_]
+root         107  0.0  0.0      0     0 ?        S    Dec30   0:00 [scsi_eh_0]
+root         108  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-scsi_]
+root         109  0.0  0.0      0     0 ?        S    Dec30   0:00 [scsi_eh_1]
+root         110  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-scsi_]
+root         113  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-mld]
+root         114  0.0  0.0      0     0 ?        I<   Dec30   0:05 [kworker/3:1H-kblockd]
+root         115  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-ipv6_]
+root         123  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-kstrp]
+root         125  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/u13:0]
+root         126  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/u14:0]
+root         127  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/u15:0]
+root         128  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/u16:0]
+root         129  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/u17:0]
+root         134  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-crypt]
+root         144  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-charg]
+root         168  0.0  0.0      0     0 ?        I<   Dec30   0:06 [kworker/2:1H-kblockd]
+root         172  0.0  0.0      0     0 ?        I<   Dec30   0:04 [kworker/0:1H-kblockd]
+root         199  0.0  0.0      0     0 ?        S    Dec30   0:00 [scsi_eh_2]
+root         200  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-scsi_]
+root         201  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-vmw_p]
+root         203  0.0  0.0      0     0 ?        S    Dec30   0:00 [scsi_eh_3]
+root         204  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-scsi_]
+root         205  0.0  0.0      0     0 ?        S    Dec30   0:00 [scsi_eh_4]
+root         206  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-scsi_]
+root         207  0.0  0.0      0     0 ?        S    Dec30   0:00 [scsi_eh_5]
+root         208  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-scsi_]
+root         209  0.0  0.0      0     0 ?        S    Dec30   0:00 [scsi_eh_6]
+root         210  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-scsi_]
+root         211  0.0  0.0      0     0 ?        S    Dec30   0:00 [scsi_eh_7]
+root         212  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-scsi_]
+root         213  0.0  0.0      0     0 ?        S    Dec30   0:00 [scsi_eh_8]
+root         214  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-scsi_]
+root         215  0.0  0.0      0     0 ?        S    Dec30   0:00 [scsi_eh_9]
+root         216  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-scsi_]
+root         217  0.0  0.0      0     0 ?        S    Dec30   0:00 [scsi_eh_10]
+root         218  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-scsi_]
+root         219  0.0  0.0      0     0 ?        S    Dec30   0:00 [scsi_eh_11]
+root         220  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-scsi_]
+root         221  0.0  0.0      0     0 ?        S    Dec30   0:00 [scsi_eh_12]
+root         222  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-scsi_]
+root         223  0.0  0.0      0     0 ?        S    Dec30   0:00 [scsi_eh_13]
+root         225  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-scsi_]
+root         226  0.0  0.0      0     0 ?        S    Dec30   0:00 [scsi_eh_14]
+root         227  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-scsi_]
+root         228  0.0  0.0      0     0 ?        S    Dec30   0:00 [scsi_eh_15]
+root         229  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-scsi_]
+root         230  0.0  0.0      0     0 ?        S    Dec30   0:00 [scsi_eh_16]
+root         231  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-scsi_]
+root         232  0.0  0.0      0     0 ?        S    Dec30   0:00 [scsi_eh_17]
+root         233  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-scsi_]
+root         234  0.0  0.0      0     0 ?        S    Dec30   0:00 [scsi_eh_18]
+root         235  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-scsi_]
+root         236  0.0  0.0      0     0 ?        S    Dec30   0:00 [scsi_eh_19]
+root         237  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-scsi_]
+root         238  0.0  0.0      0     0 ?        S    Dec30   0:00 [scsi_eh_20]
+root         239  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-scsi_]
+root         240  0.0  0.0      0     0 ?        S    Dec30   0:00 [scsi_eh_21]
+root         241  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-scsi_]
+root         242  0.0  0.0      0     0 ?        S    Dec30   0:00 [scsi_eh_22]
+root         243  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-scsi_]
+root         244  0.0  0.0      0     0 ?        S    Dec30   0:00 [scsi_eh_23]
+root         245  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-scsi_]
+root         246  0.0  0.0      0     0 ?        S    Dec30   0:00 [scsi_eh_24]
+root         247  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-scsi_]
+root         248  0.0  0.0      0     0 ?        S    Dec30   0:00 [scsi_eh_25]
+root         249  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-scsi_]
+root         250  0.0  0.0      0     0 ?        S    Dec30   0:00 [scsi_eh_26]
+root         251  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-scsi_]
+root         252  0.0  0.0      0     0 ?        S    Dec30   0:00 [scsi_eh_27]
+root         253  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-scsi_]
+root         254  0.0  0.0      0     0 ?        S    Dec30   0:00 [scsi_eh_28]
+root         255  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-scsi_]
+root         256  0.0  0.0      0     0 ?        S    Dec30   0:00 [scsi_eh_29]
+root         257  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-scsi_]
+root         258  0.0  0.0      0     0 ?        S    Dec30   0:00 [scsi_eh_30]
+root         259  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-scsi_]
+root         260  0.0  0.0      0     0 ?        S    Dec30   0:00 [scsi_eh_31]
+root         261  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-scsi_]
+root         262  0.0  0.0      0     0 ?        S    Dec30   0:00 [scsi_eh_32]
+root         263  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-scsi_]
+root         320  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-kdmfl]
+root         357  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-raid5]
+root         396  0.0  0.0      0     0 ?        S    Dec30   0:13 [jbd2/dm-0-8]
+root         397  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-ext4-]
+root         472  0.0  0.1  91684 34392 ?        S<s  Dec30   0:32 /usr/lib/systemd/systemd-journald
+root         503  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-kmpat]
+root         504  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-kmpat]
+root         512  0.0  0.1 354632 27392 ?        SLsl Dec30   0:07 /sbin/multipathd -d -s
+root         518  0.0  0.0  30052  8704 ?        Ss   Dec30   0:00 /usr/lib/systemd/systemd-udevd
+root         555  0.0  0.0      0     0 ?        S    Dec30   0:00 [psimon]
+root         568  0.0  0.0      0     0 ?        I    Dec30   0:02 [kworker/u8:1-ext4-rsv-conversion]
+root         625  0.0  0.0      0     0 ?        S    Dec30   0:00 [irq/58-vmw_vmci]
+root         626  0.0  0.0      0     0 ?        S    Dec30   0:00 [irq/59-vmw_vmci]
+root         643  0.0  0.0      0     0 ?        S    Dec30   0:00 [irq/16-vmwgfx]
+root         644  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-ttm]
+root         649  0.0  0.0      0     0 ?        S    Dec30   0:00 [jbd2/sda2-8]
+root         650  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-ext4-]
+systemd+     703  0.0  0.0  21712 12800 ?        Ss   Dec30   0:04 /usr/lib/systemd/systemd-resolved
+systemd+     715  0.0  0.0  91048  7808 ?        Ssl  Dec30   0:00 /usr/lib/systemd/systemd-timesyncd
+root         803  0.0  0.0  53464 11904 ?        Ss   Dec30   0:00 /usr/bin/VGAuthService
+root         804  0.1  0.0 316696 10240 ?        Ssl  Dec30   1:29 /usr/bin/vmtoolsd
+avahi        877  0.0  0.0   8608  4480 ?        Ss   Dec30   0:00 avahi-daemon: running [ns45.local]
+message+     881  0.0  0.0  10200  5376 ?        Ss   Dec30   0:05 @dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+root         894  0.0  0.0  32344 21248 ?        Ss   Dec30   0:00 /usr/bin/python3 /usr/bin/networkd-dispatcher --run-startup-triggers
+polkitd      897  0.0  0.0 308164  7808 ?        Ssl  Dec30   0:02 /usr/lib/polkit-1/polkitd --no-debug
+root         917  0.0  0.0  18492  8960 ?        Ss   Dec30   0:02 /usr/lib/systemd/systemd-logind
+root         919  0.0  0.0 468980 13312 ?        Ssl  Dec30   0:01 /usr/libexec/udisks2/udisksd
+avahi        929  0.0  0.0   8424  1428 ?        S    Dec30   0:00 avahi-daemon: chroot helper
+root         934  0.0  0.0  17380  6144 ?        Ss   Dec30   0:00 /usr/sbin/wpa_supplicant -u -s -O DIR=/run/wpa_supplicant GROUP=netdev
+syslog       974  0.0  0.0 222508  6528 ?        Ssl  Dec30   0:06 /usr/sbin/rsyslogd -n -iNONE
+systemd+    1065  0.0  0.0  22024  9600 ?        Ss   Dec30   0:00 /usr/lib/systemd/systemd-networkd
+root        1070  0.0  0.0 318296 12416 ?        Ssl  Dec30   0:00 /usr/sbin/ModemManager
+root        1083  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-cfg80]
+root        1094  0.0  0.2 944704 61528 ?        Ssl  Dec30   1:12 /usr/bin/python3 /usr/bin/fail2ban-server -xf start
+root        1107  0.0  0.0 109692 22784 ?        Ssl  Dec30   0:00 /usr/bin/python3 /usr/share/unattended-upgrades/unattended-upgrade-shutdown --wait-for-signal
+root        1113  0.4  0.2 2236384 50844 ?       Ssl  Dec30   6:08 /usr/bin/containerd
+postgres    1159  0.0  0.1 222844 30848 ?        Ss   Dec30   0:01 /usr/lib/postgresql/16/bin/postgres -D /var/lib/postgresql/16/main -c config_file=/etc/postgresql/16/main/postgresql.conf
+postgres    1176  0.0  0.0 222976  8628 ?        Ss   Dec30   0:00 postgres: 16/main: checkpointer 
+postgres    1177  0.0  0.0 223000  7220 ?        Ss   Dec30   0:00 postgres: 16/main: background writer 
+postgres    1179  0.0  0.0 222844 10164 ?        Ss   Dec30   0:00 postgres: 16/main: walwriter 
+postgres    1180  0.0  0.0 224452  8628 ?        Ss   Dec30   0:00 postgres: 16/main: autovacuum launcher 
+postgres    1181  0.0  0.0 224428  7732 ?        Ss   Dec30   0:00 postgres: 16/main: logical replication launcher 
+root        1223  0.5  0.4 3615328 104544 ?      Ssl  Dec30   8:07 /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock
+root        1226  0.0  0.0   8308  3456 ?        Ss   Dec30   0:06 /usr/sbin/cron -f -P
+root        1247  0.0  0.0  53316  2596 ?        Ss   Dec30   0:00 nginx: master process /usr/sbin/nginx -g daemon on; master_process on;
+www-data    1250  0.0  0.0  55224 10404 ?        S    Dec30   0:00 nginx: worker process
+www-data    1251  0.0  0.0  55596 10660 ?        S    Dec30   0:00 nginx: worker process
+www-data    1255  0.0  0.0  55324 10148 ?        S    Dec30   0:00 nginx: worker process
+www-data    1256  0.0  0.0  55308 10148 ?        S    Dec30   0:00 nginx: worker process
+root       19126  0.0  0.0   6104  1920 tty3     Ss+  Dec30   0:00 /sbin/agetty -o -p -- \u --noclear - linux
+root       21993  0.0  0.0   6984  4712 tty1     Ss   Dec30   0:00 /bin/login -p --
+root       22105  0.0  0.0  20448 11392 ?        Ss   Dec30   0:00 /usr/lib/systemd/systemd --user
+root       22107  0.0  0.0  21156  3504 ?        S    Dec30   0:00 (sd-pam)
+root       22131  0.0  0.0      0     0 ?        S    Dec30   0:00 [psimon]
+root       22138  0.0  0.0   8656  5504 tty1     S+   Dec30   0:00 -bash
+root       32637  0.0  0.1 599812 43420 ?        Ssl  Dec30   0:04 /usr/libexec/fwupd/fwupd
+root       32645  0.0  0.0 313828  8576 ?        Ssl  Dec30   0:00 /usr/libexec/upowerd
+root       54193  0.0  0.0      0     0 ?        I<   Dec30   0:00 [kworker/R-tls-s]
+root       79349  0.0  0.0  12020  8064 ?        S<s  Dec30   0:01 sshd: /usr/sbin/sshd -D [listener] 2 of 10-100 startups
+root      140374  0.0  0.0  12020  8064 ?        S<   Dec30   0:00 sshd: /usr/sbin/sshd -D -ddd -p 2222 [listener] 0 of 10-100 startups
+root     1164054  0.0  0.0  14964 10728 ?        S<s  05:35   0:00 sshd: moo@pts/1
+root     1164295  0.0  0.0   8648  5376 pts/1    S<s+ 05:35   0:00 -bash
+root     1168203  0.0  0.0  14964 10660 ?        S<s  05:39   0:00 sshd: moo@pts/2
+root     1168440  0.0  0.0   8648  5504 pts/2    S<s+ 05:39   0:00 -bash
+root     1183304  0.0  0.0  14964 10624 ?        S<s  05:57   0:00 sshd: moo@pts/3
+root     1183437  0.0  0.0   8648  5376 pts/3    S<s+ 05:57   0:00 -bash
+root     1187728  0.0  0.0  15544 11200 ?        S<s  06:02   0:03 sshd: moo@notty
+root     1188007  0.0  0.0   2800  1792 ?        S<   06:02   0:00 sh /home/moo/.vscode-server/bin/7d842fb85a0275a4a8e4d7e040d2625abbf7f084/bin/code-server --start-server --server-data-dir /home/moo/.vscode-server --host=127.0.0.1 --accept-server-license-terms --enable-remote-auto-shutdown --port=0 --telemetry-level all --connection-token-file /home/moo/.vscode-server/.7d842fb85a0275a4a8e4d7e040d2625abbf7f084.token
+root     1188017  0.3  0.7 11898156 180832 ?     S<l  06:02   0:17 /home/moo/.vscode-server/bin/7d842fb85a0275a4a8e4d7e040d2625abbf7f084/node /home/moo/.vscode-server/bin/7d842fb85a0275a4a8e4d7e040d2625abbf7f084/out/server-main.js --start-server --server-data-dir /home/moo/.vscode-server --host=127.0.0.1 --accept-server-license-terms --enable-remote-auto-shutdown --port=0 --telemetry-level all --connection-token-file /home/moo/.vscode-server/.7d842fb85a0275a4a8e4d7e040d2625abbf7f084.token
+root     1188087  0.2  0.3 1233296 90468 ?       S<l  06:02   0:13 /home/moo/.vscode-server/bin/7d842fb85a0275a4a8e4d7e040d2625abbf7f084/node /home/moo/.vscode-server/bin/7d842fb85a0275a4a8e4d7e040d2625abbf7f084/out/bootstrap-fork --type=ptyHost --logsPath /home/moo/.vscode-server/data/logs/20251231T060217
+root     1188562  0.4  0.7 33462412 179368 ?     S<l  06:02   0:21 /home/moo/.vscode-server/bin/7d842fb85a0275a4a8e4d7e040d2625abbf7f084/node --dns-result-order=ipv4first /home/moo/.vscode-server/bin/7d842fb85a0275a4a8e4d7e040d2625abbf7f084/out/bootstrap-fork --type=extensionHost --transformURIs --useHostProxy=false
+root     1188573  0.0  0.2 1263176 62336 ?       S<l  06:02   0:01 /home/moo/.vscode-server/bin/7d842fb85a0275a4a8e4d7e040d2625abbf7f084/node /home/moo/.vscode-server/bin/7d842fb85a0275a4a8e4d7e040d2625abbf7f084/out/bootstrap-fork --type=fileWatcher
+root     1191168  0.0  0.0   7736  4480 pts/5    S<s+ 06:05   0:00 /bin/bash --init-file /home/moo/.vscode-server/bin/7d842fb85a0275a4a8e4d7e040d2625abbf7f084/out/vs/workbench/contrib/terminal/common/scripts/shellIntegration-bash.sh
+root     1193357  0.0  0.2 1020324 64744 ?       S<l  06:08   0:00 /home/moo/.vscode-server/bin/7d842fb85a0275a4a8e4d7e040d2625abbf7f084/node /home/moo/.vscode-server/bin/7d842fb85a0275a4a8e4d7e040d2625abbf7f084/extensions/json-language-features/server/dist/node/jsonServerMain --node-ipc --clientProcessId=1188562
+root     1196574  0.0  0.0      0     0 ?        I    06:11   0:00 [kworker/3:0-cgroup_destroy]
+root     1204192  0.0  0.0      0     0 ?        I    06:19   0:03 [kworker/2:2-events]
+root     1204222  0.1  0.0      0     0 ?        I    06:19   0:06 [kworker/0:3-mm_percpu_wq]
+root     1204476  0.0  0.0      0     0 ?        I    06:19   0:00 [kworker/u9:5-writeback]
+root     1204479  0.1  0.0      0     0 ?        I    06:19   0:06 [kworker/3:3-events]
+root     1205174  0.0  0.0   6104  2048 tty2     Ss+  06:21   0:00 /sbin/agetty -o -p -- \u --noclear - linux
+root     1205386  0.0  0.0   8840  5504 pts/0    S<s  06:22   0:02 /bin/bash --init-file /home/moo/.vscode-server/bin/7d842fb85a0275a4a8e4d7e040d2625abbf7f084/out/vs/workbench/contrib/terminal/common/scripts/shellIntegration-bash.sh
+1000     1205453  0.0  0.0  31152 21760 ?        Ss   06:22   0:00 /usr/bin/python3 /home/tom/election/api_server.py
+1000     1205454  0.0  0.0  29080 19712 ?        Ss   06:22   0:00 /usr/bin/python3 /home/tom/election/http_server.py
+1000     1205455  0.0  0.0  30804 22272 ?        Ss   06:22   0:00 /usr/bin/python3 /home/tom/election/https_server.py
+1000     1205581  0.0  0.0   2800  1024 ?        S    06:23   0:00 /bin/sh /srv/sftp/frdfund/data/.monitor
+root     1206177  0.1  0.0      0     0 ?        I    06:25   0:05 [kworker/1:0-events]
+root     1207311  0.0  0.0      0     0 ?        S    06:27   0:00 [psimon]
+root     1207543  0.0  0.0      0     0 ?        I    06:32   0:00 [kworker/u12:0-events_power_efficient]
+root     1207596  0.0  0.0      0     0 ?        I    06:39   0:00 [kworker/u12:1-flush-252:0]
+root     1207602  0.0  0.0      0     0 ?        I    06:40   0:00 [kworker/0:0-cgroup_destroy]
+root     1207607  0.0  0.0      0     0 ?        I    06:41   0:00 [kworker/u11:4-events_power_efficient]
+root     1207699  0.0  0.0      0     0 ?        I    06:41   0:00 [kworker/1:1-events]
+root     1207906  0.1  0.6 1091720 151356 ?      S<l  06:43   0:02 /home/moo/.vscode-server/bin/7d842fb85a0275a4a8e4d7e040d2625abbf7f084/node --max-old-space-size=4096 /home/moo/.vscode-server/bin/7d842fb85a0275a4a8e4d7e040d2625abbf7f084/extensions/node_modules/typescript/lib/tsserver.js --serverMode partialSemantic --useInferredProjectPerProjectRoot --disableAutomaticTypingAcquisition --cancellationPipeName /tmp/vscode-typescript0/17836250debc43448f62/tscancellation-6349f19f5334580b81d4.tmp* --locale en --noGetErrOnBackgroundUpdate --validateDefaultNpmLocation --useNodeIpc
+root     1207907  0.4  0.9 1192272 224740 ?      S<l  06:43   0:11 /home/moo/.vscode-server/bin/7d842fb85a0275a4a8e4d7e040d2625abbf7f084/node --max-old-space-size=4096 /home/moo/.vscode-server/bin/7d842fb85a0275a4a8e4d7e040d2625abbf7f084/extensions/node_modules/typescript/lib/tsserver.js --useInferredProjectPerProjectRoot --enableTelemetry --cancellationPipeName /tmp/vscode-typescript0/17836250debc43448f62/tscancellation-1dc8336088ba0db3fa16.tmp* --locale en --noGetErrOnBackgroundUpdate --validateDefaultNpmLocation --useNodeIpc
+root     1207920  0.0  0.4 1054260 98760 ?       S<l  06:43   0:00 /home/moo/.vscode-server/bin/7d842fb85a0275a4a8e4d7e040d2625abbf7f084/node /home/moo/.vscode-server/bin/7d842fb85a0275a4a8e4d7e040d2625abbf7f084/extensions/node_modules/typescript/lib/typingsInstaller.js --globalTypingsCacheLocation /home/moo/.cache/typescript/5.9 --enableTelemetry --typesMapLocation /home/moo/.vscode-server/bin/7d842fb85a0275a4a8e4d7e040d2625abbf7f084/extensions/node_modules/typescript/lib/typesMap.json --validateDefaultNpmLocation
+root     1208348  0.0  0.0      0     0 ?        I    06:48   0:00 [kworker/u10:1-events_unbound]
+root     1208405  0.0  0.0      0     0 ?        I    06:56   0:00 [kworker/u10:2-events_power_efficient]
+root     1208439  0.0  0.0      0     0 ?        I    07:01   0:00 [kworker/u9:2-events_power_efficient]
+root     1208774  0.0  0.0      0     0 ?        I    07:08   0:00 [kworker/u12:3-writeback]
+root     1208897  0.0  0.0      0     0 ?        I    07:09   0:00 [kworker/u11:0-flush-252:0]
+root     1208954  0.0  0.0      0     0 ?        I    07:10   0:00 [kworker/2:3-cgroup_destroy]
+root     1209478  0.0  0.0      0     0 ?        I    07:14   0:00 [kworker/u9:0-events_unbound]
+root     1209508  0.0  0.0      0     0 ?        I    07:15   0:00 [kworker/u10:3-events_power_efficient]
+root     1209822  0.0  0.0      0     0 ?        I    07:17   0:00 [kworker/u11:2-events_power_efficient]
+root     1209895  0.0  0.0      0     0 ?        I    07:20   0:00 [kworker/2:0]
+root     1209896  0.0  0.0      0     0 ?        I    07:20   0:00 [kworker/2:1-cgroup_destroy]
+root     1209989  0.0  0.0      0     0 ?        I    07:22   0:00 [kworker/3:1]
+root     1209990  0.0  0.0      0     0 ?        I    07:22   0:00 [kworker/3:2-events]
+root     1210149  0.0  0.0      0     0 ?        I    07:23   0:00 [kworker/u11:1-flush-252:0]
+root     1210236  0.0  0.0  14696  9728 ?        S<s  07:24   0:00 sshd: unknown [priv]
+sshd     1210237  0.0  0.0  12148  6000 ?        S<   07:24   0:00 sshd: unknown [net]
+1000     1210311  0.0  0.0   5684  1920 ?        S    07:24   0:00 sleep 60
+root     1210312  0.0  0.0  14084  9344 ?        S<s  07:24   0:00 sshd: root [priv]
+sshd     1210313  0.0  0.0  12148  6000 ?        S<   07:24   0:00 sshd: root [net]
+root     1210545 88.8  0.1 332180 43264 pts/0    S<l+ 07:25   0:00 node -e  const ForensicsCollector = require('./src/core/ForensicsCollector'); const fc = new ForensicsCollector(); fc.collectAll('TEST-001').then(result => {   console.log('\n🔬 Forensics Collection Complete:');   console.log('Collection ID:', result.collectionId);   console.log('Items collected:', result.itemsCollected);   console.log('Report:', result.reportPath); }).catch(console.error); 
+root     1210546  0.0  0.0   5696  1920 pts/0    S<+  07:25   0:00 head -40
+root     1210553  0.0  0.0   2800  1664 pts/0    S<+  07:25   0:00 /bin/sh -c ps auxww 2>/dev/null
+root     1210554  200  0.0  12312  5376 pts/0    R<+  07:25   0:00 ps auxww

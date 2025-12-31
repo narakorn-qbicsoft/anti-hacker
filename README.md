@@ -1,53 +1,112 @@
-# ��️ Anti-Hacker AI Security Agent
+<div align="center">
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Node.js](https://img.shields.io/badge/Node.js-14%2B-green.svg)](https://nodejs.org/)
-[![Platform](https://img.shields.io/badge/Platform-Linux-blue.svg)](https://www.linux.org/)
+# 🛡️ Anti-Hacker: Enterprise AI Security Agent
 
-> **AI-Powered Real-time Threat Detection & Auto-Response for Linux Servers**
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Node.js](https://img.shields.io/badge/Node.js-18+-339933?logo=node.js)](https://nodejs.org)
+[![AI Powered](https://img.shields.io/badge/AI-GPT--4o-blue?logo=openai)](https://openai.com)
+[![Docker Ready](https://img.shields.io/badge/Docker-Ready-2496ED?logo=docker)](https://docker.com)
 
-ระบบตรวจจับและป้องกันภัยคุกคามแบบ Real-time พร้อม AI วิเคราะห์และตอบโต้อัตโนมัติ
+**The most comprehensive open-source security monitoring agent for Linux servers**
 
-## 🚀 Quick Install
+[Features](#-features) • [Installation](#-installation) • [API Reference](#-api-reference) • [Architecture](#-architecture) • [Contributing](#-contributing)
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/AIWebFAZ/anti-hacker/main/install.sh | sudo bash
-```
+---
+
+<img src="docs/banner.png" alt="Anti-Hacker Banner" width="800">
+
+</div>
+
+## 🌟 Why Anti-Hacker?
+
+Anti-Hacker is an **enterprise-grade, AI-powered security agent** that provides real-time threat detection, automated incident response, and comprehensive forensic capabilities. Built from real-world incident response experience, it's designed to catch the threats that other tools miss.
+
+### 🏆 Key Differentiators
+
+| Feature | Traditional Tools | Anti-Hacker |
+|---------|------------------|-------------|
+| AI Analysis | ❌ | ✅ GPT-4o Integration |
+| Honeypot System | ❌ | ✅ 6 Protocol Support |
+| Rootkit Detection | Basic | ✅ Advanced (Hidden Processes, Kernel Modules) |
+| Container Security | ❌ | ✅ Docker + Kubernetes |
+| Forensics | Manual | ✅ Automated Chain of Custody |
+| Real-time Alerts | Limited | ✅ WebSocket + Multi-channel |
+
+---
 
 ## ✨ Features
 
-### 🔍 Real-time Threat Detection
-- **Crypto Miner Detection** - ตรวจจับและ Kill ขุดเหรียญอัตโนมัติ
-- **Process Monitoring** - ตรวจสอบ Process ที่น่าสงสัย
-- **Network Monitoring** - ตรวจจับการเชื่อมต่อไปยัง Mining Pool
-- **File Integrity** - ตรวจสอบไฟล์ระบบที่ถูกแก้ไข
-- **Auth Log Analysis** - วิเคราะห์ความพยายาม Login
+### 🔍 **Threat Detection Engine**
+- **Process Analysis**: Detect crypto miners, reverse shells, suspicious binaries
+- **Network Monitoring**: Connection tracking, bandwidth analysis, port scanning detection
+- **File Integrity**: SHA256 hash monitoring with automatic baselining
+- **User Activity**: Unauthorized access, privilege escalation, suspicious sudo usage
+- **Log Analysis**: SSH brute force, authentication failures, system anomalies
 
-### 🤖 AI Threat Analysis
-- **Behavioral Analysis** - วิเคราะห์พฤติกรรมที่ผิดปกติ
-- **Pattern Recognition** - จดจำรูปแบบการโจมตี
-- **Threat Scoring** - คำนวณระดับความเสี่ยง 0-100
-- **Auto-Learning** - เรียนรู้และปรับปรุงตลอดเวลา
+### 🤖 **AI-Powered Analysis**
+- **GPT-4o Integration**: Natural language threat analysis
+- **Anomaly Detection**: ML-based behavioral analysis
+- **Smart Recommendations**: Contextual security suggestions
+- **Interactive Chat**: Ask questions about your security posture
 
-### ⚡ Auto-Response
-- **Auto-Kill Miners** - ฆ่า Process ขุดเหรียญทันที
-- **Suspicious Process Kill** - ฆ่า Process จาก /tmp, /dev/shm
-- **Alert Notifications** - แจ้งเตือนทันทีผ่านหลายช่องทาง
+### 🍯 **Honeypot System** (NEW!)
+- **Multi-Protocol Support**: SSH, MySQL, HTTP, Redis, FTP, Telnet
+- **Credential Harvesting**: Capture attacker passwords
+- **Auto-blocking**: Automatic IP blocking via iptables/fail2ban
+- **Threat Intelligence**: Feed data to TI platforms
 
-### 📱 Multi-Channel Notifications
-- ✅ **LINE Notify** - แจ้งเตือนผ่าน LINE
-- ✅ **Telegram** - แจ้งเตือนผ่าน Telegram Bot
-- ✅ **Discord** - แจ้งเตือนผ่าน Discord Webhook
-- ✅ **Slack** - แจ้งเตือนผ่าน Slack Webhook
-- ✅ **Custom Webhook** - ส่งไปยัง API ของคุณเอง
+### 🔬 **Rootkit Scanner** (NEW!)
+- **Hidden Process Detection**: Compare /proc vs ps output
+- **Kernel Module Analysis**: Detect malicious LKMs
+- **LD_PRELOAD Detection**: Identify library injection
+- **Hidden Port Detection**: Find backdoor listeners
+- **Binary Integrity**: Verify system binaries against packages
+- **SUID Analysis**: Find privilege escalation vectors
 
-## 📋 Requirements
+### 🐳 **Container Security** (NEW!)
+- **Docker Monitoring**: Privileged container detection
+- **Image Scanning**: Identify vulnerable or malicious images
+- **Kubernetes RBAC**: Analyze cluster permissions
+- **Container Escape**: Detect breakout attempts
+- **Crypto Mining Detection**: Identify miners in containers
 
-- Linux (Ubuntu 18.04+, Debian 10+, CentOS 7+)
-- Node.js 14+
-- Root access
+### 📁 **Digital Forensics** (NEW!)
+- **Evidence Collection**: Processes, network, files, logs
+- **Chain of Custody**: Cryptographic integrity verification
+- **Timeline Analysis**: Reconstruct attack sequence
+- **SSH Key Collection**: Gather all authentication keys
+- **Shell History**: Capture attacker commands
 
-## 🛠️ Manual Installation
+### �� **Automated Response**
+- **Playbook System**: Predefined response actions
+- **Process Termination**: Auto-kill malicious processes
+- **Network Blocking**: iptables and fail2ban integration
+- **User Lockout**: Disable compromised accounts
+- **Evidence Preservation**: Auto-backup before cleanup
+
+### 📊 **SIEM Engine**
+- **Log Aggregation**: Centralized log collection
+- **Correlation Rules**: Detect multi-stage attacks
+- **Alert Management**: Priority-based alerting
+- **Compliance Reporting**: SOC2, PCI-DSS, HIPAA templates
+
+### 🌐 **Multi-Server Management**
+- **Fleet Overview**: Monitor all servers from one dashboard
+- **Health Checks**: Automatic connectivity verification
+- **Command Distribution**: Push actions to multiple servers
+- **Centralized Alerts**: Aggregate alerts from all nodes
+
+---
+
+## 🚀 Installation
+
+### Quick Start (One-liner)
+
+```bash
+curl -sSL https://raw.githubusercontent.com/AIWebFAZ/anti-hacker/main/install.sh | sudo bash
+```
+
+### Manual Installation
 
 ```bash
 # Clone repository
@@ -57,131 +116,286 @@ cd anti-hacker
 # Install dependencies
 npm install
 
-# Run agent
-sudo node src/agent/index.js
+# Configure (optional)
+cp config/default.json config/local.json
+nano config/local.json
+
+# Start the agent
+npm start
 ```
 
-## ⚙️ Configuration
+### Docker Installation
 
-Edit `config/agent.json`:
-
-```json
-{
-  "interval": 30000,
-  "notifications": {
-    "enabled": true,
-    "channels": ["console", "line", "telegram"],
-    "line": {
-      "enabled": true,
-      "notifyToken": "YOUR_LINE_NOTIFY_TOKEN"
-    },
-    "telegram": {
-      "enabled": true,
-      "botToken": "YOUR_BOT_TOKEN",
-      "chatId": "YOUR_CHAT_ID"
-    }
-  },
-  "autoResponse": {
-    "enabled": true,
-    "killMiners": true,
-    "killSuspiciousProcesses": true
-  }
-}
+```bash
+docker run -d \
+  --name anti-hacker \
+  --privileged \
+  --network host \
+  -v /var/log:/var/log:ro \
+  -v /proc:/host/proc:ro \
+  -v /sys:/host/sys:ro \
+  aiwebfaz/anti-hacker:latest
 ```
+
+### Kubernetes Deployment
+
+```yaml
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: anti-hacker
+spec:
+  selector:
+    matchLabels:
+      app: anti-hacker
+  template:
+    spec:
+      hostPID: true
+      hostNetwork: true
+      containers:
+      - name: anti-hacker
+        image: aiwebfaz/anti-hacker:latest
+        securityContext:
+          privileged: true
+```
+
+---
+
+## 📡 API Reference
+
+### Core Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/status` | System status and health |
+| GET | `/api/scan` | Run full security scan |
+| GET | `/api/threats` | List detected threats |
+| GET | `/api/security/full-scan` | Master scan (all modules) |
+
+### Honeypot
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/honeypot/status` | Honeypot status and stats |
+| POST | `/api/honeypot/start` | Start honeypot services |
+| POST | `/api/honeypot/stop` | Stop honeypot services |
+
+### Rootkit Scanner
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/rootkit/scan` | Full rootkit scan |
+| GET | `/api/rootkit/quick` | Quick rootkit check |
+
+### Container Security
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/container/status` | Container environment status |
+| GET | `/api/container/scan` | Scan all containers |
+
+### Forensics
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/api/forensics/collect` | Collect evidence |
+| GET | `/api/forensics/collections` | List all collections |
+| GET | `/api/forensics/:id` | Get collection details |
+
+### AI Copilot
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/api/ai/chat` | Chat with AI copilot |
+| POST | `/api/ai/analyze` | Analyze specific threat |
+| GET | `/api/ai/suggestions` | Get AI recommendations |
+
+### WebSocket Events
+
+```javascript
+const ws = new WebSocket('ws://localhost:3001/ws');
+
+ws.onmessage = (event) => {
+  const { type, data } = JSON.parse(event.data);
+  // Events: scan:complete, threats:detected, alert:critical,
+  // honeypot:intrusion, rootkit:alert, container:alert
+};
+```
+
+---
+
+## 🏗️ Architecture
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                        Anti-Hacker Agent                        │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                 │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐            │
+│  │   Threat    │  │  Honeypot   │  │  Rootkit    │            │
+│  │   Engine    │  │   System    │  │  Scanner    │            │
+│  └──────┬──────┘  └──────┬──────┘  └──────┬──────┘            │
+│         │                │                │                    │
+│  ┌──────┴────────────────┴────────────────┴──────┐            │
+│  │              Event Aggregator                 │            │
+│  └──────────────────────┬────────────────────────┘            │
+│                         │                                      │
+│  ┌──────────────────────┴────────────────────────┐            │
+│  │              SIEM Engine                       │            │
+│  │  • Log Correlation  • Alert Generation        │            │
+│  └──────────────────────┬────────────────────────┘            │
+│                         │                                      │
+│  ┌──────────────────────┴────────────────────────┐            │
+│  │           AI Copilot (GPT-4o)                 │            │
+│  │  • Threat Analysis  • Recommendations          │            │
+│  └──────────────────────┬────────────────────────┘            │
+│                         │                                      │
+│  ┌──────────────────────┴────────────────────────┐            │
+│  │           Auto Response Engine                │            │
+│  │  • Playbooks  • Remediation  • Forensics      │            │
+│  └───────────────────────────────────────────────┘            │
+│                                                                 │
+├─────────────────────────────────────────────────────────────────┤
+│  REST API (Express)  │  WebSocket  │  Dashboard (React)        │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## 📁 Project Structure
+
+```
+anti-hacker/
+├── src/
+│   ├── core/
+│   │   ├── ThreatEngine.js        # Main detection engine
+│   │   ├── ThreatIntelligence.js  # IP reputation & feeds
+│   │   ├── AutoResponse.js        # Automated remediation
+│   │   ├── AnomalyDetector.js     # ML-based detection
+│   │   ├── FileIntegrityMonitor.js
+│   │   ├── NetworkMonitor.js
+│   │   ├── VulnerabilityScanner.js
+│   │   ├── SIEMEngine.js          # Log aggregation
+│   │   ├── AICopilot.js           # GPT-4o integration
+│   │   ├── HoneypotSystem.js      # Multi-protocol honeypot
+│   │   ├── RootkitScanner.js      # Deep rootkit detection
+│   │   ├── ContainerSecurity.js   # Docker/K8s security
+│   │   ├── ForensicsCollector.js  # Evidence collection
+│   │   └── MultiServerManager.js  # Fleet management
+│   ├── api/
+│   │   └── server.js              # REST & WebSocket API
+│   └── dashboard/
+│       └── public/                # Web dashboard
+├── config/
+│   ├── default.json
+│   └── playbooks/                 # Response playbooks
+├── data/
+│   ├── threats/
+│   ├── forensics/
+│   └── baselines/
+└── package.json
+```
+
+---
+
+## 🔧 Configuration
 
 ### Environment Variables
 
 ```bash
-export LINE_NOTIFY_TOKEN="xxx"
-export TELEGRAM_BOT_TOKEN="xxx"
-export TELEGRAM_CHAT_ID="xxx"
+# API Configuration
+PORT=3001
+API_KEY=your-secret-key
+
+# AI Configuration
+OPENAI_API_KEY=sk-your-api-key
+
+# Notification Channels
+SLACK_WEBHOOK=https://hooks.slack.com/...
+TELEGRAM_BOT_TOKEN=...
+TELEGRAM_CHAT_ID=...
+
+# Threat Intelligence
+ABUSEIPDB_KEY=...
+VIRUSTOTAL_KEY=...
 ```
 
-## 📱 Setup Notifications
+### Playbook Configuration
 
-### LINE Notify
-1. ไปที่ https://notify-bot.line.me/
-2. สร้าง Token ใหม่
-3. ใส่ Token ใน config
-
-### Telegram Bot
-1. สร้าง Bot ผ่าน @BotFather
-2. รับ Bot Token
-3. รับ Chat ID จาก @userinfobot
-4. ใส่ค่าใน config
-
-## 🖥️ Service Management
-
-```bash
-# View status
-sudo systemctl status anti-hacker
-
-# View logs
-sudo journalctl -u anti-hacker -f
-
-# Restart
-sudo systemctl restart anti-hacker
-
-# Stop
-sudo systemctl stop anti-hacker
+```json
+{
+  "name": "crypto_miner_response",
+  "triggers": ["process:crypto_miner"],
+  "actions": [
+    { "type": "kill_process", "signal": "SIGKILL" },
+    { "type": "block_ip", "duration": 86400 },
+    { "type": "collect_forensics" },
+    { "type": "notify", "channels": ["slack", "email"] }
+  ]
+}
 ```
-
-## 🔒 What It Detects
-
-| Threat Type | Detection Method | Auto-Response |
-|------------|------------------|---------------|
-| Crypto Miners | Process name + CPU usage | Kill process ✅ |
-| Reverse Shells | Network connections | Alert ⚠️ |
-| Suspicious /tmp binaries | File monitoring | Kill + Alert ✅ |
-| SSH Brute Force | Auth log analysis | Alert ⚠️ |
-| Root Privilege Escalation | User monitoring | Alert ⚠️ |
-| Malicious Cron Jobs | Cron analysis | Alert ⚠️ |
-| Mining Pool Connections | Network analysis | Alert ⚠️ |
-
-## 📊 Architecture
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│                    Anti-Hacker Agent                        │
-├─────────────────────────────────────────────────────────────┤
-│  ┌──────────────────────────────────────────────────────┐  │
-│  │                Signal Collectors                      │  │
-│  │  ┌─────────┐ ┌─────────┐ ┌─────────┐ ┌─────────┐    │  │
-│  │  │ Process │ │ Network │ │  Files  │ │  Auth   │    │  │
-│  │  └────┬────┘ └────┬────┘ └────┬────┘ └────┬────┘    │  │
-│  └───────┼──────────┼──────────┼──────────┼──────────┘  │
-│          └──────────┴──────────┴──────────┘               │
-│                           │                                │
-│  ┌──────────────────────────────────────────────────────┐  │
-│  │               AI Threat Analyzer                      │  │
-│  │   • Pattern Recognition • Behavioral Analysis         │  │
-│  │   • Threat Scoring • Auto-Response Decisions          │  │
-│  └───────────────────────┬──────────────────────────────┘  │
-│                           │                                │
-│  ┌──────────────────────────────────────────────────────┐  │
-│  │              Notification Service                     │  │
-│  │  ┌──────┐ ┌────────┐ ┌─────────┐ ┌───────┐          │  │
-│  │  │ LINE │ │Telegram│ │ Discord │ │ Slack │          │  │
-│  │  └──────┘ └────────┘ └─────────┘ └───────┘          │  │
-│  └──────────────────────────────────────────────────────┘  │
-└─────────────────────────────────────────────────────────────┘
-```
-
-## 🤝 Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-## 📄 License
-
-MIT License - see [LICENSE](LICENSE) file
-
-## 🙏 Credits
-
-- Developed by [AIWebFAZ](https://github.com/AIWebFAZ)
-- Inspired by real-world server security incidents
 
 ---
 
-**⭐ Star this repo if it helped protect your server!**
+## �� Dashboard
 
-🛡️ **Stay Secure!**
+<div align="center">
+<img src="docs/dashboard-preview.png" alt="Dashboard Preview" width="800">
+</div>
+
+Access the dashboard at `http://your-server:3001`
+
+### Features
+- Real-time threat visualization
+- Security score trending
+- Active alerts management
+- AI chat interface
+- Forensics browser
+- Multi-server overview
+
+---
+
+## 🤝 Contributing
+
+We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md).
+
+### Development Setup
+
+```bash
+# Fork and clone
+git clone https://github.com/YOUR_USERNAME/anti-hacker.git
+cd anti-hacker
+
+# Install dependencies
+npm install
+
+# Run in development mode
+npm run dev
+
+# Run tests
+npm test
+```
+
+---
+
+## 📜 License
+
+MIT License - see [LICENSE](LICENSE) for details.
+
+---
+
+## 🙏 Acknowledgments
+
+- OpenAI for GPT-4o API
+- The Linux security community
+- All contributors and testers
+
+---
+
+<div align="center">
+
+**Built with ❤️ by [AIWebFAZ](https://github.com/AIWebFAZ)**
+
+⭐ Star this repo if you find it useful!
+
+</div>

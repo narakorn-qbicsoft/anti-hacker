@@ -1,0 +1,21 @@
+{
+  "collectionId": "TEST-001",
+  "created": "2025-12-31T07:25:13.130Z",
+  "collector": {
+    "tool": "Anti-Hacker Forensics Collector v2.0",
+    "hostname": "ns45",
+    "user": "moo"
+  },
+  "evidence": {
+    "files": 21,
+    "integrityHash": "e61560df8755a17e8868088c82c17faf099833ae730167d19bf875bcc8fedf81"
+  },
+  "chain": [
+    {
+      "timestamp": "2025-12-31T07:25:13.130Z",
+      "action": "Collection Created",
+      "actor": "Anti-Hacker Agent",
+      "hash": "e61560df8755a17e8868088c82c17faf099833ae730167d19bf875bcc8fedf81"
+    }
+  ]
+}

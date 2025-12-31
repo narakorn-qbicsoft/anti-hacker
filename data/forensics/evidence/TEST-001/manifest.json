@@ -1,0 +1,140 @@
+{
+  "collectionId": "TEST-001",
+  "startTime": "2025-12-31T07:25:13.130Z",
+  "hostname": "ns45",
+  "collector": "Anti-Hacker Forensics v2.0",
+  "evidence": [
+    {
+      "type": "processes",
+      "file": "processes.txt",
+      "hash": "5e153e4808ce01491bc0e6e3841d5005f0e131329c531b41d9b9926f5d1f26ae",
+      "timestamp": "2025-12-31T07:25:13.176Z"
+    },
+    {
+      "type": "processes_json",
+      "file": "processes.json",
+      "hash": "f611c61d88c5e29fdabfb8ec0f385ca12fe0df61e6a3d03b021cbfbaa7b48c90",
+      "count": 288,
+      "timestamp": "2025-12-31T07:25:13.224Z"
+    },
+    {
+      "type": "network_connections",
+      "file": "network_connections.txt",
+      "hash": "306b7f70de8651920fa97cce109f7e6c02d32cf3628f0ae35626028d644f636e",
+      "timestamp": "2025-12-31T07:25:13.279Z"
+    },
+    {
+      "type": "listening_ports",
+      "file": "listening_ports.txt",
+      "hash": "f3ab79c3f0e378e9847673c9552bdc93507295c7e55b723ec7892398991e215c",
+      "timestamp": "2025-12-31T07:25:13.331Z"
+    },
+    {
+      "type": "routes",
+      "file": "routes.txt",
+      "hash": "79ed02efd23c15ac0d410e0a3e85eb1ef56ddeeda21ffdeb94a222462ae986ee",
+      "timestamp": "2025-12-31T07:25:13.337Z"
+    },
+    {
+      "type": "arp_table",
+      "file": "arp_table.txt",
+      "hash": "d02ddb5f1bb94659e141d9f8d3466aa0e1e1afd83203ddf32e95f5f02ab71107",
+      "timestamp": "2025-12-31T07:25:13.343Z"
+    },
+    {
+      "type": "iptables",
+      "file": "iptables.txt",
+      "hash": "5d63e0305838e27a7eb77595de333f8f2a5f0448ca668734b86d0af1d902c9af",
+      "timestamp": "2025-12-31T07:25:13.353Z"
+    },
+    {
+      "type": "open_files",
+      "file": "open_files.txt",
+      "hash": "5bc8bc62f89e223eae6b1d249077ee0861282d4b6fee533a4794f5fb4ed4b838",
+      "timestamp": "2025-12-31T07:25:14.370Z"
+    },
+    {
+      "type": "passwd",
+      "file": "passwd.txt",
+      "hash": "51a1b2474a30da3110d6f6ad303e11cf9c2dbeddacc1c4e65a4583397acec960",
+      "timestamp": "2025-12-31T07:25:14.371Z"
+    },
+    {
+      "type": "group",
+      "file": "group.txt",
+      "hash": "fc2f4127b1d9d5100943ad45e9cf1a3baeb8508cbf77537f486b2ce77385b28f",
+      "timestamp": "2025-12-31T07:25:14.371Z"
+    },
+    {
+      "type": "shadow",
+      "file": "shadow.txt",
+      "hash": "6fae6e84f8162dcb49d93c10a42fd41ec677aee4b4f42e01338a33dab14883c7",
+      "timestamp": "2025-12-31T07:25:14.371Z"
+    },
+    {
+      "type": "sudoers",
+      "file": "sudoers.txt",
+      "hash": "5bac27ce5ff1a78ace8f3ef81bfd60cbd44810ac3f3d280da9d7649fe90c18f8",
+      "timestamp": "2025-12-31T07:25:14.372Z"
+    },
+    {
+      "type": "logged_in_users",
+      "file": "logged_in_users.txt",
+      "hash": "4fcf46a041036a5a78ef3b8a4b3331e8d2c8b459bcb320077377268ee6aed118",
+      "timestamp": "2025-12-31T07:25:14.377Z"
+    },
+    {
+      "type": "cron_jobs",
+      "file": "cron_jobs.txt",
+      "hash": "c9bb7c6a62f4707a6b04af5131e3581730ffb414328e355518a1a1f4d4a0feb6",
+      "timestamp": "2025-12-31T07:25:14.446Z"
+    },
+    {
+      "type": "log",
+      "file": "logs/dpkg.log",
+      "source": "/var/log/dpkg.log",
+      "hash": "31f5e1e118ee17313757a59e599c1e6bb5f4c2f241059364a0e8cae0b4371e8f",
+      "timestamp": "2025-12-31T07:25:14.843Z"
+    },
+    {
+      "type": "ssh",
+      "file": "ssh_data.txt",
+      "hash": "08b850a9ea2e6017267613962578d67ca5d833ec8b72d35662afafe08a568ea6",
+      "timestamp": "2025-12-31T07:25:25.590Z"
+    },
+    {
+      "type": "file_timeline",
+      "file": "file_timeline.txt",
+      "hash": "f5221cfeffb85512b1c185c58941688e05f6e5bcd804d31d659595246966b874",
+      "timestamp": "2025-12-31T07:25:26.805Z"
+    },
+    {
+      "type": "tmp_executables",
+      "file": "tmp_executables.txt",
+      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timestamp": "2025-12-31T07:25:26.812Z"
+    },
+    {
+      "type": "system_info",
+      "file": "system_info.txt",
+      "hash": "93e5a50b1e1bc0035d1bb5e0b22759e570616361129e268e748697bf2b3efae4",
+      "timestamp": "2025-12-31T07:25:26.858Z"
+    },
+    {
+      "type": "login_history",
+      "file": "login_history.txt",
+      "hash": "8bd8fc570aef78f20298d03154a517a4d1e42cc9299d82f2e3bda1e0c4058831",
+      "timestamp": "2025-12-31T07:25:26.909Z"
+    },
+    {
+      "type": "shell_history",
+      "file": "shell_history.txt",
+      "hash": "dec0057ae9f41572bc8589ff8fa0d1fcb8270474cf701446210c57deb30ad55c",
+      "timestamp": "2025-12-31T07:25:26.924Z"
+    }
+  ],
+  "endTime": "2025-12-31T07:25:26.924Z",
+  "duration": 13794,
+  "evidenceCount": 21,
+  "integrityHash": "e61560df8755a17e8868088c82c17faf099833ae730167d19bf875bcc8fedf81"
+}

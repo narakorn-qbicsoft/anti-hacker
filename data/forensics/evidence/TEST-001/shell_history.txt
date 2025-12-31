@@ -1,0 +1,1338 @@
+=== /root/.bash_history ===
+ls -lah
+cd /root/aiweb
+ls -lah
+sed -i 's/{EMAIL_FOR_TLS}/narakorn@netservice.co.th/' Caddyfile
+nano .env
+# แก้บรรทัด:
+#   CODE_SERVER_PASSWORD=<ตั้งรหัสของพี่>
+#   EMAIL_FOR_TLS=admin@aiwebfaz.com   # เก็บไว้เป็นบันทึก (Caddy ใช้ค่าจาก Caddyfile ที่เซ็ตไปแล้ว)
+# บันทึก: Ctrl+O, Enter  แล้วออก: Ctrl+X
+cat > .env <<'EOF'
+CODE_SERVER_PASSWORD=tomer123
+EMAIL_FOR_TLS=narakorn@netservice.co.th
+EOF
+
+cat .env
+cd ..
+cd root
+cd aiweb
+docker -v || true
+# อยู่ใน root shell แล้ว (ถ้าไม่ใช่ ใช้ sudo -i)
+apt-get update
+apt-get install -y ca-certificates curl gnupg lsb-release
+install -m 0755 -d /etc/apt/keyrings
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+chmod a+r /etc/apt/keyrings/docker.gpg
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] \
+https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo $VERSION_CODENAME) stable" > /etc/apt/sources.list.d/docker.list
+apt-get update
+apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+# เปิดบริการ docker และให้เริ่มอัตโนมัติหลังบูต
+systemctl enable --now docker
+# (ทางเลือก) ให้ user tom ใช้ docker ได้ด้วย ไม่ต้อง sudo ตลอด
+usermod -aG docker tom
+docker -v
+docker compose version
+cat .env
+docker compose up -d
+docker ps
+dig +short studio.aiwebfaz.com
+# 1) สำรอง Caddyfile เดิมไว้ก่อน
+cp Caddyfile Caddyfile.bak
+# 2) เขียน Caddyfile แบบชั่วคราวให้เข้าผ่าน IP ได้
+cat > Caddyfile <<'EOF'
+{
+  email narakorn@netservice.co.th
+}
+
+:80, :443 {
+  encode gzip
+
+  # เส้นทาง preview สำหรับ dev servers ภายใน container 'code'
+  handle_path /app/* {
+    reverse_proxy code:3000
+  }
+  handle_path /vite/* {
+    reverse_proxy code:5173
+  }
+
+  # ค่าเริ่มต้น: ส่งไป IDE (code-server) port 8080
+  reverse_proxy code:8080
+}
+EOF
+
+# 3) reload Caddy ให้ใช้ config ใหม่นี้
+docker exec -it caddy caddy reload --config /etc/caddy/Caddyfile
+whoami; hostname
+# ติดตั้ง Node 20.x + git ภายในคอนเทนเนอร์ code-server
+docker exec -u 0 -it code-server bash -lc 'apt-get update && apt-get install -y curl ca-certificates git'
+docker exec -u 0 -it code-server bash -lc 'curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && apt-get install -y nodejs'
+# เช็คเวอร์ชัน
+docker exec -it code-server bash -lc 'node -v && npm -v'
+cd /root/aiweb
+cp Caddyfile Caddyfile.bak
+cat > Caddyfile <<'EOF'
+{
+  email narakorn@netservice.co.th
+}
+
+:80, :443 {
+  encode gzip
+
+  handle /app/* {
+    uri strip_prefix /app
+    reverse_proxy code:3000
+  }
+
+  handle /vite/* {
+    uri strip_prefix /vite
+    reverse_proxy code:5173
+  }
+
+  # default → ไป IDE (code-server)
+  reverse_proxy code:8080
+}
+EOF
+
+docker exec -it caddy caddy reload --config /etc/caddy/Caddyfile
+ChatGPT said:
+เข้าใจแล้วครับพี่ 🙏 ไม่ถนัดเปิดไฟล์แก้ด้วย nano → ผมเตรียมให้พี่แบบ “สคริปต์ copy + paste” ทีเดียวจบเลยครับ จะไม่ต้องกดแก้ไฟล์เอง
+ทำตามนี้บน PowerShell (ssh เข้า root ก่อน)
+ssh tom@210.1.58.138
+cd /root/aiweb
+cp Caddyfile Caddyfile.bak.$(date +%s)
+cat > Caddyfile <<'EOF'
+{
+  email narakorn@netservice.co.th
+}
+
+:80, :443 {
+  encode gzip
+
+  # ให้ /app/_next/* (CSS/JS/รูปของ Next.js) ไปยัง dev server ที่พอร์ต 3000
+  handle /app/_next/* {
+    uri strip_prefix /app
+    reverse_proxy code:3000
+  }
+
+  # หน้าเว็บภายใต้ /app/*
+  handle /app/* {
+    uri strip_prefix /app
+    reverse_proxy code:3000
+  }
+
+  # รองรับ /app (ไม่มี / ท้าย) → เปลี่ยนเป็น /app/
+  handle /app {
+    redir /app/ 308
+  }
+
+  # เส้นทาง Vite ชั่วคราว
+  handle /vite/* {
+    uri strip_prefix /vite
+    reverse_proxy code:5173
+  }
+
+  # ที่เหลือให้ไป IDE (code-server)
+  reverse_proxy code:8080
+}
+EOF
+
+docker exec -it caddy caddy reload --config /etc/caddy/Caddyfile
+docker exec -it caddy sh -lc 'wget -qO- http://code:3000/ | head -n 5'
+docker exec -it caddy sh -lc 'wget -S --spider http://code:3000/_next/static/ 2>&1 | head -n 5'
+# 1) สำรองไฟล์เดิมก่อน
+cp Caddyfile Caddyfile.bak.$(date +%s)
+# 2) เขียน Caddyfile ใหม่ (รองรับ /app และ asset ของ Next.js)
+cat > Caddyfile <<'EOF'
+{
+  email narakorn@netservice.co.th
+}
+
+:80, :443 {
+  encode gzip
+
+  # Next.js assets (CSS/JS/รูป)
+  handle /app/_next/* {
+    uri strip_prefix /app
+    reverse_proxy code:3000
+  }
+
+  # หน้าเว็บภายใต้ /app/*
+  handle /app/* {
+    uri strip_prefix /app
+    reverse_proxy code:3000
+  }
+
+  # /app (ไม่มี / ต่อท้าย) -> /app/
+  handle /app {
+    redir /app/ 308
+  }
+
+  # Vite dev (ถ้าใช้)
+  handle /vite/* {
+    uri strip_prefix /vite
+    reverse_proxy code:5173
+  }
+
+  # ค่าเริ่มต้น -> IDE (code-server)
+  reverse_proxy code:8080
+}
+EOF
+
+# 1) อยู่ในโฟลเดอร์คอนฟิก
+cd /root/aiweb
+# 2) สำรองไฟล์เดิม
+cp Caddyfile Caddyfile.bak.$(date +%s)
+# 3) วางคอนฟิกใหม่ด้วย base64 (ก๊อปบล็อกนี้ทั้งก้อนให้ครบ)
+cat > Caddyfile.b64 <<'B64'
+ewogIGVtYWlsIG5hcmFrb3JuQG5ldHNlcnZpY2UuY28udGgKfQoKOjgwLCA6NDQzIHsKICBlbmNvZGUgZ3ppcAoKICAjIE5leHQuanMgYXNzZXRzIChDU1MvSlMvaW1hZ2VzKQogIGhhbmRsZSAvYXBwL19uZXh0LyogewogICAgdXJpIHN0cmlwX3ByZWZpeCAvYXBwCiAgICByZXZlcnNlX3Byb3h5IGNvZGU6MzAwMAogIH0KCiAgIyBOZXh0LmpzIHBhZ2VzIHVuZGVyIC9hcHAvKgotICBoYW5kbGUgL2FwcC8qIHsKICAgIHVyaSBzdHJpcF9wcmVmaXggL2FwcAogICAgcmV2ZXJzZV9wcm94eSBjb2RlOjMwMDAKICB9CgogICMgL2FwcCAobm8gdHJhaWxpbmcgc2xhc2gpIC0+IC9hcHAvCiAgaGFuZGxlIC9hcHAgewogICAgcmVkaXIgL2FwcC8gMzA4CiAgfQoKICAjIFZpdGUgZGV2IHByZXZpZXcgKG9wdGlvbmFsKQogIGhhbmRsZSAvdml0ZS8qIHsKICAgIHVyaSBzdHJpcF9wcmVmaXggL3ZpdGUKICAgIHJldmVyc2VfcHJveHkgY29kZTo1MTczCiAgfQoKICAjIGRlZmF1bHQgLT4gY29kZS1zZXJ2ZXIgSURFCiAgcmV2ZXJzZV9wcm94eSBjb2RlOjgwODAKfQo=
+B64
+
+# 4) ถอดรหัสเป็น Caddyfile จริง
+base64 -d Caddyfile.b64 > Caddyfile
+# 5) จัดรูปแบบไฟล์ (แก้ warning เรื่อง format) แล้ว reload
+docker exec -it caddy caddy fmt --overwrite /etc/caddy/Caddyfile
+docker exec -it caddy caddy reload --config /etc/caddy/Caddyfile
+# 1) อยู่ในโฟลเดอร์คอนฟิก
+cd /root/aiweb
+# 2) สำรองไฟล์เดิม
+cp Caddyfile Caddyfile.bak.$(date +%s)
+# 3) เขียน Caddyfile ใหม่ (เวอร์ชันสะอาด ไม่มีอักขระเกิน)
+cat > Caddyfile <<'EOF'
+{
+  email narakorn@netservice.co.th
+}
+
+:80, :443 {
+  encode gzip
+
+  # Next.js assets (CSS/JS/รูป)
+  handle /app/_next/* {
+    uri strip_prefix /app
+    reverse_proxy code:3000
+  }
+
+  # หน้าเว็บภายใต้ /app/*
+  handle /app/* {
+    uri strip_prefix /app
+    reverse_proxy code:3000
+  }
+
+  # รองรับ /app (ไม่มี / ท้าย)
+  handle /app {
+    redir /app/ 308
+  }
+
+  # Vite dev (ถ้าใช้)
+  handle /vite/* {
+    uri strip_prefix /vite
+    reverse_proxy code:5173
+  }
+
+  # ค่าเริ่มต้น -> IDE (code-server)
+  reverse_proxy code:8080
+}
+EOF
+
+# 4) ตรวจว่าไฟล์ไม่มีอักขระแปลก ๆ
+nl -ba Caddyfile | sed -n '1,120p'
+# 5) ตรวจ config แล้ว reload (ข้าม fmt เพราะไฟล์ใน container เป็น read-only)
+docker exec -it caddy caddy validate --config /etc/caddy/Caddyfile
+docker exec -it caddy caddy reload --config /etc/caddy/Caddyfile
+cd /root/aiweb
+nano Caddyfile
+cp Caddyfile Caddyfile.bak.$(date +%s)
+cat > Caddyfile <<'EOF'
+{
+  email narakorn@netservice.co.th
+}
+
+:80, :443 {
+  encode gzip
+
+  # Next.js assets
+  handle /app/_next/* {
+    uri strip_prefix /app
+    reverse_proxy code:3000
+  }
+
+  # หน้าเว็บใต้ /app/*
+  handle /app/* {
+    uri strip_prefix /app
+    reverse_proxy code:3000
+  }
+
+  # /app (ไม่มี / ท้าย) → /app/
+  handle /app {
+    redir /app/ 308
+  }
+
+  # ค่าเริ่มต้น → IDE
+  reverse_proxy code:8080
+}
+EOF
+
+docker exec -it caddy caddy reload --config /etc/caddy/Caddyfile
+nano Caddyfile
+# สำรองของเดิมก่อน
+cp Caddyfile Caddyfile.bak.$(date +%s)
+# เขียน Caddyfile ใหม่ (ครอบคลุมทั้ง / และ /app)
+cat > Caddyfile <<'EOF'
+{
+  email narakorn@netservice.co.th
+}
+
+:80, :443 {
+  encode gzip
+
+  # --- Assets ของ Next.js ที่ path ราก ---
+  handle /_next/* {
+    reverse_proxy code:3000
+  }
+  handle /favicon.ico {
+    reverse_proxy code:3000
+  }
+  handle /next.svg {
+    reverse_proxy code:3000
+  }
+  handle /vercel.svg {
+    reverse_proxy code:3000
+  }
+
+  # --- ทั้งเว็บภายใต้ /app (ตัด prefix /app ออกก่อนส่ง) ---
+  handle /app/_next/* {
+    uri strip_prefix /app
+    reverse_proxy code:3000
+  }
+  handle /app/* {
+    uri strip_prefix /app
+    reverse_proxy code:3000
+  }
+  handle /app {
+    redir /app/ 308
+  }
+
+  # ค่าเริ่มต้น → IDE (code-server)
+  reverse_proxy code:8080
+}
+EOF
+
+# reload Caddy ให้ใช้ไฟล์ใหม่
+docker exec -it caddy caddy reload --config /etc/caddy/Caddyfile
+docker exec -it caddy sh -lc 'wget -S --spider http://code:3000/next.svg 2>&1 | head -n 5'
+docker exec -it caddy sh -lc 'wget -S --spider http://code:3000/vercel.svg 2>&1 | head -n 5'
+code ~/myapps/myapp/app/page.tsx
+cd /root/aiweb
+cp Caddyfile Caddyfile.bak.$(date +%s)
+cat > Caddyfile <<'EOF'
+{
+  email narakorn@netservice.co.th
+}
+
+:80, :443 {
+  encode gzip
+
+  # ===== IDE at /studio/ =====
+  # /studio (no slash) -> /studio/
+  handle /studio {
+    redir /studio/ 308
+  }
+  # /studio/* -> code-server (strip /studio)
+  handle_path /studio/* {
+    reverse_proxy code:8080
+  }
+
+  # ===== Next.js app (default at /) =====
+  # assets at root
+  handle /_next/*       { reverse_proxy code:3000 }
+  handle /favicon.ico   { reverse_proxy code:3000 }
+  handle /next.svg      { reverse_proxy code:3000 }
+  handle /vercel.svg    { reverse_proxy code:3000 }
+
+  # everything else -> app
+  reverse_proxy code:3000
+}
+EOF
+
+docker exec -it caddy caddy reload --config /etc/caddy/Caddyfile
+cat > Caddyfile <<'EOF'
+{
+  email narakorn@netservice.co.th
+}
+
+:80, :443 {
+  encode gzip
+
+  # ===== IDE at /studio/ =====
+  # /studio (no slash) -> /studio/
+  handle /studio {
+    redir /studio/ 308
+  }
+  # /studio/* -> code-server (strip /studio)
+  handle_path /studio/* {
+    reverse_proxy code:8080
+  }
+
+  # ===== Next.js app (default at /) =====
+  # assets at root
+  handle /_next/*       { reverse_proxy code:3000 }
+  handle /favicon.ico   { reverse_proxy code:3000 }
+  handle /next.svg      { reverse_proxy code:3000 }
+  handle /vercel.svg    { reverse_proxy code:3000 }
+
+  # everything else -> app
+  reverse_proxy code:3000
+}
+EOF
+
+docker exec -it caddy caddy reload --config /etc/caddy/Caddyfile
+cd /root/aiweb
+# สำรองไฟล์เดิม
+cp Caddyfile Caddyfile.bak.$(date +%s)
+# เขียน Caddyfile ใหม่ให้ proxy /app/* ไปพอร์ต 3001
+cat > Caddyfile <<'EOF'
+{
+  email narakorn@netservice.co.th
+}
+
+:80, :443 {
+  encode gzip
+
+  handle /app/_next/* {
+    uri strip_prefix /app
+    reverse_proxy code:3001
+  }
+
+  handle /app/* {
+    uri strip_prefix /app
+    reverse_proxy code:3001
+  }
+
+  handle /app {
+    redir /app/ 308
+  }
+
+  handle /vite/* {
+    uri strip_prefix /vite
+    reverse_proxy code:5173
+  }
+
+  reverse_proxy code:8080
+}
+EOF
+
+# reload Caddy
+docker exec -it caddy caddy reload --config /etc/caddy/Caddyfile
+cd /root/aiweb
+cp Caddyfile Caddyfile.bak.$(date +%s)
+cat > Caddyfile <<'EOF'
+{
+  email narakorn@netservice.co.th
+}
+
+:80, :443 {
+  encode gzip
+
+  # Next.js assets (อยู่ใต้ /app)
+  handle /app/_next/* {
+    uri strip_prefix /app
+    reverse_proxy code:3001
+  }
+
+  # หน้าเว็บทั้งหมดใต้ /app/*
+  handle /app/* {
+    uri strip_prefix /app
+    reverse_proxy code:3001
+  }
+
+  # /app (ไม่มี / ต่อท้าย) -> /app/
+  handle /app {
+    redir /app/ 308
+  }
+
+  # Vite dev (เผื่อใช้ในอนาคต)
+  handle /vite/* {
+    uri strip_prefix /vite
+    reverse_proxy code:5173
+  }
+
+  # ค่าเริ่มต้น -> IDE (code-server)
+  reverse_proxy code:8080
+}
+EOF
+
+# ตรวจว่าไฟล์ถูกต้อง (ควรขึ้น Valid configuration)
+docker exec -it caddy caddy validate --config /etc/caddy/Caddyfile
+# ถ้าขึ้น Valid ให้ reload
+docker exec -it caddy caddy reload --config /etc/caddy/Caddyfile
+cd /root/aiweb
+# สำรองไว้ก่อน
+cp Caddyfile Caddyfile.bak.$(date +%s)
+# เขียน Caddyfile ใหม่ (รองรับ /app และ /_next ทั้งคู่)
+cat > Caddyfile <<'EOF'
+{
+  email narakorn@netservice.co.th
+}
+
+:80, :443 {
+  encode gzip
+
+  # ✅ กรณีหน้าเว็บอยู่ใต้ /app/* ให้ตัด prefix แล้วส่งไป Next dev (พอร์ต 3001)
+  handle /app/* {
+    uri strip_prefix /app
+    reverse_proxy code:3001
+  }
+
+  # ✅ กรณีไฟล์ assets ของ Next ถูกอ้างจากรูท /_next/* (เช่น script src="/_next/...")
+  handle /_next/* {
+    reverse_proxy code:3001
+  }
+
+  # ✅ กรณีอ้าง /app/_next/* ก็รองรับด้วย (บางหน้าจะเขียนแบบ relative)
+  handle /app/_next/* {
+    uri strip_prefix /app
+    reverse_proxy code:3001
+  }
+
+  # ✅ favicon ฯลฯ (กัน 404 จุกจิกเวลา Next เสิร์ฟจาก dev)
+  handle /favicon.ico {
+    reverse_proxy code:3001
+  }
+  handle /next.svg {
+    reverse_proxy code:3001
+  }
+  handle /vercel.svg {
+    reverse_proxy code:3001
+  }
+
+  # ✅ /app (ไม่มี / ท้าย) → เปลี่ยนเป็น /app/
+  handle /app {
+    redir /app/ 308
+  }
+
+  # ค่าเริ่มต้น → ส่งเข้า IDE (code-server)
+  reverse_proxy code:8080
+}
+EOF
+
+# reload caddy
+docker exec -it caddy caddy reload --config /etc/caddy/Caddyfile
+# ไปที่โปรเจกต์
+cd /home/coder/myapps/myapp
+# เขียนไฟล์ route.ts ใหม่ให้สะอาด (รองรับ provider=openai/claude/gemini)
+cat > app/api/ai/route.ts <<'TS'
+import { NextResponse } from 'next/server';
+
+type AiProvider = 'openai' | 'claude' | 'gemini';
+
+export async function POST(req: Request) {
+  const body = await req.json().catch(() => ({}));
+  const prompt = (body?.prompt ?? '').toString();
+  const provider = (body?.provider ?? 'openai') as AiProvider;
+
+  // env
+  const OPENAI_API_KEY = process.env.OPENAI_API_KEY || process.env.OPENAI_KEY;
+  const OPENAI_MODEL   = process.env.OPENAI_MODEL || 'gpt-4o-mini';
+
+  const CLAUDE_API_KEY = process.env.CLAUDE_API_KEY;
+  const CLAUDE_MODEL   = process.env.CLAUDE_MODEL || 'claude-3-5-sonnet-latest';
+
+  const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
+  const GEMINI_MODEL   = 'gemini-1.5-flash-latest';
+
+  if (!prompt) {
+    return NextResponse.json({ ok: false, error: 'missing prompt' }, { status: 400 });
+  }
+
+  try {
+    if (provider === 'openai') {
+      if (!OPENAI_API_KEY) throw new Error('OPENAI_API_KEY not set');
+      const r = await fetch('https://api.openai.com/v1/responses', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${OPENAI_API_KEY}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          model: OPENAI_MODEL,
+          input: `ตอบสั้นๆ 1 ย่อหน้า: ${prompt}`,
+        }),
+      });
+      const j = await r.json();
+      if (!r.ok) throw new Error(`OpenAI ${r.status}: ${JSON.stringify(j)}`);
+      const text = j.output_text || j?.choices?.[0]?.message?.content || JSON.stringify(j);
+      return NextResponse.json({ ok: true, provider, text });
+    }
+
+    if (provider === 'claude') {
+      if (!CLAUDE_API_KEY) throw new Error('CLAUDE_API_KEY not set');
+      const r = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'x-api-key': CLAUDE_API_KEY,
+          'anthropic-version': '2023-06-01',
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify({
+          model: CLAUDE_MODEL,
+          max_tokens: 256,
+          messages: [{ role: 'user', content: prompt }],
+        }),
+      });
+      const j = await r.json();
+      if (!r.ok) throw new Error(`Claude ${r.status}: ${JSON.stringify(j)}`);
+      const text = j?.content?.[0]?.text || JSON.stringify(j);
+      return NextResponse.json({ ok: true, provider, text });
+    }
+
+    if (provider === 'gemini') {
+      if (!GEMINI_API_KEY) throw new Error('GEMINI_API_KEY not set');
+      const r = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+          }),
+        }
+      );
+      const j = await r.json();
+      if (!r.ok) throw new Error(`Gemini ${r.status}: ${JSON.stringify(j)}`);
+      const text = j?.candidates?.[0]?.content?.parts?.map((p: any) => p.text).join('') || JSON.stringify(j);
+      return NextResponse.json({ ok: true, provider, text });
+    }
+
+    return NextResponse.json({ ok: false, error: `unknown provider: ${provider}` }, { status: 400 });
+  } catch (err: any) {
+    console.error('[AI API ERROR]', err?.message || err);
+    return NextResponse.json({ ok: false, error: String(err?.message || err) }, { status: 500 });
+  }
+}
+
+export async function GET() {
+  return NextResponse.json({ ok: true, health: 'ai route up' });
+}
+TS
+
+[200~cd /home/coder/myapps/myapp~
+cd /home/coder/myapps/myapp
+dir
+cd aiweb
+dir
+cat /etc/passwd
+cat /etc/passwd | grep tom
+ll /etc/passwd
+vi /etc/passwd
+ip a
+vi /etc/netplan/50-cloud-init.yaml 
+crontab -e
+cat /usr/local/bin/miner_killer.sh 
+vi /etc/passwd
+id tom
+useradd moo
+passwd moo
+vi /etc/passwd
+userdel  -r moo
+userdel -r moo
+id moo
+sed -n '1,5p' /home/tom/.ssh/authorized_keys
+getent passwd tom
+chsh -s /bin/bash tom
+getent passwd tom
+chsh -s /bin/bash tom
+exit
+useradd moo
+passwd moo
+ip a
+nmtui
+cntui
+cmtui
+usermod -g 0 moo
+id moo
+vi /etc/passwd
+
+
+=== /root/.bash_history ===
+ls -lah
+cd /root/aiweb
+ls -lah
+sed -i 's/{EMAIL_FOR_TLS}/narakorn@netservice.co.th/' Caddyfile
+nano .env
+# แก้บรรทัด:
+#   CODE_SERVER_PASSWORD=<ตั้งรหัสของพี่>
+#   EMAIL_FOR_TLS=admin@aiwebfaz.com   # เก็บไว้เป็นบันทึก (Caddy ใช้ค่าจาก Caddyfile ที่เซ็ตไปแล้ว)
+# บันทึก: Ctrl+O, Enter  แล้วออก: Ctrl+X
+cat > .env <<'EOF'
+CODE_SERVER_PASSWORD=tomer123
+EMAIL_FOR_TLS=narakorn@netservice.co.th
+EOF
+
+cat .env
+cd ..
+cd root
+cd aiweb
+docker -v || true
+# อยู่ใน root shell แล้ว (ถ้าไม่ใช่ ใช้ sudo -i)
+apt-get update
+apt-get install -y ca-certificates curl gnupg lsb-release
+install -m 0755 -d /etc/apt/keyrings
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+chmod a+r /etc/apt/keyrings/docker.gpg
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] \
+https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo $VERSION_CODENAME) stable" > /etc/apt/sources.list.d/docker.list
+apt-get update
+apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+# เปิดบริการ docker และให้เริ่มอัตโนมัติหลังบูต
+systemctl enable --now docker
+# (ทางเลือก) ให้ user tom ใช้ docker ได้ด้วย ไม่ต้อง sudo ตลอด
+usermod -aG docker tom
+docker -v
+docker compose version
+cat .env
+docker compose up -d
+docker ps
+dig +short studio.aiwebfaz.com
+# 1) สำรอง Caddyfile เดิมไว้ก่อน
+cp Caddyfile Caddyfile.bak
+# 2) เขียน Caddyfile แบบชั่วคราวให้เข้าผ่าน IP ได้
+cat > Caddyfile <<'EOF'
+{
+  email narakorn@netservice.co.th
+}
+
+:80, :443 {
+  encode gzip
+
+  # เส้นทาง preview สำหรับ dev servers ภายใน container 'code'
+  handle_path /app/* {
+    reverse_proxy code:3000
+  }
+  handle_path /vite/* {
+    reverse_proxy code:5173
+  }
+
+  # ค่าเริ่มต้น: ส่งไป IDE (code-server) port 8080
+  reverse_proxy code:8080
+}
+EOF
+
+# 3) reload Caddy ให้ใช้ config ใหม่นี้
+docker exec -it caddy caddy reload --config /etc/caddy/Caddyfile
+whoami; hostname
+# ติดตั้ง Node 20.x + git ภายในคอนเทนเนอร์ code-server
+docker exec -u 0 -it code-server bash -lc 'apt-get update && apt-get install -y curl ca-certificates git'
+docker exec -u 0 -it code-server bash -lc 'curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && apt-get install -y nodejs'
+# เช็คเวอร์ชัน
+docker exec -it code-server bash -lc 'node -v && npm -v'
+cd /root/aiweb
+cp Caddyfile Caddyfile.bak
+cat > Caddyfile <<'EOF'
+{
+  email narakorn@netservice.co.th
+}
+
+:80, :443 {
+  encode gzip
+
+  handle /app/* {
+    uri strip_prefix /app
+    reverse_proxy code:3000
+  }
+
+  handle /vite/* {
+    uri strip_prefix /vite
+    reverse_proxy code:5173
+  }
+
+  # default → ไป IDE (code-server)
+  reverse_proxy code:8080
+}
+EOF
+
+docker exec -it caddy caddy reload --config /etc/caddy/Caddyfile
+ChatGPT said:
+เข้าใจแล้วครับพี่ 🙏 ไม่ถนัดเปิดไฟล์แก้ด้วย nano → ผมเตรียมให้พี่แบบ “สคริปต์ copy + paste” ทีเดียวจบเลยครับ จะไม่ต้องกดแก้ไฟล์เอง
+ทำตามนี้บน PowerShell (ssh เข้า root ก่อน)
+ssh tom@210.1.58.138
+cd /root/aiweb
+cp Caddyfile Caddyfile.bak.$(date +%s)
+cat > Caddyfile <<'EOF'
+{
+  email narakorn@netservice.co.th
+}
+
+:80, :443 {
+  encode gzip
+
+  # ให้ /app/_next/* (CSS/JS/รูปของ Next.js) ไปยัง dev server ที่พอร์ต 3000
+  handle /app/_next/* {
+    uri strip_prefix /app
+    reverse_proxy code:3000
+  }
+
+  # หน้าเว็บภายใต้ /app/*
+  handle /app/* {
+    uri strip_prefix /app
+    reverse_proxy code:3000
+  }
+
+  # รองรับ /app (ไม่มี / ท้าย) → เปลี่ยนเป็น /app/
+  handle /app {
+    redir /app/ 308
+  }
+
+  # เส้นทาง Vite ชั่วคราว
+  handle /vite/* {
+    uri strip_prefix /vite
+    reverse_proxy code:5173
+  }
+
+  # ที่เหลือให้ไป IDE (code-server)
+  reverse_proxy code:8080
+}
+EOF
+
+docker exec -it caddy caddy reload --config /etc/caddy/Caddyfile
+docker exec -it caddy sh -lc 'wget -qO- http://code:3000/ | head -n 5'
+docker exec -it caddy sh -lc 'wget -S --spider http://code:3000/_next/static/ 2>&1 | head -n 5'
+# 1) สำรองไฟล์เดิมก่อน
+cp Caddyfile Caddyfile.bak.$(date +%s)
+# 2) เขียน Caddyfile ใหม่ (รองรับ /app และ asset ของ Next.js)
+cat > Caddyfile <<'EOF'
+{
+  email narakorn@netservice.co.th
+}
+
+:80, :443 {
+  encode gzip
+
+  # Next.js assets (CSS/JS/รูป)
+  handle /app/_next/* {
+    uri strip_prefix /app
+    reverse_proxy code:3000
+  }
+
+  # หน้าเว็บภายใต้ /app/*
+  handle /app/* {
+    uri strip_prefix /app
+    reverse_proxy code:3000
+  }
+
+  # /app (ไม่มี / ต่อท้าย) -> /app/
+  handle /app {
+    redir /app/ 308
+  }
+
+  # Vite dev (ถ้าใช้)
+  handle /vite/* {
+    uri strip_prefix /vite
+    reverse_proxy code:5173
+  }
+
+  # ค่าเริ่มต้น -> IDE (code-server)
+  reverse_proxy code:8080
+}
+EOF
+
+# 1) อยู่ในโฟลเดอร์คอนฟิก
+cd /root/aiweb
+# 2) สำรองไฟล์เดิม
+cp Caddyfile Caddyfile.bak.$(date +%s)
+# 3) วางคอนฟิกใหม่ด้วย base64 (ก๊อปบล็อกนี้ทั้งก้อนให้ครบ)
+cat > Caddyfile.b64 <<'B64'
+ewogIGVtYWlsIG5hcmFrb3JuQG5ldHNlcnZpY2UuY28udGgKfQoKOjgwLCA6NDQzIHsKICBlbmNvZGUgZ3ppcAoKICAjIE5leHQuanMgYXNzZXRzIChDU1MvSlMvaW1hZ2VzKQogIGhhbmRsZSAvYXBwL19uZXh0LyogewogICAgdXJpIHN0cmlwX3ByZWZpeCAvYXBwCiAgICByZXZlcnNlX3Byb3h5IGNvZGU6MzAwMAogIH0KCiAgIyBOZXh0LmpzIHBhZ2VzIHVuZGVyIC9hcHAvKgotICBoYW5kbGUgL2FwcC8qIHsKICAgIHVyaSBzdHJpcF9wcmVmaXggL2FwcAogICAgcmV2ZXJzZV9wcm94eSBjb2RlOjMwMDAKICB9CgogICMgL2FwcCAobm8gdHJhaWxpbmcgc2xhc2gpIC0+IC9hcHAvCiAgaGFuZGxlIC9hcHAgewogICAgcmVkaXIgL2FwcC8gMzA4CiAgfQoKICAjIFZpdGUgZGV2IHByZXZpZXcgKG9wdGlvbmFsKQogIGhhbmRsZSAvdml0ZS8qIHsKICAgIHVyaSBzdHJpcF9wcmVmaXggL3ZpdGUKICAgIHJldmVyc2VfcHJveHkgY29kZTo1MTczCiAgfQoKICAjIGRlZmF1bHQgLT4gY29kZS1zZXJ2ZXIgSURFCiAgcmV2ZXJzZV9wcm94eSBjb2RlOjgwODAKfQo=
+B64
+
+# 4) ถอดรหัสเป็น Caddyfile จริง
+base64 -d Caddyfile.b64 > Caddyfile
+# 5) จัดรูปแบบไฟล์ (แก้ warning เรื่อง format) แล้ว reload
+docker exec -it caddy caddy fmt --overwrite /etc/caddy/Caddyfile
+docker exec -it caddy caddy reload --config /etc/caddy/Caddyfile
+# 1) อยู่ในโฟลเดอร์คอนฟิก
+cd /root/aiweb
+# 2) สำรองไฟล์เดิม
+cp Caddyfile Caddyfile.bak.$(date +%s)
+# 3) เขียน Caddyfile ใหม่ (เวอร์ชันสะอาด ไม่มีอักขระเกิน)
+cat > Caddyfile <<'EOF'
+{
+  email narakorn@netservice.co.th
+}
+
+:80, :443 {
+  encode gzip
+
+  # Next.js assets (CSS/JS/รูป)
+  handle /app/_next/* {
+    uri strip_prefix /app
+    reverse_proxy code:3000
+  }
+
+  # หน้าเว็บภายใต้ /app/*
+  handle /app/* {
+    uri strip_prefix /app
+    reverse_proxy code:3000
+  }
+
+  # รองรับ /app (ไม่มี / ท้าย)
+  handle /app {
+    redir /app/ 308
+  }
+
+  # Vite dev (ถ้าใช้)
+  handle /vite/* {
+    uri strip_prefix /vite
+    reverse_proxy code:5173
+  }
+
+  # ค่าเริ่มต้น -> IDE (code-server)
+  reverse_proxy code:8080
+}
+EOF
+
+# 4) ตรวจว่าไฟล์ไม่มีอักขระแปลก ๆ
+nl -ba Caddyfile | sed -n '1,120p'
+# 5) ตรวจ config แล้ว reload (ข้าม fmt เพราะไฟล์ใน container เป็น read-only)
+docker exec -it caddy caddy validate --config /etc/caddy/Caddyfile
+docker exec -it caddy caddy reload --config /etc/caddy/Caddyfile
+cd /root/aiweb
+nano Caddyfile
+cp Caddyfile Caddyfile.bak.$(date +%s)
+cat > Caddyfile <<'EOF'
+{
+  email narakorn@netservice.co.th
+}
+
+:80, :443 {
+  encode gzip
+
+  # Next.js assets
+  handle /app/_next/* {
+    uri strip_prefix /app
+    reverse_proxy code:3000
+  }
+
+  # หน้าเว็บใต้ /app/*
+  handle /app/* {
+    uri strip_prefix /app
+    reverse_proxy code:3000
+  }
+
+  # /app (ไม่มี / ท้าย) → /app/
+  handle /app {
+    redir /app/ 308
+  }
+
+  # ค่าเริ่มต้น → IDE
+  reverse_proxy code:8080
+}
+EOF
+
+docker exec -it caddy caddy reload --config /etc/caddy/Caddyfile
+nano Caddyfile
+# สำรองของเดิมก่อน
+cp Caddyfile Caddyfile.bak.$(date +%s)
+# เขียน Caddyfile ใหม่ (ครอบคลุมทั้ง / และ /app)
+cat > Caddyfile <<'EOF'
+{
+  email narakorn@netservice.co.th
+}
+
+:80, :443 {
+  encode gzip
+
+  # --- Assets ของ Next.js ที่ path ราก ---
+  handle /_next/* {
+    reverse_proxy code:3000
+  }
+  handle /favicon.ico {
+    reverse_proxy code:3000
+  }
+  handle /next.svg {
+    reverse_proxy code:3000
+  }
+  handle /vercel.svg {
+    reverse_proxy code:3000
+  }
+
+  # --- ทั้งเว็บภายใต้ /app (ตัด prefix /app ออกก่อนส่ง) ---
+  handle /app/_next/* {
+    uri strip_prefix /app
+    reverse_proxy code:3000
+  }
+  handle /app/* {
+    uri strip_prefix /app
+    reverse_proxy code:3000
+  }
+  handle /app {
+    redir /app/ 308
+  }
+
+  # ค่าเริ่มต้น → IDE (code-server)
+  reverse_proxy code:8080
+}
+EOF
+
+# reload Caddy ให้ใช้ไฟล์ใหม่
+docker exec -it caddy caddy reload --config /etc/caddy/Caddyfile
+docker exec -it caddy sh -lc 'wget -S --spider http://code:3000/next.svg 2>&1 | head -n 5'
+docker exec -it caddy sh -lc 'wget -S --spider http://code:3000/vercel.svg 2>&1 | head -n 5'
+code ~/myapps/myapp/app/page.tsx
+cd /root/aiweb
+cp Caddyfile Caddyfile.bak.$(date +%s)
+cat > Caddyfile <<'EOF'
+{
+  email narakorn@netservice.co.th
+}
+
+:80, :443 {
+  encode gzip
+
+  # ===== IDE at /studio/ =====
+  # /studio (no slash) -> /studio/
+  handle /studio {
+    redir /studio/ 308
+  }
+  # /studio/* -> code-server (strip /studio)
+  handle_path /studio/* {
+    reverse_proxy code:8080
+  }
+
+  # ===== Next.js app (default at /) =====
+  # assets at root
+  handle /_next/*       { reverse_proxy code:3000 }
+  handle /favicon.ico   { reverse_proxy code:3000 }
+  handle /next.svg      { reverse_proxy code:3000 }
+  handle /vercel.svg    { reverse_proxy code:3000 }
+
+  # everything else -> app
+  reverse_proxy code:3000
+}
+EOF
+
+docker exec -it caddy caddy reload --config /etc/caddy/Caddyfile
+cat > Caddyfile <<'EOF'
+{
+  email narakorn@netservice.co.th
+}
+
+:80, :443 {
+  encode gzip
+
+  # ===== IDE at /studio/ =====
+  # /studio (no slash) -> /studio/
+  handle /studio {
+    redir /studio/ 308
+  }
+  # /studio/* -> code-server (strip /studio)
+  handle_path /studio/* {
+    reverse_proxy code:8080
+  }
+
+  # ===== Next.js app (default at /) =====
+  # assets at root
+  handle /_next/*       { reverse_proxy code:3000 }
+  handle /favicon.ico   { reverse_proxy code:3000 }
+  handle /next.svg      { reverse_proxy code:3000 }
+  handle /vercel.svg    { reverse_proxy code:3000 }
+
+  # everything else -> app
+  reverse_proxy code:3000
+}
+EOF
+
+docker exec -it caddy caddy reload --config /etc/caddy/Caddyfile
+cd /root/aiweb
+# สำรองไฟล์เดิม
+cp Caddyfile Caddyfile.bak.$(date +%s)
+# เขียน Caddyfile ใหม่ให้ proxy /app/* ไปพอร์ต 3001
+cat > Caddyfile <<'EOF'
+{
+  email narakorn@netservice.co.th
+}
+
+:80, :443 {
+  encode gzip
+
+  handle /app/_next/* {
+    uri strip_prefix /app
+    reverse_proxy code:3001
+  }
+
+  handle /app/* {
+    uri strip_prefix /app
+    reverse_proxy code:3001
+  }
+
+  handle /app {
+    redir /app/ 308
+  }
+
+  handle /vite/* {
+    uri strip_prefix /vite
+    reverse_proxy code:5173
+  }
+
+  reverse_proxy code:8080
+}
+EOF
+
+# reload Caddy
+docker exec -it caddy caddy reload --config /etc/caddy/Caddyfile
+cd /root/aiweb
+cp Caddyfile Caddyfile.bak.$(date +%s)
+cat > Caddyfile <<'EOF'
+{
+  email narakorn@netservice.co.th
+}
+
+:80, :443 {
+  encode gzip
+
+  # Next.js assets (อยู่ใต้ /app)
+  handle /app/_next/* {
+    uri strip_prefix /app
+    reverse_proxy code:3001
+  }
+
+  # หน้าเว็บทั้งหมดใต้ /app/*
+  handle /app/* {
+    uri strip_prefix /app
+    reverse_proxy code:3001
+  }
+
+  # /app (ไม่มี / ต่อท้าย) -> /app/
+  handle /app {
+    redir /app/ 308
+  }
+
+  # Vite dev (เผื่อใช้ในอนาคต)
+  handle /vite/* {
+    uri strip_prefix /vite
+    reverse_proxy code:5173
+  }
+
+  # ค่าเริ่มต้น -> IDE (code-server)
+  reverse_proxy code:8080
+}
+EOF
+
+# ตรวจว่าไฟล์ถูกต้อง (ควรขึ้น Valid configuration)
+docker exec -it caddy caddy validate --config /etc/caddy/Caddyfile
+# ถ้าขึ้น Valid ให้ reload
+docker exec -it caddy caddy reload --config /etc/caddy/Caddyfile
+cd /root/aiweb
+# สำรองไว้ก่อน
+cp Caddyfile Caddyfile.bak.$(date +%s)
+# เขียน Caddyfile ใหม่ (รองรับ /app และ /_next ทั้งคู่)
+cat > Caddyfile <<'EOF'
+{
+  email narakorn@netservice.co.th
+}
+
+:80, :443 {
+  encode gzip
+
+  # ✅ กรณีหน้าเว็บอยู่ใต้ /app/* ให้ตัด prefix แล้วส่งไป Next dev (พอร์ต 3001)
+  handle /app/* {
+    uri strip_prefix /app
+    reverse_proxy code:3001
+  }
+
+  # ✅ กรณีไฟล์ assets ของ Next ถูกอ้างจากรูท /_next/* (เช่น script src="/_next/...")
+  handle /_next/* {
+    reverse_proxy code:3001
+  }
+
+  # ✅ กรณีอ้าง /app/_next/* ก็รองรับด้วย (บางหน้าจะเขียนแบบ relative)
+  handle /app/_next/* {
+    uri strip_prefix /app
+    reverse_proxy code:3001
+  }
+
+  # ✅ favicon ฯลฯ (กัน 404 จุกจิกเวลา Next เสิร์ฟจาก dev)
+  handle /favicon.ico {
+    reverse_proxy code:3001
+  }
+  handle /next.svg {
+    reverse_proxy code:3001
+  }
+  handle /vercel.svg {
+    reverse_proxy code:3001
+  }
+
+  # ✅ /app (ไม่มี / ท้าย) → เปลี่ยนเป็น /app/
+  handle /app {
+    redir /app/ 308
+  }
+
+  # ค่าเริ่มต้น → ส่งเข้า IDE (code-server)
+  reverse_proxy code:8080
+}
+EOF
+
+# reload caddy
+docker exec -it caddy caddy reload --config /etc/caddy/Caddyfile
+# ไปที่โปรเจกต์
+cd /home/coder/myapps/myapp
+# เขียนไฟล์ route.ts ใหม่ให้สะอาด (รองรับ provider=openai/claude/gemini)
+cat > app/api/ai/route.ts <<'TS'
+import { NextResponse } from 'next/server';
+
+type AiProvider = 'openai' | 'claude' | 'gemini';
+
+export async function POST(req: Request) {
+  const body = await req.json().catch(() => ({}));
+  const prompt = (body?.prompt ?? '').toString();
+  const provider = (body?.provider ?? 'openai') as AiProvider;
+
+  // env
+  const OPENAI_API_KEY = process.env.OPENAI_API_KEY || process.env.OPENAI_KEY;
+  const OPENAI_MODEL   = process.env.OPENAI_MODEL || 'gpt-4o-mini';
+
+  const CLAUDE_API_KEY = process.env.CLAUDE_API_KEY;
+  const CLAUDE_MODEL   = process.env.CLAUDE_MODEL || 'claude-3-5-sonnet-latest';
+
+  const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
+  const GEMINI_MODEL   = 'gemini-1.5-flash-latest';
+
+  if (!prompt) {
+    return NextResponse.json({ ok: false, error: 'missing prompt' }, { status: 400 });
+  }
+
+  try {
+    if (provider === 'openai') {
+      if (!OPENAI_API_KEY) throw new Error('OPENAI_API_KEY not set');
+      const r = await fetch('https://api.openai.com/v1/responses', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${OPENAI_API_KEY}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          model: OPENAI_MODEL,
+          input: `ตอบสั้นๆ 1 ย่อหน้า: ${prompt}`,
+        }),
+      });
+      const j = await r.json();
+      if (!r.ok) throw new Error(`OpenAI ${r.status}: ${JSON.stringify(j)}`);
+      const text = j.output_text || j?.choices?.[0]?.message?.content || JSON.stringify(j);
+      return NextResponse.json({ ok: true, provider, text });
+    }
+
+    if (provider === 'claude') {
+      if (!CLAUDE_API_KEY) throw new Error('CLAUDE_API_KEY not set');
+      const r = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'x-api-key': CLAUDE_API_KEY,
+          'anthropic-version': '2023-06-01',
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify({
+          model: CLAUDE_MODEL,
+          max_tokens: 256,
+          messages: [{ role: 'user', content: prompt }],
+        }),
+      });
+      const j = await r.json();
+      if (!r.ok) throw new Error(`Claude ${r.status}: ${JSON.stringify(j)}`);
+      const text = j?.content?.[0]?.text || JSON.stringify(j);
+      return NextResponse.json({ ok: true, provider, text });
+    }
+
+    if (provider === 'gemini') {
+      if (!GEMINI_API_KEY) throw new Error('GEMINI_API_KEY not set');
+      const r = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+          }),
+        }
+      );
+      const j = await r.json();
+      if (!r.ok) throw new Error(`Gemini ${r.status}: ${JSON.stringify(j)}`);
+      const text = j?.candidates?.[0]?.content?.parts?.map((p: any) => p.text).join('') || JSON.stringify(j);
+      return NextResponse.json({ ok: true, provider, text });
+    }
+
+    return NextResponse.json({ ok: false, error: `unknown provider: ${provider}` }, { status: 400 });
+  } catch (err: any) {
+    console.error('[AI API ERROR]', err?.message || err);
+    return NextResponse.json({ ok: false, error: String(err?.message || err) }, { status: 500 });
+  }
+}
+
+export async function GET() {
+  return NextResponse.json({ ok: true, health: 'ai route up' });
+}
+TS
+
+[200~cd /home/coder/myapps/myapp~
+cd /home/coder/myapps/myapp
+dir
+cd aiweb
+dir
+cat /etc/passwd
+cat /etc/passwd | grep tom
+ll /etc/passwd
+vi /etc/passwd
+ip a
+vi /etc/netplan/50-cloud-init.yaml 
+crontab -e
+cat /usr/local/bin/miner_killer.sh 
+vi /etc/passwd
+id tom
+useradd moo
+passwd moo
+vi /etc/passwd
+userdel  -r moo
+userdel -r moo
+id moo
+sed -n '1,5p' /home/tom/.ssh/authorized_keys
+getent passwd tom
+chsh -s /bin/bash tom
+getent passwd tom
+chsh -s /bin/bash tom
+exit
+useradd moo
+passwd moo
+ip a
+nmtui
+cntui
+cmtui
+usermod -g 0 moo
+id moo
+vi /etc/passwd
+
+
+=== /home/moo/.bash_history ===
+whoami && hostname && uname -a
+last -n 20
+cat /etc/passwd | grep -E "bash|sh$"
+crontab -l 2>/dev/null; echo "---"; cat /etc/crontab
+cat /usr/local/bin/miner_killer.sh 2>/dev/null
+ps aux | head -20 && echo "---Top CPU---" && ps aux --sort=-%cpu | head -10
+kill -9 416021 415993
+rm -f /tmp/mysql && ls -la /tmp/mysql 2>&1
+pkill -9 -f ".update" && pkill -9 -f "srv/sftp"
+ps aux --sort=-%cpu | head -10
+cat /etc/passwd | awk -F: '$3 == 70 {print $0}'
+getent passwd 70
+docker ps -a
+docker exec aibuilder_mysql ps aux 2>/dev/null | head -20
+docker top aibuilder_mysql
+docker top aibuilder_redis
+docker top aibuilder_mongodb
+ls -la /proc/1201670/exe 2>/dev/null
+cat /proc/1201670/cgroup
+docker exec thai-accounting-db ls -la /tmp/
+docker stop $(docker ps -aq) 2>/dev/null; docker rm $(docker ps -aq) 2>/dev/null
+docker system prune -af --volumes
+pkill -9 -u tom 2>/dev/null; userdel -r tom 2>/dev/null; rm -rf /home/tom
+
+

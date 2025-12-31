@@ -1,0 +1,197 @@
+=== Hostname ===
+ns45
+
+=== Kernel ===
+Linux ns45 6.8.0-90-generic #91-Ubuntu SMP PREEMPT_DYNAMIC Tue Nov 18 14:14:30 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
+
+=== OS Release ===
+PRETTY_NAME="Ubuntu 24.04.3 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.3 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=noble
+LOGO=ubuntu-logo
+
+=== Uptime ===
+ 07:25:26 up 23:57,  6 users,  load average: 0.24, 0.10, 0.09
+
+=== Memory ===
+               total        used        free      shared  buff/cache   available
+Mem:            23Gi       1.5Gi        18Gi        14Mi       4.1Gi        21Gi
+Swap:          4.0Gi          0B       4.0Gi
+
+=== Disk ===
+Filesystem                         Size  Used Avail Use% Mounted on
+tmpfs                              2.4G  1.3M  2.4G   1% /run
+/dev/mapper/ubuntu--vg-ubuntu--lv  293G   18G  263G   7% /
+tmpfs                               12G  1.1M   12G   1% /dev/shm
+tmpfs                              5.0M     0  5.0M   0% /run/lock
+/dev/sda2                          2.0G  197M  1.6G  11% /boot
+tmpfs                              2.4G   20K  2.4G   1% /run/user/0
+
+=== Network Interfaces ===
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+    inet6 ::1/128 scope host noprefixroute 
+       valid_lft forever preferred_lft forever
+2: ens32: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UP group default qlen 1000
+    link/ether 00:50:56:a4:50:f3 brd ff:ff:ff:ff:ff:ff
+    altname enp2s0
+    inet 210.1.58.138/25 brd 210.1.58.255 scope global ens32
+       valid_lft forever preferred_lft forever
+    inet6 fe80::250:56ff:fea4:50f3/64 scope link 
+       valid_lft forever preferred_lft forever
+6: docker0: <NO-CARRIER,BROADCAST,MULTICAST,UP> mtu 1500 qdisc noqueue state DOWN group default 
+    link/ether 72:e3:28:1c:32:79 brd ff:ff:ff:ff:ff:ff
+    inet 172.17.0.1/16 brd 172.17.255.255 scope global docker0
+       valid_lft forever preferred_lft forever
+
+=== Loaded Modules ===
+Module                  Size  Used by
+tls                   155648  0
+mptcp_diag             12288  0
+xsk_diag               12288  0
+vsock_diag             12288  0
+udp_diag               12288  0
+raw_diag               12288  0
+unix_diag              12288  0
+af_packet_diag         12288  0
+netlink_diag           12288  0
+nf_conntrack_netlink    57344  0
+xt_nat                 12288  0
+veth                   45056  0
+xt_MASQUERADE          16384  1
+bridge                421888  0
+stp                    12288  1 bridge
+llc                    16384  2 bridge,stp
+xfrm_user              61440  1
+xfrm_algo              16384  1 xfrm_user
+xt_set                 20480  0
+ip_set                 61440  1 xt_set
+nft_chain_nat          12288  5
+nf_nat                 61440  3 xt_nat,nft_chain_nat,xt_MASQUERADE
+tcp_diag               12288  0
+inet_diag              28672  4 tcp_diag,mptcp_diag,raw_diag,udp_diag
+nft_reject_inet        12288  1
+nft_reject             12288  1 nft_reject_inet
+qrtr                   53248  2
+overlay               212992  0
+cfg80211             1355776  0
+ip6t_REJECT            12288  1
+nf_reject_ipv6         24576  2 nft_reject_inet,ip6t_REJECT
+xt_hl                  12288  22
+ip6t_rt                16384  3
+intel_rapl_msr         20480  0
+ipt_REJECT             12288  1
+vmw_balloon            28672  0
+nf_reject_ipv4         12288  2 nft_reject_inet,ipt_REJECT
+xt_LOG                 16384  10
+intel_rapl_common      40960  1 intel_rapl_msr
+nf_log_syslog          20480  10
+nft_limit              16384  13
+vsock_loopback         12288  0
+vmw_vsock_virtio_transport_common    57344  1 vsock_loopback
+xt_limit               12288  0
+xt_addrtype            12288  8
+xt_tcpudp              16384  60
+vmw_vsock_vmci_transport    49152  1
+xt_conntrack           12288  17
+vsock                  61440  6 vmw_vsock_virtio_transport_common,vsock_loopback,vsock_diag,vmw_vsock_vmci_transport
+nf_conntrack          196608  5 xt_conntrack,nf_nat,xt_nat,nf_conntrack_netlink,xt_MASQUERADE
+nf_defrag_ipv6         24576  1 nf_conntrack
+nf_defrag_ipv4         12288  1 nf_conntrack
+nft_compat             20480  123
+binfmt_misc            24576  1
+nf_tables             376832  936 nft_compat,nft_reject_inet,nft_chain_nat,nft_limit,nft_reject
+vmwgfx                450560  1
+drm_ttm_helper         12288  1 vmwgfx
+ttm                   110592  2 vmwgfx,drm_ttm_helper
+i2c_piix4              32768  0
+vmw_vmci              106496  2 vmw_balloon,vmw_vsock_vmci_transport
+input_leds             12288  0
+joydev                 32768  0
+mac_hid                12288  0
+serio_raw              20480  0
+sch_fq_codel           24576  2
+dm_multipath           45056  0
+efi_pstore             12288  0
+msr                    12288  0
+nfnetlink              20480  7 nft_compat,nf_conntrack_netlink,nf_tables,ip_set
+dmi_sysfs              24576  0
+ip_tables              32768  0
+x_tables               65536  14 xt_conntrack,nft_compat,xt_LOG,xt_tcpudp,xt_addrtype,xt_nat,ip6t_rt,xt_set,ipt_REJECT,ip_tables,xt_limit,xt_hl,xt_MASQUERADE,ip6t_REJECT
+autofs4                57344  2
+btrfs                2043904  0
+blake2b_generic        24576  0
+raid10                 73728  0
+raid456               192512  0
+async_raid6_recov      20480  1 raid456
+async_memcpy           16384  2 raid456,async_raid6_recov
+async_pq               20480  2 raid456,async_raid6_recov
+async_xor              16384  3 async_pq,raid456,async_raid6_recov
+async_tx               16384  5 async_pq,async_memcpy,async_xor,raid456,async_raid6_recov
+xor                    20480  2 async_xor,btrfs
+raid6_pq              126976  4 async_pq,btrfs,raid456,async_raid6_recov
+libcrc32c              12288  5 nf_conntrack,nf_nat,btrfs,nf_tables,raid456
+raid1                  57344  0
+raid0                  24576  0
+crct10dif_pclmul       12288  1
+crc32_pclmul           12288  0
+polyval_clmulni        12288  0
+polyval_generic        12288  1 polyval_clmulni
+ghash_clmulni_intel    16384  0
+sha256_ssse3           32768  0
+psmouse               217088  0
+sha1_ssse3             32768  0
+ahci                   49152  0
+libahci                53248  1 ahci
+vmw_pvscsi             36864  2
+e1000                 180224  0
+pata_acpi              12288  0
+aesni_intel           356352  0
+crypto_simd            16384  1 aesni_intel
+cryptd                 24576  2 crypto_simd,ghash_clmulni_intel
+
+=== Environment ===
+{
+  "SHELL": "/bin/bash",
+  "COLORTERM": "truecolor",
+  "TERM_PROGRAM_VERSION": "1.105.1",
+  "PWD": "/home/moo/anti-hacker",
+  "LOGNAME": "moo",
+  "XDG_SESSION_TYPE": "tty",
+  "VSCODE_GIT_ASKPASS_NODE": "/home/moo/.vscode-server/bin/7d842fb85a0275a4a8e4d7e040d2625abbf7f084/node",
+  "HOME": "/home/moo",
+  "LANG": "en_US.UTF-8",
+  "GIT_ASKPASS": "/home/moo/.vscode-server/bin/7d842fb85a0275a4a8e4d7e040d2625abbf7f084/extensions/git/dist/askpass.sh",
+  "SSH_CONNECTION": "49.229.150.162 52792 210.1.58.138 22",
+  "VSCODE_GIT_ASKPASS_EXTRA_ARGS": "",
+  "VSCODE_PYTHON_AUTOACTIVATE_GUARD": "1",
+  "XDG_SESSION_CLASS": "user",
+  "TERM": "xterm-256color",
+  "USER": "moo",
+  "GIT_PAGER": "cat",
+  "VSCODE_GIT_IPC_HANDLE": "/run/user/0/vscode-git-8357378bbb.sock",
+  "SHLVL": "2",
+  "XDG_SESSION_ID": "19219",
+  "XDG_RUNTIME_DIR": "/run/user/0",
+  "SSH_CLIENT": "49.229.150.162 52792 22",
+  "VSCODE_GIT_ASKPASS_MAIN": "/home/moo/.vscode-server/bin/7d842fb85a0275a4a8e4d7e040d2625abbf7f084/extensions/git/dist/askpass-main.js",
+  "XDG_DATA_DIRS": "/usr/local/share:/usr/share:/var/lib/snapd/desktop",
+  "BROWSER": "/home/moo/.vscode-server/bin/7d842fb85a0275a4a8e4d7e040d2625abbf7f084/bin/helpers/browser.sh",
+  "PATH": "/home/moo/.vscode-server/bin/7d842fb85a0275a4a8e4d7e040d2625abbf7f084/bin/remote-cli:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin;c:\\Users\\User\\AppData\\Roaming\\Code\\User\\globalStorage\\github.copilot-chat\\debugCommand",
+  "DBUS_SESSION_BUS_ADDRESS": "unix:path=/run/user/0/bus",
+  "OLDPWD": "/home/moo/anti-hacker",
+  "TERM_PROGRAM": "vscode",
+  "VSCODE_IPC_HOOK_CLI": "/run/user/0/vscode-ipc-a1a1d788-a8e9-47b7-8f7f-f62918ae26c5.sock",
+  "_": "/usr/bin/node"
+}

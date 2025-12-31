@@ -1,0 +1,2 @@
+210.1.58.252 dev ens32 lladdr 18:3d:5e:3b:69:14 STALE 
+210.1.58.254 dev ens32 lladdr 18:3d:5e:3b:69:14 REACHABLE 
