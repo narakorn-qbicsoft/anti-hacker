@@ -177,8 +177,26 @@
           case 'predictor':
             await loadPredictor();
             break;
+          case 'updates':
+            await loadUpdates();
+            break;
+          case 'threatfeed':
+            await loadThreatFeed();
+            break;
+          case 'emailconfig':
+            await loadEmailConfig();
+            break;
           case 'agents':
             await loadAgents();
+            break;
+          case 'updates':
+            await loadUpdates();
+            break;
+          case 'threatfeed':
+            await loadThreatFeed();
+            break;
+          case 'emailconfig':
+            await loadEmailConfig();
             break;
           case 'agents':
             await loadAgents();
@@ -595,6 +613,217 @@
     // ========== ENDPOINT ISOLATION ==========
 
     // ========== REMOTE AGENTS ==========
+
+    // ========== AUTO-UPDATE PAGE ==========
+    async function loadUpdates() {
+      const res = await fetch(API + '/api/update/status');
+      const data = await res.json();
+      
+      document.getElementById('pageContent').innerHTML = `
+        <h2><i class="fas fa-sync-alt"></i> Auto-Update System</h2>
+        <p class="subtitle">🔄 Manage agent updates across your fleet</p>
+        
+        <div class="card-grid">
+          <div class="card"><div class="card-header"><span><i class="fas fa-code-branch"></i> Server Version</span></div>
+            <div class="stat-number">${data.serverVersion || 'N/A'}</div>
+          </div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-file-code"></i> Agent Hash</span></div>
+            <div style="padding:15px;font-family:monospace;font-size:11px;color:#94a3b8;word-break:break-all;">${data.manifest?.hash?.substring(0,32)}...</div>
+          </div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-clock"></i> Last Release</span></div>
+            <div style="padding:20px;text-align:center;">${data.manifest?.releaseDate ? new Date(data.manifest.releaseDate).toLocaleString() : 'N/A'}</div>
+          </div>
+        </div>
+        
+        <div class="card">
+          <div class="card-header"><span><i class="fas fa-history"></i> Changelog</span></div>
+          <div style="padding:20px;">
+            ${data.manifest?.changelog?.map(c => \`
+              <div style="margin-bottom:15px; padding:15px; background:#0f172a; border-radius:8px;">
+                <strong style="color:#3b82f6;">v\${c.version}</strong>
+                <ul style="margin:10px 0 0 20px; color:#94a3b8;">
+                  \${c.changes.map(ch => \`<li>\${ch}</li>\`).join('')}
+                </ul>
+              </div>
+            \`).join('') || '<p style="color:#94a3b8;">No changelog</p>'}
+          </div>
+        </div>
+        
+        <div class="card">
+          <div class="card-header"><span><i class="fas fa-download"></i> Agent Install Command</span></div>
+          <div style="padding:20px;">
+            <div style="background:#1e293b; padding:15px; border-radius:8px; font-family:monospace; font-size:13px;">
+              <code style="color:#22c55e;">curl -sSL http://103.253.73.34:3001/install.sh | API_KEY=YOUR_KEY bash</code>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ========== THREAT INTEL FEED PAGE ==========
+    async function loadThreatFeed() {
+      const res = await fetch(API + '/api/intel/stats');
+      const data = await res.json();
+      
+      document.getElementById('pageContent').innerHTML = \`
+        <h2><i class="fas fa-globe-americas"></i> Threat Intelligence Feed</h2>
+        <p class="subtitle">🌐 External threat data from public feeds</p>
+        
+        <div class="card-grid">
+          <div class="card"><div class="card-header"><span><i class="fas fa-ban"></i> Malicious IPs</span></div>
+            <div class="stat-number" style="color:#ef4444;">\${data.maliciousIPs?.toLocaleString() || 0}</div>
+          </div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-globe"></i> Bad Domains</span></div>
+            <div class="stat-number" style="color:#f59e0b;">\${data.maliciousDomains?.toLocaleString() || 0}</div>
+          </div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-clock"></i> Last Update</span></div>
+            <div style="padding:20px;text-align:center;">\${data.lastUpdate ? new Date(data.lastUpdate).toLocaleString() : 'Never'}</div>
+          </div>
+        </div>
+        
+        <div class="card">
+          <div class="card-header"><span><i class="fas fa-sync"></i> Update Feeds</span></div>
+          <div style="padding:20px;">
+            <button onclick="updateThreatFeeds()" class="btn" style="background:#3b82f6;">
+              <i class="fas fa-sync-alt"></i> Update All Feeds
+            </button>
+            <div id="feedResult" style="margin-top:15px;"></div>
+          </div>
+        </div>
+        
+        <div class="card">
+          <div class="card-header"><span><i class="fas fa-search"></i> Check IP</span></div>
+          <div style="padding:20px;">
+            <input type="text" id="checkIpInput" placeholder="Enter IP address..." style="padding:10px; width:200px; background:#1e293b; border:1px solid #334155; border-radius:8px; color:#e2e8f0;">
+            <button onclick="checkThreatIP()" class="btn" style="margin-left:10px;">Check</button>
+            <div id="ipCheckResult" style="margin-top:15px;"></div>
+          </div>
+        </div>
+        
+        <div class="card">
+          <div class="card-header"><span><i class="fas fa-database"></i> Feed Sources</span></div>
+          <div style="padding:20px; display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:15px;">
+            \${(data.feeds || ['Feodo Tracker', 'URLhaus', 'SSL Blacklist', 'Emerging Threats']).map(f => \`
+              <div style="background:#0f172a; padding:15px; border-radius:8px;">
+                <i class="fas fa-check-circle" style="color:#22c55e;"></i> \${f}
+              </div>
+            \`).join('')}
+          </div>
+        </div>
+      \`;
+    }
+    
+    async function updateThreatFeeds() {
+      document.getElementById('feedResult').innerHTML = '<i class="fas fa-spinner fa-spin"></i> Updating feeds...';
+      const res = await fetch(API + '/api/intel/update', { method: 'POST' });
+      const data = await res.json();
+      document.getElementById('feedResult').innerHTML = \`
+        <div style="background:#22c55e20; padding:15px; border-radius:8px; border:1px solid #22c55e;">
+          <p style="color:#22c55e; font-weight:bold;">✅ Feeds Updated!</p>
+          <p style="color:#94a3b8; font-size:13px;">
+            IPs: \${data.totals?.maliciousIPs?.toLocaleString() || 0} | 
+            Domains: \${data.totals?.maliciousDomains?.toLocaleString() || 0}
+          </p>
+        </div>
+      \`;
+    }
+    
+    async function checkThreatIP() {
+      const ip = document.getElementById('checkIpInput').value;
+      if (!ip) return;
+      const res = await fetch(API + '/api/intel/check/' + ip);
+      const data = await res.json();
+      document.getElementById('ipCheckResult').innerHTML = data.malicious 
+        ? \`<div style="background:#ef444420; padding:15px; border-radius:8px; border:1px solid #ef4444;">
+             <i class="fas fa-exclamation-triangle" style="color:#ef4444;"></i> 
+             <strong style="color:#ef4444;">\${ip}</strong> is <span style="color:#ef4444;">MALICIOUS</span>!
+           </div>\`
+        : \`<div style="background:#22c55e20; padding:15px; border-radius:8px; border:1px solid #22c55e;">
+             <i class="fas fa-check-circle" style="color:#22c55e;"></i> 
+             <strong>\${ip}</strong> is <span style="color:#22c55e;">CLEAN</span>
+           </div>\`;
+    }
+
+    // ========== EMAIL CONFIG PAGE ==========
+    async function loadEmailConfig() {
+      const res = await fetch(API + '/api/email/status');
+      const data = await res.json();
+      
+      document.getElementById('pageContent').innerHTML = \`
+        <h2><i class="fas fa-envelope"></i> Email Notifications</h2>
+        <p class="subtitle">📧 Configure email alerts for security events</p>
+        
+        <div class="card-grid">
+          <div class="card"><div class="card-header"><span><i class="fas fa-toggle-on"></i> Status</span></div>
+            <div class="stat-number" style="color:\${data.enabled ? '#22c55e' : '#ef4444'};">\${data.enabled ? 'ENABLED' : 'DISABLED'}</div>
+          </div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-inbox"></i> Queue</span></div>
+            <div class="stat-number">\${data.queueSize || 0}</div>
+          </div>
+        </div>
+        
+        <div class="card">
+          <div class="card-header"><span><i class="fas fa-cog"></i> SMTP Configuration</span></div>
+          <div style="padding:20px;">
+            <div style="display:grid; gap:15px; max-width:500px;">
+              <div>
+                <label style="color:#94a3b8; display:block; margin-bottom:5px;">SMTP Host</label>
+                <input type="text" id="smtpHost" value="\${data.smtpHost || ''}" placeholder="smtp.gmail.com" style="width:100%; padding:10px; background:#1e293b; border:1px solid #334155; border-radius:8px; color:#e2e8f0;">
+              </div>
+              <div>
+                <label style="color:#94a3b8; display:block; margin-bottom:5px;">SMTP Port</label>
+                <input type="number" id="smtpPort" value="\${data.smtpPort || 587}" style="width:100%; padding:10px; background:#1e293b; border:1px solid #334155; border-radius:8px; color:#e2e8f0;">
+              </div>
+              <div>
+                <label style="color:#94a3b8; display:block; margin-bottom:5px;">From Email</label>
+                <input type="email" id="fromEmail" value="\${data.fromEmail || ''}" placeholder="security@yourdomain.com" style="width:100%; padding:10px; background:#1e293b; border:1px solid #334155; border-radius:8px; color:#e2e8f0;">
+              </div>
+              <div>
+                <label style="color:#94a3b8; display:block; margin-bottom:5px;">To Emails (comma separated)</label>
+                <input type="text" id="toEmails" value="\${(data.toEmails || []).join(', ')}" placeholder="admin@example.com, security@example.com" style="width:100%; padding:10px; background:#1e293b; border:1px solid #334155; border-radius:8px; color:#e2e8f0;">
+              </div>
+              <div style="display:flex; gap:10px; align-items:center;">
+                <input type="checkbox" id="emailEnabled" \${data.enabled ? 'checked' : ''}>
+                <label for="emailEnabled" style="color:#94a3b8;">Enable Email Notifications</label>
+              </div>
+              <div style="display:flex; gap:10px;">
+                <button onclick="saveEmailConfig()" class="btn" style="background:#22c55e;">
+                  <i class="fas fa-save"></i> Save
+                </button>
+                <button onclick="testEmailConfig()" class="btn" style="background:#3b82f6;">
+                  <i class="fas fa-paper-plane"></i> Test
+                </button>
+              </div>
+            </div>
+            <div id="emailResult" style="margin-top:15px;"></div>
+          </div>
+        </div>
+      \`;
+    }
+    
+    async function saveEmailConfig() {
+      const config = {
+        smtpHost: document.getElementById('smtpHost').value,
+        smtpPort: parseInt(document.getElementById('smtpPort').value),
+        fromEmail: document.getElementById('fromEmail').value,
+        toEmails: document.getElementById('toEmails').value.split(',').map(e => e.trim()).filter(Boolean),
+        enabled: document.getElementById('emailEnabled').checked
+      };
+      const res = await fetch(API + '/api/email/configure', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(config)
+      });
+      document.getElementById('emailResult').innerHTML = '<div style="color:#22c55e;">✅ Configuration saved!</div>';
+    }
+    
+    async function testEmailConfig() {
+      const res = await fetch(API + '/api/email/test', { method: 'POST' });
+      const data = await res.json();
+      document.getElementById('emailResult').innerHTML = data.success 
+        ? '<div style="color:#22c55e;">✅ Test email queued!</div>'
+        : '<div style="color:#ef4444;">❌ ' + (data.reason || 'Failed') + '</div>';
+    }
     async function loadAgents() {
       const res = await fetch(API + '/api/agents');
       const data = await res.json();

@@ -1,6 +1,6 @@
 [
   {
-    "timestamp": "2025-12-31T15:39:37.954Z",
+    "timestamp": "2025-12-31T15:51:21.198Z",
     "riskScore": 0,
     "threatCount": 0,
     "summary": {
@@ -13,22 +13,16 @@
     "threats": []
   },
   {
-    "timestamp": "2025-12-31T15:39:08.111Z",
-    "riskScore": 8,
-    "threatCount": 1,
+    "timestamp": "2025-12-31T15:50:51.550Z",
+    "riskScore": 0,
+    "threatCount": 0,
     "summary": {
-      "total": 1,
+      "total": 0,
       "critical": 0,
       "high": 0,
-      "medium": 1,
+      "medium": 0,
       "low": 0
     },
-    "threats": [
-      {
-        "type": "HIGH_CPU_USAGE",
-        "severity": "medium",
-        "details": "High CPU usage: 133%"
-      }
-    ]
+    "threats": []
   }
 ]

@@ -1,0 +1,36 @@
+{
+  "version": "5.0.0",
+  "hash": "326d7aa15a8d32c5c042932f4272564413eb18f1e434c2bdb7570dc8070b1604",
+  "size": 7121,
+  "releaseDate": "2025-12-31T15:48:09.684Z",
+  "changelog": [
+    {
+      "version": "5.1.0",
+      "changes": [
+        "Auto-update support",
+        "Improved threat detection"
+      ]
+    },
+    {
+      "version": "5.0.0",
+      "changes": [
+        "Multi-agent support",
+        "Fleet management"
+      ]
+    },
+    {
+      "version": "4.0.0",
+      "changes": [
+        "EDR features",
+        "Memory scanning"
+      ]
+    }
+  ],
+  "requirements": {
+    "nodeVersion": ">=18.0.0",
+    "platform": [
+      "linux",
+      "darwin"
+    ]
+  }
+}

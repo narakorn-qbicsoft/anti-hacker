@@ -1658,6 +1658,77 @@ app.post('/api/agents/broadcast', (req, res) => {
 console.log('[API] 🔌 Remote Agent Management APIs loaded');
 
 
+// ============ AUTO-UPDATE APIs ============
+const AutoUpdater = require("../core/AutoUpdater");
+const autoUpdater = new AutoUpdater();
+
+app.get("/api/update/check", (req, res) => {
+  const agentVersion = req.query.version || "0.0.0";
+  res.json(autoUpdater.checkUpdate(agentVersion));
+});
+
+app.get("/api/update/manifest", (req, res) => {
+  res.json(autoUpdater.createManifest());
+});
+
+app.get("/api/update/status", (req, res) => {
+  res.json(autoUpdater.getStatus());
+});
+
+console.log("[API] 🔄 Auto-Update APIs loaded");
+
+// ============ THREAT INTEL FEED APIs ============
+const ThreatIntelFeed = require("../core/ThreatIntelFeed");
+const threatIntelFeed = new ThreatIntelFeed();
+
+app.get("/api/intel/stats", (req, res) => {
+  res.json(threatIntelFeed.getStats());
+});
+
+app.post("/api/intel/update", async (req, res) => {
+  const result = await threatIntelFeed.updateAll();
+  res.json(result);
+});
+
+app.get("/api/intel/check/:ip", (req, res) => {
+  res.json(threatIntelFeed.checkIP(req.params.ip));
+});
+
+app.post("/api/intel/check", (req, res) => {
+  const { ips } = req.body || {};
+  res.json(threatIntelFeed.checkIPs(ips || []));
+});
+
+app.get("/api/intel/sample/:type", (req, res) => {
+  const count = parseInt(req.query.count) || 10;
+  res.json({ sample: threatIntelFeed.getSample(req.params.type, count) });
+});
+
+console.log("[API] 🌐 Threat Intel Feed APIs loaded");
+
+// ============ EMAIL NOTIFIER APIs ============
+const EmailNotifier = require("../core/EmailNotifier");
+const emailNotifier = new EmailNotifier();
+
+app.get("/api/email/status", (req, res) => {
+  res.json(emailNotifier.getStatus());
+});
+
+app.post("/api/email/configure", (req, res) => {
+  res.json(emailNotifier.configure(req.body));
+});
+
+app.post("/api/email/test", async (req, res) => {
+  res.json(await emailNotifier.testEmail());
+});
+
+app.get("/api/email/queue", (req, res) => {
+  res.json({ queue: emailNotifier.getQueue() });
+});
+
+console.log("[API] 📧 Email Notifier APIs loaded");
+
+
 // ============ INSTALL SCRIPT & AGENT DOWNLOAD ============
 app.get("/install.sh", (req, res) => {
   const script = fs.readFileSync(path.join(__dirname, "../agent-package/install.sh"), "utf8");
