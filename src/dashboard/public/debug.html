@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Debug Pages</title>
+  <style>
+    body { font-family: Arial; background: #1a1a2e; color: white; padding: 20px; }
+    h1 { color: #00d4ff; }
+    .links { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0; }
+    a { 
+      display: inline-block; 
+      padding: 15px 25px; 
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white; 
+      text-decoration: none; 
+      border-radius: 8px;
+      transition: transform 0.2s;
+    }
+    a:hover { transform: scale(1.05); }
+    .section { margin: 30px 0; }
+    .section-title { color: #f59e0b; margin-bottom: 15px; font-size: 18px; }
+  </style>
+</head>
+<body>
+  <h1>🔧 Debug - View Pages Directly</h1>
+  
+  <div class="section">
+    <div class="section-title">📊 ENTERPRISE Pages</div>
+    <div class="links">
+      <a href="/debug-page.html?page=compliance" target="_blank">Compliance</a>
+      <a href="/debug-page.html?page=siem" target="_blank">SIEM</a>
+      <a href="/debug-page.html?page=servers" target="_blank">Multi-Server</a>
+      <a href="/debug-page.html?page=notifications" target="_blank">Alerts</a>
+    </div>
+  </div>
+  
+  <div class="section">
+    <div class="section-title">🚀 ADVANCED Pages</div>
+    <div class="links">
+      <a href="/debug-page.html?page=honeypot" target="_blank">Honeypot</a>
+      <a href="/debug-page.html?page=rootkit" target="_blank">Rootkit</a>
+      <a href="/debug-page.html?page=container" target="_blank">Container</a>
+      <a href="/debug-page.html?page=forensics" target="_blank">Forensics</a>
+    </div>
+  </div>
+  
+  <div class="section">
+    <div class="section-title">🌟 UNIQUE Pages</div>
+    <div class="links">
+      <a href="/debug-page.html?page=predictor" target="_blank">Predictor</a>
+      <a href="/debug-page.html?page=deception" target="_blank">Deception</a>
+      <a href="/threat-map.html" target="_blank">Threat Map</a>
+    </div>
+  </div>
+  
+  <div class="section">
+    <div class="section-title">📋 Check HTML Structure</div>
+    <div id="structure" style="background: #0d1117; padding: 20px; border-radius: 8px; font-family: monospace; white-space: pre-wrap;"></div>
+  </div>
+  
+  <script>
+    fetch('/')
+      .then(r => r.text())
+      .then(html => {
+        // Find all page IDs
+        const pageIds = html.match(/id="[a-zA-Z]+Page"/g) || [];
+        const mainStart = html.indexOf('<main');
+        const mainEnd = html.indexOf('</main>');
+        
+        let info = 'Found Pages:\n';
+        pageIds.forEach(id => {
+          const pos = html.indexOf(id);
+          const inMain = pos > mainStart && pos < mainEnd;
+          info += `  ${id} - ${inMain ? '✅ Inside <main>' : '❌ Outside <main>'}\n`;
+        });
+        
+        info += '\n<main> position: ' + mainStart;
+        info += '\n</main> position: ' + mainEnd;
+        
+        document.getElementById('structure').textContent = info;
+      });
+  </script>
+</body>
+</html>

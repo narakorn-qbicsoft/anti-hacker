@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>dashboard</title>
+  <style>
+    :root {
+      --bg-primary: #0f172a;
+      --bg-secondary: #1e293b;
+      --bg-card: rgba(30, 41, 59, 0.8);
+      --text-primary: #e2e8f0;
+      --text-secondary: #94a3b8;
+      --border: rgba(148, 163, 184, 0.1);
+      --accent: #a78bfa;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+      min-height: 100vh;
+      color: var(--text-primary);
+      padding: 25px;
+    }
+    h2 { margin-bottom: 8px; font-size: 24px; }
+    .page-desc { color: var(--text-secondary); margin-bottom: 20px; }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .stat-card h3 {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+    .stat-card .value {
+      font-size: 28px;
+      font-weight: 700;
+    }
+    .stat-card .change {
+      font-size: 12px;
+      margin-top: 4px;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .card h3 { margin-bottom: 15px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--text-secondary); font-size: 12px; text-transform: uppercase; }
+    .btn {
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      color: white;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .text-green { color: #4ade80; }
+    .text-red { color: #f87171; }
+    .text-yellow { color: #fbbf24; }
+    .text-blue { color: #60a5fa; }
+    .text-purple { color: #a78bfa; }
+    .badge {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .badge-green { background: rgba(74, 222, 128, 0.1); color: #4ade80; }
+    .badge-red { background: rgba(248, 113, 113, 0.1); color: #f87171; }
+    .badge-yellow { background: rgba(251, 191, 36, 0.1); color: #fbbf24; }
+  </style>
+</head>
+<body>
+<!-- Risk Score Hero -->
+      <div class="risk-hero">
+        <div class="risk-gauge">
+          <div class="risk-circle" id="riskCircle" style="--score: 0">
+            <div class="risk-value">
+              <div class="score" id="riskScore">0</div>
+              <div class="label">Risk Score</div>
+            </div>
+          </div>
+        </div>
+        <div class="risk-info">
+          <h3 id="riskTitle">Analyzing...</h3>
+          <p id="riskDesc">Scanning system for threats and vulnerabilities. Please wait...</p>
+          <div class="risk-actions">
+            <button class="action-btn danger" onclick="runScan()">
+              <i class="fas fa-shield-virus"></i> Run Full Scan
+            </button>
+            <button class="action-btn success" onclick="autoFixAll()">
+              <i class="fas fa-magic"></i> Auto Fix All
+            </button>
+            <button class="action-btn secondary" onclick="showPage('threats')">
+              <i class="fas fa-list"></i> View Threats
+            </button>
+          </div>
+          <div id="riskExplainer"></div>
+        </div>
+        <div class="risk-breakdown">
+          <div class="breakdown-item critical">
+            <div class="count" id="criticalCount">0</div>
+            <div class="label">Critical</div>
+          </div>
+          <div class="breakdown-item high">
+            <div class="count" id="highCount">0</div>
+            <div class="label">High</div>
+          </div>
+          <div class="breakdown-item medium">
+            <div class="count" id="mediumCount">0</div>
+            <div class="label">Medium</div>
+          </div>
+          <div class="breakdown-item low">
+            <div class="count" id="lowCount">0</div>
+            <div class="label">Low</div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Stats Grid -->
+      <div class="stats-grid">
+        <div class="stat-card danger">
+          <div class="stat-icon"><i class="fas fa-bug"></i></div>
+          <div class="stat-value" id="totalThreats">0</div>
+          <div class="stat-label">Active Threats</div>
+          <div class="stat-trend up" id="threatTrend"><i class="fas fa-arrow-up"></i> +0</div>
+        </div>
+        <div class="stat-card success">
+          <div class="stat-icon"><i class="fas fa-ban"></i></div>
+          <div class="stat-value" id="blockedIPs">0</div>
+          <div class="stat-label">Blocked IPs</div>
+          <div class="stat-trend down"><i class="fas fa-shield-check"></i> Protected</div>
+        </div>
+        <div class="stat-card warning">
+          <div class="stat-icon"><i class="fas fa-user-secret"></i></div>
+          <div class="stat-value" id="bruteForce">0</div>
+          <div class="stat-label">Brute Force Attempts</div>
+          <div class="stat-trend" id="bfTrend"></div>
+        </div>
+        <div class="stat-card accent">
+          <div class="stat-icon"><i class="fas fa-search"></i></div>
+          <div class="stat-value" id="scanCount">0</div>
+          <div class="stat-label">Scans Completed</div>
+          <div class="stat-trend"><i class="fas fa-clock"></i> <span id="lastScanTime">-</span></div>
+        </div>
+      </div>
+      
+      <!-- Charts & Timeline -->
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-header">
+            <h3><i class="fas fa-skull-crossbones"></i> Recent Threats</h3>
+            <button class="header-btn" onclick="showPage('threats')">View All</button>
+          </div>
+          <div class="card-body no-padding">
+            <table class="threat-table">
+              <thead>
+                <tr>
+                  <th>Severity</th>
+                  <th>Type</th>
+                  <th>Details</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="threatTableBody">
+                <tr><td colspan="4" class="empty-state"><i class="fas fa-check-circle"></i><p>No threats detected</p></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        
+        <div class="card">
+          <div class="card-header">
+            <h3><i class="fas fa-clock"></i> Activity Timeline</h3>
+          </div>
+          <div class="card-body no-padding">
+            <div class="timeline" id="timeline">
+              <div class="loading"><div class="spinner"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- System Health & Network -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h3><i class="fas fa-heartbeat"></i> System Health</h3>
+          </div>
+          <div class="card-body">
+            <div class="system-grid">
+              <div class="system-item">
+                <div class="system-item-header">
+                  <span class="system-item-label">CPU Load</span>
+                  <span class="system-item-value" id="cpuValue">0%</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill low" id="cpuBar" style="width: 0%"></div>
+                </div>
+              </div>
+              <div class="system-item">
+                <div class="system-item-header">
+                  <span class="system-item-label">Memory</span>
+                  <span class="system-item-value" id="memValue">0%</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill low" id="memBar" style="width: 0%"></div>
+                </div>
+              </div>
+              <div class="system-item">
+                <div class="system-item-header">
+                  <span class="system-item-label">Disk</span>
+                  <span class="system-item-value" id="diskValue">0%</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill low" id="diskBar" style="width: 0%"></div>
+                </div>
+              </div>
+              <div class="system-item">
+                <div class="system-item-header">
+                  <span class="system-item-label">Uptime</span>
+                  <span class="system-item-value" id="uptimeValue">-</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="card">
+          <div class="card-header">
+            <h3><i class="fas fa-globe"></i> Attack Origins</h3>
+          </div>
+          <div class="card-body">
+            <div class="world-map" id="attackMap"></div>
+            <div style="margin-top: 16px; display: flex; justify-content: space-between; font-size: 13px; color: var(--text-dim);">
+              <span><i class="fas fa-circle" style="color: var(--danger); font-size: 8px;"></i> Active attacks</span>
+              <span id="attackerCount">0 attackers blocked</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Fail2ban Status -->
+      <div class="card">
+        <div class="card-header">
+          <h3><i class="fas fa-shield-halved"></i> Fail2ban Protection</h3>
+          <span class="severity low" id="f2bStatus">Active</span>
+        </div>
+        <div class="card-body">
+          <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; text-align: center;">
+            <div>
+              <div style="font-size: 36px; font-weight: 700; color: var(--danger);" id="f2bCurrentBan">0</div>
+              <div style="color: var(--text-dim); font-size: 13px;">Currently Banned</div>
+            </div>
+            <div>
+              <div style="font-size: 36px; font-weight: 700; color: var(--warning);" id="f2bTotalBan">0</div>
+              <div style="color: var(--text-dim); font-size: 13px;">Total Banned</div>
+            </div>
+            <div>
+              <div style="font-size: 36px; font-weight: 700; color: var(--accent);" id="f2bFailed">0</div>
+              <div style="color: var(--text-dim); font-size: 13px;">Failed Attempts</div>
+            </div>
+            <div>
+              <div style="font-size: 36px; font-weight: 700; color: var(--success);" id="f2bJail">sshd</div>
+              <div style="color: var(--text-dim); font-size: 13px;">Active Jail</div>
+            </div>
+          </div>
+          <div style="margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--border);">
+            <div style="font-size: 13px; color: var(--text-dim); margin-bottom: 8px;">Banned IPs:</div>
+            <div id="bannedIPsList" style="display: flex; flex-wrap: wrap; gap: 8px;"></div>
+          </div>
+        </div>
+      </div>
+</body>
+</html>

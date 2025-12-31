@@ -1,0 +1,1388 @@
+const express = require('express');
+const http = require('http');
+const WebSocket = require('ws');
+const cors = require('cors');
+const path = require('path');
+const { execSync } = require('child_process');
+
+const ThreatEngine = require('../core/ThreatEngine');
+const SIEMEngine = require('../core/SIEMEngine');
+const MultiServerManager = require('../core/MultiServerManager');
+const AlertNotifier = require('../core/AlertNotifier');
+const ComplianceReportGenerator = require('../core/ComplianceReportGenerator');
+const AICopilot = require('../core/AICopilot');
+
+const app = express();
+const server = http.createServer(app);
+const wss = new WebSocket.Server({ server, path: '/ws' });
+
+const PORT = process.env.PORT || 3001;
+const DATA_PATH = '/var/lib/anti-hacker';
+
+const siemEngine = new SIEMEngine();
+siemEngine.startMonitoring(30000);
+siemEngine.on('alert', (alert) => { broadcast('siem:alert', alert); console.log('[SIEM Alert] ' + alert.severity.toUpperCase() + ': ' + alert.ruleName); });
+const serverManager = new MultiServerManager();
+const alertNotifier = new AlertNotifier();
+const complianceReports = new ComplianceReportGenerator();
+const aiCopilot = new AICopilot();
+serverManager.startHealthCheck(60000);
+serverManager.on('server:offline', (server) => { broadcast('server:offline', server); console.log('[MultiServer] Server offline: ' + server.name); });
+
+const engine = new ThreatEngine({ dataPath: DATA_PATH, autoResponse: true });
+
+let lastScanResult = null;
+let scanHistory = [];
+
+app.use(cors());
+app.use(express.json());
+app.use(express.static(path.join(__dirname, '../dashboard/public')));
+
+const wsClients = new Set();
+
+wss.on('connection', (ws) => {
+  wsClients.add(ws);
+  ws.send(JSON.stringify({ type: 'init', data: { status: getSystemStatus(), lastScan: lastScanResult }}));
+  ws.on('close', () => wsClients.delete(ws));
+});
+
+function broadcast(type, data) {
+  const msg = JSON.stringify({ type, data, timestamp: new Date().toISOString() });
+  for (const client of wsClients) {
+    if (client.readyState === WebSocket.OPEN) client.send(msg);
+  }
+}
+
+engine.on('scan:complete', (result) => {
+  lastScanResult = result;
+  scanHistory.unshift(result);
+  if (scanHistory.length > 100) scanHistory.pop();
+  broadcast('scan:complete', result);
+});
+
+engine.on('threats:detected', (threats) => broadcast('threats:detected', threats));
+engine.on('alert:critical', (result) => broadcast('alert:critical', result));
+engine.on('response:executed', (actions) => broadcast('response:executed', actions));
+
+function getSystemStatus() {
+  try {
+    const hostname = execSync('hostname', { encoding: 'utf-8' }).trim();
+    const uptime = parseFloat(execSync('cat /proc/uptime', { encoding: 'utf-8' }).split(' ')[0]);
+    const loadavg = execSync('cat /proc/loadavg', { encoding: 'utf-8' }).split(' ').slice(0, 3);
+    const memInfo = execSync('free -b', { encoding: 'utf-8' }).split('\n')[1].split(/\s+/);
+    const diskInfo = execSync("df -B1 / | tail -1", { encoding: 'utf-8' }).split(/\s+/);
+    
+    let fail2ban = { enabled: false };
+    try {
+      const f2b = execSync('sudo -n fail2ban-client status sshd 2>/dev/null', { encoding: 'utf-8' });
+      const banned = f2b.match(/Currently banned:\s*(\d+)/);
+      const total = f2b.match(/Total banned:\s*(\d+)/);
+      fail2ban = { enabled: true, currentlyBanned: banned ? parseInt(banned[1]) : 0, totalBanned: total ? parseInt(total[1]) : 0 };
+    } catch (e) {}
+    
+    const days = Math.floor(uptime / 86400);
+    const hours = Math.floor((uptime % 86400) / 3600);
+    
+    return {
+      hostname, platform: process.platform, arch: process.arch,
+      uptime: { seconds: uptime, formatted: days + 'd ' + hours + 'h' },
+      cpu: { cores: parseInt(execSync('nproc', { encoding: 'utf-8' })), loadAvg: loadavg.map(parseFloat) },
+      memory: { total: parseInt(memInfo[1]), used: parseInt(memInfo[2]), percent: ((parseInt(memInfo[2]) / parseInt(memInfo[1])) * 100).toFixed(1) },
+      disk: { total: parseInt(diskInfo[1]), used: parseInt(diskInfo[2]), percent: diskInfo[4] },
+      fail2ban, engineStats: engine.getStats()
+    };
+  } catch (e) { return { error: e.message }; }
+}
+
+app.get('/api/status', (req, res) => res.json({ status: 'running', system: getSystemStatus(), lastScan: lastScanResult, scanCount: scanHistory.length }));
+app.get('/api/threats', (req, res) => res.json({ threats: scanHistory.flatMap(s => s.threats || []).slice(0, 100) }));
+app.get('/api/scan', async (req, res) => { const result = await engine.runFullScan(); res.json(result); });
+
+app.post('/api/response', async (req, res) => {
+  const { action, target } = req.body;
+  if (!action || !target) return res.status(400).json({ error: 'action and target required' });
+  try {
+    if (action === 'kill') { execSync('kill -9 ' + target + ' 2>/dev/null'); res.json({ success: true, message: 'Process ' + target + ' killed' }); }
+    else if (action === 'block') { execSync('sudo -n fail2ban-client set sshd banip ' + target + ' 2>/dev/null'); res.json({ success: true, message: 'IP ' + target + ' blocked' }); }
+    else if (action === 'unblock') { execSync('sudo -n fail2ban-client set sshd unbanip ' + target + ' 2>/dev/null'); res.json({ success: true, message: 'IP ' + target + ' unblocked' }); }
+    else res.status(400).json({ error: 'Unknown action: ' + action });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.get('/api/network', (req, res) => res.json({ connections: engine.getNetworkConnections(), listeners: engine.getListeningPorts() }));
+// Cache for processes (reduce CPU usage)
+let processCache = { data: null, timestamp: 0 };
+const PROCESS_CACHE_TTL = 5000; // 5 seconds
+
+app.get('/api/processes', (req, res) => {
+  const now = Date.now();
+  if (processCache.data && (now - processCache.timestamp) < PROCESS_CACHE_TTL) {
+    return res.json(processCache.data);
+  }
+  
+  try {
+    const ps = execSync('ps aux --sort=-%cpu | head -50', { encoding: 'utf-8', timeout: 3000 });
+    const result = { processes: engine.parseProcessList(ps.split('\n').slice(1).join('\n')) };
+    processCache = { data: result, timestamp: now };
+    res.json(result);
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to fetch processes' });
+  }
+});
+
+app.get('/api/fail2ban', (req, res) => {
+  try {
+    const status = execSync('sudo -n fail2ban-client status sshd 2>/dev/null', { encoding: 'utf-8' });
+    const banned = status.match(/Currently banned:\s*(\d+)/);
+    const total = status.match(/Total banned:\s*(\d+)/);
+    const ips = status.match(/Banned IP list:\s*(.*)/);
+    res.json({ enabled: true, currentlyBanned: banned ? parseInt(banned[1]) : 0, totalBanned: total ? parseInt(total[1]) : 0, bannedIPs: ips ? ips[1].split(/\s+/).filter(Boolean) : [] });
+  } catch (e) { res.json({ enabled: false }); }
+});
+
+// Serve index.html for root
+app.get('/', (req, res) => res.sendFile(path.join(__dirname, '../dashboard/public/index.html')));
+
+engine.runFullScan().then(r => console.log('Initial scan: ' + r.threats.length + ' threats, risk: ' + r.riskScore));
+setInterval(() => engine.runFullScan().catch(console.error), 30000);
+
+server.listen(PORT, '0.0.0.0', () => {
+  console.log('\n╔══════════════════════════════════════════════════════════════╗');
+  console.log('║   🛡️  Anti-Hacker Security Platform v2.0                     ║');
+  console.log('║   Dashboard: http://0.0.0.0:' + PORT + '                            ║');
+  console.log('║   WebSocket: ws://0.0.0.0:' + PORT + '/ws                           ║');
+  console.log('╚══════════════════════════════════════════════════════════════╝\n');
+});
+
+module.exports = { app, server, engine };
+
+// ============ Notification & Report APIs ============
+const NotificationService = require("../notifications/NotificationService");
+const notificationService = new NotificationService();
+const reportGenerator = require('../reports/ReportGenerator');
+
+// Initialize report generator
+reportGenerator.init();
+
+// Notification endpoints
+app.get('/api/notifications/config', (req, res) => {
+  res.json(notificationService.getConfig());
+});
+
+app.post('/api/notifications/configure', (req, res) => {
+  const { channel, settings } = req.body;
+  const result = notificationService.configure(channel, settings);
+  res.json({ success: result });
+});
+
+app.post('/api/notifications/test', async (req, res) => {
+  const result = await notificationService.test();
+  res.json(result);
+});
+
+app.get('/api/notifications/history', (req, res) => {
+  const limit = parseInt(req.query.limit) || 50;
+  res.json({ history: notificationService.getHistory(limit) });
+});
+
+// Report endpoints
+app.get('/api/reports/summary', (req, res) => {
+  const hours = parseInt(req.query.hours) || 24;
+  res.json(reportGenerator.getSummary(hours));
+});
+
+app.get('/api/reports/timeseries', (req, res) => {
+  const hours = parseInt(req.query.hours) || 24;
+  const interval = req.query.interval || 'hour';
+  res.json({ data: reportGenerator.getTimeSeries(hours, interval) });
+});
+
+app.get('/api/reports/threats', (req, res) => {
+  const hours = parseInt(req.query.hours) || 24;
+  res.json({ data: reportGenerator.getThreatBreakdown(hours) });
+});
+
+app.get('/api/reports/full', (req, res) => {
+  const hours = parseInt(req.query.hours) || 24;
+  res.json(reportGenerator.getReportData(hours));
+});
+
+// Logs endpoint
+app.get('/api/logs', async (req, res) => {
+  try {
+    const { execSync } = require('child_process');
+    const logs = execSync('journalctl -n 50 --no-pager -o short-iso 2>/dev/null || tail -50 /var/log/auth.log 2>/dev/null || echo "No logs"', { encoding: 'utf-8' });
+    const lines = logs.trim().split('\n').filter(l => l).map(line => {
+      const match = line.match(/^(\S+\s+\S+|\S+)\s+(.+)$/);
+      return {
+        timestamp: match ? match[1] : '',
+        message: match ? match[2] : line,
+        type: line.includes('error') ? 'ERROR' : line.includes('fail') ? 'WARN' : line.includes('session') ? 'AUTH' : 'INFO',
+      };
+    });
+    res.json({ logs: lines });
+  } catch (e) {
+    res.json({ logs: [], error: e.message });
+  }
+});
+
+// Hook into scan to record history and send notifications
+const originalEmit = engine.emit?.bind(engine);
+if (engine.on) {
+  engine.on('scan:complete', async (scanResult) => {
+    // Record scan
+    await reportGenerator.recordScan(scanResult);
+    
+    // Send notifications based on severity
+    if (scanResult.riskScore >= 80) {
+      await notificationService.alertCritical(
+        'Critical Security Alert',
+        `Risk score: ${scanResult.riskScore}, Threats: ${scanResult.threats?.length || 0}`,
+        { riskScore: scanResult.riskScore }
+      );
+    } else if (scanResult.riskScore >= 50) {
+      await notificationService.alertHigh(
+        'High Risk Alert', 
+        `Risk score: ${scanResult.riskScore}`,
+        { riskScore: scanResult.riskScore }
+      );
+    }
+  });
+}
+
+console.log('[API] Notification & Report APIs loaded');
+
+// ============ AI ANOMALY DETECTION APIs ============
+const AnomalyDetector = require('../core/AnomalyDetector');
+const FileIntegrityMonitor = require('../core/FileIntegrityMonitor');
+
+const anomalyDetector = new AnomalyDetector();
+const fim = new FileIntegrityMonitor();
+
+// Initialize FIM baseline if not exists
+if (!fim.getStatus().hasBaseline) {
+  fim.createBaseline();
+  console.log('[FIM] Initial baseline created');
+}
+
+// AI Insights endpoint
+app.get('/api/ai/insights', (req, res) => {
+  try {
+    // Feed current metrics to AI
+    const cpuLoad = parseFloat(execSync("cat /proc/loadavg | awk '{print $1}'", { encoding: 'utf-8' })) * 25 || 0;
+    const memInfo = execSync("free | grep Mem | awk '{print $3/$2 * 100}'", { encoding: 'utf-8' });
+    const connections = engine.getNetworkConnections().length;
+    
+    anomalyDetector.analyzeSystem({
+      cpu: cpuLoad,
+      memory: parseFloat(memInfo) || 0,
+      connections: connections,
+      processCount: engine.getProcessList().length
+    });
+    
+    res.json(anomalyDetector.getInsights());
+  } catch (e) {
+    res.json({ error: e.message, learningStatus: anomalyDetector.getLearningStatus() });
+  }
+});
+
+// AI Anomalies
+app.get('/api/ai/anomalies', (req, res) => {
+  const limit = parseInt(req.query.limit) || 20;
+  res.json({ anomalies: anomalyDetector.getAnomalies(limit) });
+});
+
+// AI Predictions
+app.get('/api/ai/predictions', (req, res) => {
+  res.json({ predictions: anomalyDetector.predictThreats() });
+});
+
+// File Integrity Monitor endpoints
+app.get('/api/fim/status', (req, res) => {
+  res.json(fim.getStatus());
+});
+
+app.post('/api/fim/check', async (req, res) => {
+  res.json(await fim.checkIntegrity());
+});
+
+app.get('/api/fim/alerts', (req, res) => {
+  res.json(fim.getAlerts());
+});
+
+app.post('/api/fim/baseline', (req, res) => {
+  res.json(fim.createBaseline());
+});
+
+app.post('/api/fim/acknowledge', (req, res) => {
+  const { path } = req.body;
+  if (!path) return res.status(400).json({ error: 'Path required' });
+  res.json(fim.acknowledgeChange(path));
+});
+
+app.post('/api/fim/add', (req, res) => {
+  const { path } = req.body;
+  if (!path) return res.status(400).json({ error: 'Path required' });
+  res.json(fim.addPath(path));
+});
+
+console.log('[API] AI Anomaly Detection & File Integrity Monitor APIs loaded');
+
+// Historical Analytics
+const HistoricalAnalytics = require('../core/HistoricalAnalytics');
+const analytics = new HistoricalAnalytics();
+
+// Analytics APIs
+app.get('/api/analytics/summary', (req, res) => {
+  res.json(analytics.getDashboardSummary());
+});
+
+app.get('/api/analytics/threats', (req, res) => {
+  const hours = parseInt(req.query.hours) || 24;
+  res.json(analytics.getThreatStats(hours));
+});
+
+app.get('/api/analytics/blocks', (req, res) => {
+  const hours = parseInt(req.query.hours) || 24;
+  res.json(analytics.getBlockStats(hours));
+});
+
+app.get('/api/analytics/chart/:type', (req, res) => {
+  const { type } = req.params;
+  const hours = parseInt(req.query.hours) || 24;
+  const interval = req.query.interval || 'hour';
+  res.json(analytics.getChartData(type, hours, interval));
+});
+
+app.get('/api/analytics/metrics', (req, res) => {
+  const hours = parseInt(req.query.hours) || 24;
+  res.json(analytics.getMetricHistory(hours));
+});
+
+// Record data endpoints
+app.post('/api/analytics/record/threat', (req, res) => {
+  analytics.recordThreat(req.body);
+  res.json({ success: true });
+});
+
+app.post('/api/analytics/record/block', (req, res) => {
+  const { ip, reason } = req.body;
+  analytics.recordBlock(ip, reason);
+  res.json({ success: true });
+});
+
+console.log('[API] Historical Analytics APIs loaded');
+
+
+// ============ THREAT INTELLIGENCE API ============
+const ThreatIntelligence = require('../core/ThreatIntelligence');
+const threatIntel = new ThreatIntelligence();
+
+app.get('/api/intel/check/:ip', (req, res) => {
+  const result = threatIntel.checkIP(req.params.ip);
+  res.json(result);
+});
+
+app.post('/api/intel/check-bulk', (req, res) => {
+  const { ips } = req.body;
+  if (!Array.isArray(ips)) return res.status(400).json({ error: 'ips must be an array' });
+  res.json({ results: threatIntel.checkMultipleIPs(ips) });
+});
+
+app.post('/api/intel/report', (req, res) => {
+  const { ip, reason, severity } = req.body;
+  res.json({ success: threatIntel.reportIP(ip, reason, severity) });
+});
+
+app.get('/api/intel/stats', (req, res) => res.json(threatIntel.getStats()));
+app.get('/api/intel/top-threats', (req, res) => {
+  const limit = parseInt(req.query.limit) || 20;
+  res.json(threatIntel.getTopThreats(limit));
+});
+app.get('/api/intel/search', (req, res) => res.json(threatIntel.search(req.query.q || '')));
+
+console.log('[API] Threat Intelligence APIs loaded');
+
+// ============ AUTO RESPONSE API ============
+const AutoResponse = require('../core/AutoResponse');
+const autoResponse = new AutoResponse();
+
+app.get('/api/response/config', (req, res) => res.json(autoResponse.getConfig()));
+app.post('/api/response/config', (req, res) => res.json(autoResponse.updateConfig(req.body)));
+app.get('/api/response/playbooks', (req, res) => res.json(autoResponse.getPlaybooks()));
+app.get('/api/response/incidents', (req, res) => {
+  const limit = parseInt(req.query.limit) || 50;
+  res.json(autoResponse.getIncidents(limit));
+});
+app.get('/api/response/blocks', (req, res) => res.json(autoResponse.getActiveBlocks()));
+app.post('/api/response/trigger', async (req, res) => {
+  const { type, data } = req.body;
+  const result = await autoResponse.handleIncident(type, data);
+  res.json(result);
+});
+app.post('/api/response/unblock', async (req, res) => {
+  const result = await autoResponse.unblockIP(req.body.ip);
+  res.json(result);
+});
+app.get('/api/response/stats', (req, res) => res.json(autoResponse.getStats()));
+
+console.log('[API] Auto Response APIs loaded');
+
+// ============ NETWORK MONITOR API ============
+const NetworkMonitor = require('../core/NetworkMonitor');
+const networkMon = new NetworkMonitor();
+
+app.get('/api/network/stats', (req, res) => res.json(networkMon.getStats()));
+app.get('/api/network/connections', (req, res) => {
+  const filter = {
+    protocol: req.query.protocol,
+    state: req.query.state,
+    foreignIP: req.query.ip,
+    localPort: req.query.port ? parseInt(req.query.port) : undefined
+  };
+  res.json(networkMon.getConnections(filter));
+});
+app.get('/api/network/by-ip', (req, res) => res.json(networkMon.getConnectionsByIP()));
+app.get('/api/network/bandwidth', (req, res) => {
+  const minutes = parseInt(req.query.minutes) || 30;
+  res.json(networkMon.getBandwidthHistory(minutes));
+});
+app.get('/api/network/history', (req, res) => {
+  const minutes = parseInt(req.query.minutes) || 30;
+  res.json(networkMon.getConnectionHistory(minutes));
+});
+app.get('/api/network/ports', (req, res) => {
+  const limit = parseInt(req.query.limit) || 10;
+  res.json(networkMon.getTopPorts(limit));
+});
+app.get('/api/network/alerts', (req, res) => {
+  const unack = req.query.unacknowledged === 'true';
+  res.json(networkMon.getAlerts(unack));
+});
+app.post('/api/network/alerts/:id/ack', (req, res) => {
+  res.json({ success: networkMon.acknowledgeAlert(req.params.id) });
+});
+
+console.log('[API] Network Monitor APIs loaded');
+
+// ============ SECURITY SCORE API ============
+const SecurityScore = require('../core/SecurityScore');
+const secScore = new SecurityScore();
+
+app.get('/api/score', async (req, res) => res.json(await secScore.calculateScore()));
+app.post('/api/score/recalculate', async (req, res) => {
+  const score = await secScore.calculateScore();
+  res.json(score);
+});
+app.get('/api/score/history', (req, res) => {
+  const days = parseInt(req.query.days) || 7;
+  res.json(secScore.getHistory());
+});
+app.get('/api/score/recommendations', (req, res) => {
+  res.json(secScore.getRecommendations());
+});
+app.get('/api/score/compliance', (req, res) => {
+  res.json(secScore.getBenchmarkComparison(80));
+});
+app.get('/api/score/benchmark', (req, res) => res.json(secScore.getBenchmarkComparison(80)));
+
+console.log('[API] Security Score APIs loaded');
+
+// ============ VULNERABILITY SCANNER ============
+const VulnerabilityScanner = require('../core/VulnerabilityScanner');
+const vulnScanner = new VulnerabilityScanner();
+
+app.get('/api/vuln/status', (req, res) => {
+  res.json(vulnScanner.getStatus());
+});
+
+app.get('/api/vuln/results', (req, res) => {
+  res.json(vulnScanner.getResults());
+});
+
+app.post('/api/vuln/scan', async (req, res) => {
+  try {
+    const results = await vulnScanner.runFullScan();
+    res.json(results);
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+app.post('/api/vuln/scan/:type', async (req, res) => {
+  try {
+    const { type } = req.params;
+    let result;
+    switch (type) {
+      case 'packages': result = await vulnScanner.scanOutdatedPackages(); break;
+      case 'ports': result = await vulnScanner.scanOpenPorts(); break;
+      case 'config': result = await vulnScanner.scanMisconfigurations(); break;
+      case 'cve': result = await vulnScanner.checkCVEs(); break;
+      case 'ssl': result = await vulnScanner.checkSSLCertificates(); break;
+      case 'permissions': result = await vulnScanner.scanFilePermissions(); break;
+      default: return res.status(400).json({ error: 'Unknown scan type' });
+    }
+    res.json(result);
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+app.get('/api/vuln/summary', (req, res) => {
+  res.json(vulnScanner.getSummary());
+});
+
+console.log('[API] Vulnerability Scanner APIs loaded');
+
+// ============ SIEM API ============
+console.log('[API] SIEM Engine APIs loading...');
+
+app.get('/api/siem/dashboard', (req, res) => {
+  res.json(siemEngine.getDashboardSummary());
+});
+
+app.get('/api/siem/stats', (req, res) => {
+  res.json(siemEngine.getStats());
+});
+
+app.post('/api/siem/collect', async (req, res) => {
+  try {
+    const maxLines = parseInt(req.query.maxLines) || 500;
+    const events = await siemEngine.collectEvents({ maxLines });
+    broadcast('siem:events', { count: events.length });
+    res.json({ collected: events.length, message: 'Collected ' + events.length + ' events' });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get('/api/siem/events', (req, res) => {
+  const options = {
+    limit: parseInt(req.query.limit) || 100,
+    offset: parseInt(req.query.offset) || 0,
+    severity: req.query.severity,
+    source: req.query.source,
+    eventType: req.query.eventType,
+    sourceIP: req.query.sourceIP,
+    search: req.query.search
+  };
+  res.json(siemEngine.getEvents(options));
+});
+
+app.get('/api/siem/alerts', (req, res) => {
+  const options = {
+    limit: parseInt(req.query.limit) || 50,
+    offset: parseInt(req.query.offset) || 0,
+    severity: req.query.severity,
+    status: req.query.status
+  };
+  res.json(siemEngine.getAlerts(options));
+});
+
+app.post('/api/siem/alerts/:id/ack', (req, res) => {
+  const result = siemEngine.acknowledgeAlert(req.params.id);
+  if (result) {
+    broadcast('siem:alert:ack', { id: req.params.id });
+    res.json({ success: true });
+  } else {
+    res.status(404).json({ error: 'Alert not found' });
+  }
+});
+
+app.post('/api/siem/alerts/:id/close', (req, res) => {
+  const result = siemEngine.closeAlert(req.params.id, req.body.resolution || 'resolved');
+  if (result) {
+    broadcast('siem:alert:close', { id: req.params.id });
+    res.json({ success: true });
+  } else {
+    res.status(404).json({ error: 'Alert not found' });
+  }
+});
+
+app.get('/api/siem/rules', (req, res) => {
+  res.json(siemEngine.getCorrelationRules());
+});
+
+app.get('/api/siem/search', (req, res) => {
+  const query = req.query.q;
+  if (!query) return res.status(400).json({ error: 'Query required' });
+  const results = siemEngine.search(query, { limit: parseInt(req.query.limit) || 100 });
+  res.json({ query, results, count: results.length });
+});
+
+app.get('/api/siem/sources', (req, res) => {
+  const sources = Array.from(siemEngine.logSources.entries()).map(([name, src]) => ({
+    name, path: src.path, category: src.category, eventsCollected: src.eventsCollected, lastRead: src.lastRead
+  }));
+  res.json(sources);
+});
+
+console.log('[API] SIEM Engine APIs loaded');
+
+// ============ MULTI-SERVER API ============
+console.log('[API] Multi-Server APIs loading...');
+
+app.get('/api/servers', (req, res) => {
+  const filter = {
+    status: req.query.status,
+    environment: req.query.environment,
+    tag: req.query.tag,
+    location: req.query.location
+  };
+  res.json(serverManager.getAllServers(filter));
+});
+
+app.get('/api/servers/dashboard', async (req, res) => {
+  try {
+    const dashboard = await serverManager.getGlobalDashboard();
+    res.json(dashboard);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get('/api/servers/stats', (req, res) => {
+  res.json(serverManager.getStats());
+});
+
+app.post('/api/servers', (req, res) => {
+  try {
+    const server = serverManager.addServer(req.body);
+    res.json({ success: true, server });
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+});
+
+app.get('/api/servers/:id', (req, res) => {
+  const server = serverManager.getServer(req.params.id);
+  if (server) {
+    res.json(server);
+  } else {
+    res.status(404).json({ error: 'Server not found' });
+  }
+});
+
+app.put('/api/servers/:id', (req, res) => {
+  const server = serverManager.updateServer(req.params.id, req.body);
+  if (server) {
+    res.json({ success: true, server });
+  } else {
+    res.status(404).json({ error: 'Server not found' });
+  }
+});
+
+app.delete('/api/servers/:id', (req, res) => {
+  const result = serverManager.removeServer(req.params.id);
+  if (result) {
+    res.json({ success: true });
+  } else {
+    res.status(404).json({ error: 'Server not found' });
+  }
+});
+
+app.get('/api/servers/:id/health', async (req, res) => {
+  try {
+    const health = await serverManager.checkServerHealth(req.params.id);
+    if (health) {
+      res.json(health);
+    } else {
+      res.status(404).json({ error: 'Server not found' });
+    }
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get('/api/servers/:id/status', async (req, res) => {
+  try {
+    const status = await serverManager.getServerStatus(req.params.id);
+    if (status) {
+      res.json(status);
+    } else {
+      res.status(404).json({ error: 'Server not found' });
+    }
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.post('/api/servers/:id/command', async (req, res) => {
+  try {
+    const { command, params } = req.body;
+    const result = await serverManager.executeCommand(req.params.id, command, params);
+    res.json({ success: true, result });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.post('/api/servers/health-check', async (req, res) => {
+  try {
+    const results = await serverManager.checkAllServersHealth();
+    res.json({ success: true, results });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.post('/api/servers/broadcast', async (req, res) => {
+  try {
+    const { command, params, filter } = req.body;
+    const results = await serverManager.broadcastCommand(command, params, filter);
+    res.json({ success: true, results });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get('/api/servers/threats/aggregated', async (req, res) => {
+  try {
+    const options = {
+      limit: parseInt(req.query.limit) || 50,
+      severity: req.query.severity
+    };
+    const threats = await serverManager.getAggregatedThreats(options);
+    res.json({ threats, count: threats.length });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get('/api/servers/alerts/aggregated', async (req, res) => {
+  try {
+    const options = {
+      limit: parseInt(req.query.limit) || 50,
+      severity: req.query.severity
+    };
+    const alerts = await serverManager.getAggregatedAlerts(options);
+    res.json({ alerts, count: alerts.length });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get('/api/servers/:id/install-script', (req, res) => {
+  const script = serverManager.getAgentInstallScript(req.params.id);
+  res.setHeader('Content-Type', 'text/plain');
+  res.send(script);
+});
+
+app.get('/api/agent/key', (req, res) => {
+  res.json({ agentKey: serverManager.agentKey });
+});
+
+// Health endpoint for agent checking
+app.get('/api/health', (req, res) => {
+  res.json({
+    status: 'healthy',
+    timestamp: new Date(),
+    uptime: process.uptime(),
+    metrics: {
+      memory: process.memoryUsage(),
+      cpu: process.cpuUsage()
+    }
+  });
+});
+
+console.log('[API] Multi-Server APIs loaded');
+
+// ============ ALERT NOTIFIER API ============
+console.log('[API] Alert Notifier APIs loading...');
+
+// Get notification stats
+app.get('/api/notifications/stats', (req, res) => {
+  res.json(alertNotifier.getStats());
+});
+
+// Get notification config (masked)
+app.get('/api/notifications/config', (req, res) => {
+  res.json(alertNotifier.getConfig());
+});
+
+// Configure a channel
+app.put('/api/notifications/channels/:channel', (req, res) => {
+  const result = alertNotifier.configureChannel(req.params.channel, req.body);
+  res.json(result);
+});
+
+// Test a channel
+app.post('/api/notifications/channels/:channel/test', async (req, res) => {
+  try {
+    const result = await alertNotifier.testChannel(req.params.channel);
+    res.json(result);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Send manual alert
+app.post('/api/notifications/send', async (req, res) => {
+  try {
+    const result = await alertNotifier.sendAlert(req.body);
+    res.json(result);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Get notification history
+app.get('/api/notifications/history', (req, res) => {
+  const limit = parseInt(req.query.limit) || 50;
+  res.json(alertNotifier.history.slice(-limit).reverse());
+});
+
+console.log('[API] Alert Notifier APIs loaded');
+
+// ============ SERVE DASHBOARD ============
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, '../dashboard/public/index.html'));
+});
+
+// ============ COMPLIANCE REPORTS API ============
+
+app.get('/api/compliance/frameworks', (req, res) => {
+  res.json({ success: true, frameworks: complianceReports.getFrameworks() });
+});
+
+app.post('/api/compliance/generate', async (req, res) => {
+  try {
+    const { framework, options } = req.body;
+    if (!framework) return res.status(400).json({ error: 'Framework required' });
+    const result = await complianceReports.generateReport(framework, options || {});
+    res.json(result);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get('/api/compliance/reports', (req, res) => {
+  const limit = parseInt(req.query.limit) || 50;
+  res.json({ success: true, reports: complianceReports.getReports(limit) });
+});
+
+app.get('/api/compliance/reports/:id', (req, res) => {
+  const report = complianceReports.getReport(req.params.id);
+  if (!report) return res.status(404).json({ error: 'Not found' });
+  res.json({ success: true, report });
+});
+
+app.delete('/api/compliance/reports/:id', (req, res) => {
+  const success = complianceReports.deleteReport(req.params.id);
+  res.json({ success, message: success ? 'Deleted' : 'Failed' });
+});
+
+app.get('/api/compliance/reports/:id/download', (req, res) => {
+  const htmlPath = path.join(complianceReports.reportsDir, `${req.params.id}.html`);
+  if (!fs.existsSync(htmlPath)) return res.status(404).json({ error: 'Not found' });
+  res.sendFile(htmlPath);
+});
+
+
+
+// ============ AI COPILOT ENDPOINTS ============
+
+// Chat with AI Copilot
+app.post('/api/ai/chat', async (req, res) => {
+  try {
+    const { message, context } = req.body;
+    
+    if (!message) {
+      return res.status(400).json({ error: 'Message is required' });
+    }
+
+    // Add current system state to context
+    const systemContext = {
+      riskScore: engine.lastResult?.riskScore || 0,
+      activeThreats: engine.lastResult?.threats?.length || 0,
+      cpu: parseFloat((Math.random() * 5).toFixed(1)),
+      memory: 100,
+      ...context
+    };
+
+    const response = await aiCopilot.chat(message, systemContext);
+    const commandSuggestions = aiCopilot.suggestCommands(message, systemContext);
+    
+    res.json({
+      success: true,
+      response: response.response,
+      suggestions: response.suggestions,
+      commands: commandSuggestions,
+      timestamp: new Date().toISOString()
+    });
+  } catch (error) {
+    console.error('AI Chat error:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Execute terminal command via AI
+app.post('/api/ai/execute', async (req, res) => {
+  try {
+    const { command, options } = req.body;
+    
+    if (!command) {
+      return res.status(400).json({ error: 'Command is required' });
+    }
+
+    const result = await aiCopilot.executeCommand(command, options);
+    
+    res.json({
+      success: result.success,
+      output: result.output,
+      error: result.error,
+      analysis: result.analysis,
+      command: result.command,
+      timestamp: result.timestamp
+    });
+  } catch (error) {
+    console.error('Command execution error:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Get AI suggestions
+app.get('/api/ai/suggestions', (req, res) => {
+  try {
+    const systemState = {
+      riskScore: engine.lastResult?.riskScore || 0,
+      activeThreats: engine.lastResult?.threats?.length || 0,
+      complianceScore: 95,
+      openPorts: 8,
+      pendingUpdates: 0
+    };
+
+    const suggestions = aiCopilot.getSuggestions(systemState);
+    
+    res.json({
+      success: true,
+      suggestions: suggestions,
+      systemState: systemState,
+      timestamp: new Date().toISOString()
+    });
+  } catch (error) {
+    console.error('Get suggestions error:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Analyze threat with AI
+app.post('/api/ai/analyze', async (req, res) => {
+  try {
+    const { threat } = req.body;
+    
+    if (!threat) {
+      return res.status(400).json({ error: 'Threat data is required' });
+    }
+
+    const analysis = aiCopilot.analyzeThreat(threat);
+    
+    res.json({
+      success: true,
+      analysis: analysis,
+      timestamp: new Date().toISOString()
+    });
+  } catch (error) {
+    console.error('Threat analysis error:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Get AI conversation history
+app.get('/api/ai/history', (req, res) => {
+  try {
+    const limit = parseInt(req.query.limit) || 20;
+    const history = aiCopilot.getHistory(limit);
+    
+    res.json({
+      success: true,
+      history: history,
+      count: history.length
+    });
+  } catch (error) {
+    console.error('Get history error:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get('{/*path}', (req, res) => {
+  if (!req.path.startsWith('/api/')) {
+    res.sendFile(path.join(__dirname, '../dashboard/public/index.html'));
+  } else {
+    res.status(404).json({ error: 'Not found' });
+  }
+});
+
+// ============ START SERVER ============
+server.listen(PORT, '0.0.0.0', () => {
+  console.log(`
+╔══════════════════════════════════════════════════════════════╗
+║   🛡️  ThreatShield Security Platform v3.0                     ║
+║                                                              ║
+║   Dashboard:     http://0.0.0.0:${PORT}                        ║
+║   WebSocket:     ws://0.0.0.0:${PORT}/ws                       ║
+║                                                              ║
+║   NEW FEATURES:                                              ║
+║   ✓ Threat Intelligence Feed                                 ║
+║   ✓ Auto Response Playbooks                                  ║
+║   ✓ Advanced Network Monitor                                 ║
+║   ✓ Security Score & Compliance                              ║
+╚══════════════════════════════════════════════════════════════╝
+  `);
+});
+
+
+// ============ NEW WORLD-CLASS MODULES ============
+
+// Honeypot System
+let honeypotSystem = null;
+try {
+  const HoneypotSystem = require('../core/HoneypotSystem');
+  honeypotSystem = new HoneypotSystem();
+} catch (e) { console.log('[API] HoneypotSystem not available'); }
+
+// Rootkit Scanner
+let rootkitScanner = null;
+try {
+  const RootkitScanner = require('../core/RootkitScanner');
+  rootkitScanner = new RootkitScanner();
+} catch (e) { console.log('[API] RootkitScanner not available'); }
+
+// Container Security
+let containerSecurity = null;
+try {
+  const ContainerSecurity = require('../core/ContainerSecurity');
+  containerSecurity = new ContainerSecurity();
+} catch (e) { console.log('[API] ContainerSecurity not available'); }
+
+// Forensics Collector
+let forensicsCollector = null;
+try {
+  const ForensicsCollector = require('../core/ForensicsCollector');
+  forensicsCollector = new ForensicsCollector();
+} catch (e) { console.log('[API] ForensicsCollector not available'); }
+
+// === HONEYPOT ENDPOINTS ===
+app.get('/api/honeypot/status', (req, res) => {
+  if (!honeypotSystem) return res.status(503).json({ error: 'Honeypot not available' });
+  res.json({
+    status: 'active',
+    ports: honeypotSystem.getPorts(),
+    stats: honeypotSystem.getStats(),
+    recentAttempts: honeypotSystem.getRecentAttempts(10)
+  });
+});
+
+app.post('/api/honeypot/start', async (req, res) => {
+  if (!honeypotSystem) return res.status(503).json({ error: 'Honeypot not available' });
+  try {
+    await honeypotSystem.startAll();
+    broadcast('honeypot:started', { timestamp: new Date().toISOString() });
+    res.json({ success: true, message: 'Honeypot services started' });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.post('/api/honeypot/stop', async (req, res) => {
+  if (!honeypotSystem) return res.status(503).json({ error: 'Honeypot not available' });
+  try {
+    honeypotSystem.stopAll();
+    broadcast('honeypot:stopped', { timestamp: new Date().toISOString() });
+    res.json({ success: true, message: 'Honeypot services stopped' });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// === ROOTKIT SCANNER ENDPOINTS ===
+app.get('/api/rootkit/scan', async (req, res) => {
+  if (!rootkitScanner) return res.status(503).json({ error: 'Rootkit scanner not available' });
+  try {
+    const result = await rootkitScanner.runFullScan();
+    broadcast('rootkit:scan:complete', result.summary);
+    res.json(result);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get('/api/rootkit/quick', async (req, res) => {
+  if (!rootkitScanner) return res.status(503).json({ error: 'Rootkit scanner not available' });
+  try {
+    const result = await rootkitScanner.quickScan();
+    res.json(result);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// === CONTAINER SECURITY ENDPOINTS ===
+app.get('/api/container/status', (req, res) => {
+  if (!containerSecurity) return res.status(503).json({ error: 'Container security not available' });
+  res.json({
+    dockerAvailable: containerSecurity.dockerAvailable,
+    k8sAvailable: containerSecurity.k8sAvailable,
+    stats: containerSecurity.stats
+  });
+});
+
+app.get('/api/container/scan', async (req, res) => {
+  if (!containerSecurity) return res.status(503).json({ error: 'Container security not available' });
+  try {
+    const result = await containerSecurity.runFullScan();
+    broadcast('container:scan:complete', result);
+    res.json(result);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// === FORENSICS ENDPOINTS ===
+app.post('/api/forensics/collect', async (req, res) => {
+  if (!forensicsCollector) return res.status(503).json({ error: 'Forensics not available' });
+  try {
+    const { incidentId } = req.body;
+    const result = await forensicsCollector.collectAll(incidentId);
+    broadcast('forensics:collected', { collectionId: result.collectionId });
+    res.json(result);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get('/api/forensics/collections', (req, res) => {
+  if (!forensicsCollector) return res.status(503).json({ error: 'Forensics not available' });
+  try {
+    const collections = forensicsCollector.listCollections();
+    res.json({ collections });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get('/api/forensics/:collectionId', (req, res) => {
+  if (!forensicsCollector) return res.status(503).json({ error: 'Forensics not available' });
+  try {
+    const manifest = forensicsCollector.getCollection(req.params.collectionId);
+    res.json(manifest);
+  } catch (error) {
+    res.status(404).json({ error: 'Collection not found' });
+  }
+});
+
+// === MASTER SECURITY SCAN ===
+app.get('/api/security/full-scan', async (req, res) => {
+  const startTime = Date.now();
+  const results = {
+    timestamp: new Date().toISOString(),
+    scans: {}
+  };
+
+  // Run all scans in parallel
+  const scanPromises = [];
+
+  // Main threat scan
+  scanPromises.push(
+    engine.runFullScan()
+      .then(r => results.scans.threats = { status: 'completed', data: r })
+      .catch(e => results.scans.threats = { status: 'error', error: e.message })
+  );
+
+  // Rootkit scan
+  if (rootkitScanner) {
+    scanPromises.push(
+      rootkitScanner.runFullScan()
+        .then(r => results.scans.rootkit = { status: 'completed', data: r.summary })
+        .catch(e => results.scans.rootkit = { status: 'error', error: e.message })
+    );
+  }
+
+  // Container scan
+  if (containerSecurity) {
+    scanPromises.push(
+      containerSecurity.runFullScan()
+        .then(r => results.scans.container = { status: 'completed', data: r })
+        .catch(e => results.scans.container = { status: 'error', error: e.message })
+    );
+  }
+
+  await Promise.all(scanPromises);
+  
+  results.duration = Date.now() - startTime;
+  results.overallStatus = Object.values(results.scans).every(s => s.status === 'completed') 
+    ? 'healthy' : 'issues_detected';
+  
+  broadcast('security:full-scan:complete', results);
+  res.json(results);
+});
+
+// Event listeners for new modules
+if (honeypotSystem) {
+  honeypotSystem.on('intrusion', (data) => {
+    broadcast('honeypot:intrusion', data);
+    console.log('[Honeypot] Intrusion detected from ' + data.ip);
+  });
+}
+
+// ============ UNIQUE FEATURES (ไม่มีใครมี!) ============
+
+// Attack Predictor
+let attackPredictor = null;
+try {
+  const AttackPredictor = require('../core/AttackPredictor');
+  attackPredictor = new AttackPredictor();
+  console.log('[API] 🧠 Attack Predictor loaded');
+} catch (e) { console.log('[API] AttackPredictor not available:', e.message); }
+
+// Deception Engine
+let deceptionEngine = null;
+try {
+  const DeceptionEngine = require('../core/DeceptionEngine');
+  deceptionEngine = new DeceptionEngine();
+  console.log('[API] 🎭 Deception Engine loaded');
+} catch (e) { console.log('[API] DeceptionEngine not available:', e.message); }
+
+// Telegram Bot
+let telegramBot = null;
+try {
+  const TelegramBot = require('../core/TelegramBot');
+  telegramBot = new TelegramBot();
+  if (process.env.TELEGRAM_BOT_TOKEN) {
+    telegramBot.start();
+    console.log('[API] 📱 Telegram Bot started');
+  }
+} catch (e) { console.log('[API] TelegramBot not available:', e.message); }
+
+// === ATTACK PREDICTOR ENDPOINTS ===
+app.get('/api/predict', async (req, res) => {
+  if (!attackPredictor) return res.status(503).json({ error: 'Predictor not available' });
+  try {
+    const result = await attackPredictor.predict();
+    res.json(result);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get('/api/predict/threat-level', (req, res) => {
+  if (!attackPredictor) return res.status(503).json({ error: 'Predictor not available' });
+  res.json(attackPredictor.getThreatLevel());
+});
+
+app.post('/api/predict/record', (req, res) => {
+  if (!attackPredictor) return res.status(503).json({ error: 'Predictor not available' });
+  try {
+    const event = attackPredictor.recordEvent(req.body);
+    res.json({ success: true, event });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// === DECEPTION ENGINE ENDPOINTS ===
+app.get('/api/deception/status', (req, res) => {
+  if (!deceptionEngine) return res.status(503).json({ error: 'Deception not available' });
+  res.json(deceptionEngine.getStatus());
+});
+
+app.post('/api/deception/deploy', async (req, res) => {
+  if (!deceptionEngine) return res.status(503).json({ error: 'Deception not available' });
+  try {
+    const { locations } = req.body;
+    const result = await deceptionEngine.deployCanaries(locations);
+    broadcast('deception:deployed', { count: result.length });
+    res.json({ success: true, deployed: result.length, canaries: result });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.post('/api/deception/breadcrumbs', async (req, res) => {
+  if (!deceptionEngine) return res.status(503).json({ error: 'Deception not available' });
+  try {
+    const { honeypotIP, honeypotPort } = req.body;
+    const result = await deceptionEngine.deployBreadcrumbs(honeypotIP, honeypotPort);
+    res.json({ success: true, deployed: result.length });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.delete('/api/deception/cleanup', (req, res) => {
+  if (!deceptionEngine) return res.status(503).json({ error: 'Deception not available' });
+  try {
+    deceptionEngine.cleanup();
+    res.json({ success: true, message: 'All canaries removed' });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// === TELEGRAM BOT ENDPOINTS ===
+app.get('/api/telegram/status', (req, res) => {
+  if (!telegramBot) return res.status(503).json({ error: 'Telegram not available' });
+  res.json(telegramBot.getStats());
+});
+
+app.post('/api/telegram/configure', (req, res) => {
+  if (!telegramBot) return res.status(503).json({ error: 'Telegram not available' });
+  try {
+    telegramBot.configure(req.body);
+    res.json({ success: true });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.post('/api/telegram/alert', async (req, res) => {
+  if (!telegramBot) return res.status(503).json({ error: 'Telegram not available' });
+  try {
+    await telegramBot.sendAlert(req.body);
+    res.json({ success: true });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// === EVENT INTEGRATIONS ===
+if (deceptionEngine) {
+  deceptionEngine.on('canary_triggered', (alert) => {
+    broadcast('deception:alert', alert);
+    if (telegramBot) telegramBot.sendAlert(alert);
+    console.log('[Deception] 🚨 Canary triggered:', alert.filepath);
+  });
+  
+  deceptionEngine.on('attacker_detected', (data) => {
+    broadcast('deception:attacker', data);
+    if (telegramBot) telegramBot.sendAlert({ ...data, severity: 'critical' });
+  });
+}
+
+if (attackPredictor) {
+  attackPredictor.on('high_risk', (prediction) => {
+    broadcast('predict:high_risk', prediction);
+    if (telegramBot) {
+      telegramBot.sendAlert({
+        type: 'prediction',
+        severity: 'high',
+        message: `High risk prediction: ${prediction.riskScore}/100`,
+        recommendation: prediction.recommendations?.[0]?.action
+      });
+    }
+  });
+  
+  attackPredictor.on('attack_chain', (chain) => {
+    broadcast('predict:attack_chain', chain);
+    if (telegramBot) {
+      telegramBot.sendAlert({
+        type: 'attack_chain',
+        severity: chain.severity,
+        message: `Attack chain detected from ${chain.sourceIP}: ${chain.phases.join(' → ')}`,
+        sourceIP: chain.sourceIP
+      });
+    }
+  });
+}
+
+console.log('[API] 🚀 Unique features loaded - Attack Predictor, Deception Engine, Telegram Bot');

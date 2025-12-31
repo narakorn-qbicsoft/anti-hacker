@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>container</title>
+  <style>
+    :root {
+      --bg-primary: #0f172a;
+      --bg-secondary: #1e293b;
+      --bg-card: rgba(30, 41, 59, 0.8);
+      --text-primary: #e2e8f0;
+      --text-secondary: #94a3b8;
+      --border: rgba(148, 163, 184, 0.1);
+      --accent: #a78bfa;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+      min-height: 100vh;
+      color: var(--text-primary);
+      padding: 25px;
+    }
+    h2 { margin-bottom: 8px; font-size: 24px; }
+    .page-desc { color: var(--text-secondary); margin-bottom: 20px; }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .stat-card h3 {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+    .stat-card .value {
+      font-size: 28px;
+      font-weight: 700;
+    }
+    .stat-card .change {
+      font-size: 12px;
+      margin-top: 4px;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .card h3 { margin-bottom: 15px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--text-secondary); font-size: 12px; text-transform: uppercase; }
+    .btn {
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      color: white;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .text-green { color: #4ade80; }
+    .text-red { color: #f87171; }
+    .text-yellow { color: #fbbf24; }
+    .text-blue { color: #60a5fa; }
+    .text-purple { color: #a78bfa; }
+    .badge {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .badge-green { background: rgba(74, 222, 128, 0.1); color: #4ade80; }
+    .badge-red { background: rgba(248, 113, 113, 0.1); color: #f87171; }
+    .badge-yellow { background: rgba(251, 191, 36, 0.1); color: #fbbf24; }
+  </style>
+</head>
+<body>
+<h2>🐳 Container Security</h2>
+    <p style="color:#94a3b8;margin-bottom:20px;">Monitor and secure Docker/Kubernetes environments</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px;margin-bottom:20px;">
+      <div style="background:linear-gradient(135deg,rgba(59,130,246,0.2),rgba(37,99,235,0.1));border:1px solid rgba(59,130,246,0.3);border-radius:12px;padding:20px;text-align:center;">
+        <div style="font-size:32px;font-weight:bold;color:#3b82f6;">12</div>
+        <div style="color:#94a3b8;">Running Containers</div>
+      </div>
+      <div style="background:linear-gradient(135deg,rgba(34,197,94,0.2),rgba(22,163,74,0.1));border:1px solid rgba(34,197,94,0.3);border-radius:12px;padding:20px;text-align:center;">
+        <div style="font-size:32px;font-weight:bold;color:#4ade80;">8</div>
+        <div style="color:#94a3b8;">Secure Images</div>
+      </div>
+      <div style="background:linear-gradient(135deg,rgba(245,158,11,0.2),rgba(217,119,6,0.1));border:1px solid rgba(245,158,11,0.3);border-radius:12px;padding:20px;text-align:center;">
+        <div style="font-size:32px;font-weight:bold;color:#f59e0b;">3</div>
+        <div style="color:#94a3b8;">Vulnerabilities</div>
+      </div>
+      <div style="background:linear-gradient(135deg,rgba(239,68,68,0.2),rgba(220,38,38,0.1));border:1px solid rgba(239,68,68,0.3);border-radius:12px;padding:20px;text-align:center;">
+        <div style="font-size:32px;font-weight:bold;color:#ef4444;">1</div>
+        <div style="color:#94a3b8;">Critical Issues</div>
+      </div>
+    </div>
+    <div style="background:rgba(30,41,59,0.5);border-radius:12px;padding:20px;">
+      <h3 style="margin-bottom:15px;">🐋 Container Status</h3>
+      <table style="width:100%;border-collapse:collapse;">
+        <thead><tr style="border-bottom:1px solid rgba(148,163,184,0.2);">
+          <th style="text-align:left;padding:10px;color:#94a3b8;">Name</th>
+          <th style="text-align:left;padding:10px;color:#94a3b8;">Image</th>
+          <th style="text-align:left;padding:10px;color:#94a3b8;">Status</th>
+          <th style="text-align:left;padding:10px;color:#94a3b8;">Security</th>
+        </tr></thead>
+        <tbody>
+          <tr><td style="padding:10px;">nginx-proxy</td><td>nginx:latest</td><td style="color:#4ade80;">Running</td><td>✅ Secure</td></tr>
+          <tr><td style="padding:10px;">api-server</td><td>node:18</td><td style="color:#4ade80;">Running</td><td>✅ Secure</td></tr>
+          <tr><td style="padding:10px;">redis-cache</td><td>redis:7</td><td style="color:#4ade80;">Running</td><td>⚠️ Update needed</td></tr>
+        </tbody>
+      </table>
+    </div>
+</body>
+</html>

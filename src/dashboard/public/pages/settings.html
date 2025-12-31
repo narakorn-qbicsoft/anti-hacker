@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Settings</title>
+  <style>
+    :root { --bg-card: rgba(30, 41, 59, 0.8); --text-primary: #e2e8f0; --text-secondary: #94a3b8; --border: rgba(148, 163, 184, 0.1); }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #0f172a, #1e293b, #334155); min-height: 100vh; color: var(--text-primary); padding: 25px; }
+    h2 { margin-bottom: 8px; }
+    .desc { color: var(--text-secondary); margin-bottom: 20px; }
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+    .card h3 { margin-bottom: 15px; color: var(--text-primary); }
+    .setting-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .setting-row:last-child { border-bottom: none; }
+    .setting-label { color: var(--text-secondary); }
+    .toggle { width: 50px; height: 26px; background: #475569; border-radius: 13px; position: relative; cursor: pointer; }
+    .toggle.on { background: #22c55e; }
+    .toggle::after { content: ''; width: 22px; height: 22px; background: white; border-radius: 50%; position: absolute; top: 2px; left: 2px; transition: 0.2s; }
+    .toggle.on::after { left: 26px; }
+    .btn { background: linear-gradient(135deg, #3b82f6, #1d4ed8); border: none; padding: 10px 20px; border-radius: 8px; color: white; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h2>⚙️ Settings</h2>
+  <p class="desc">Configure system settings and preferences</p>
+  
+  <div class="card">
+    <h3>🔔 Notifications</h3>
+    <div class="setting-row">
+      <span class="setting-label">Email Alerts</span>
+      <div class="toggle on"></div>
+    </div>
+    <div class="setting-row">
+      <span class="setting-label">Telegram Notifications</span>
+      <div class="toggle on"></div>
+    </div>
+    <div class="setting-row">
+      <span class="setting-label">Desktop Notifications</span>
+      <div class="toggle"></div>
+    </div>
+  </div>
+  
+  <div class="card">
+    <h3>🛡️ Security</h3>
+    <div class="setting-row">
+      <span class="setting-label">Auto-block Threats</span>
+      <div class="toggle on"></div>
+    </div>
+    <div class="setting-row">
+      <span class="setting-label">Real-time Scanning</span>
+      <div class="toggle on"></div>
+    </div>
+    <div class="setting-row">
+      <span class="setting-label">AI Analysis</span>
+      <div class="toggle on"></div>
+    </div>
+  </div>
+  
+  <div class="card">
+    <h3>💾 Data</h3>
+    <div class="setting-row">
+      <span class="setting-label">Log Retention</span>
+      <span style="color:#60a5fa">30 days</span>
+    </div>
+    <div class="setting-row">
+      <span class="setting-label">Backup Frequency</span>
+      <span style="color:#60a5fa">Daily</span>
+    </div>
+  </div>
+  
+  <button class="btn">💾 Save Settings</button>
+</body>
+</html>

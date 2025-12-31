@@ -12,10 +12,13 @@ class AICopilot {
   constructor() {
     this.conversationHistory = [];
     
-    // Initialize OpenAI with GPT-4o
-    this.openai = new OpenAI({
-      apiKey: process.env.OPENAI_API_KEY
-    });
+    // Initialize OpenAI with GPT-4o (optional)
+    this.apiKey = process.env.OPENAI_API_KEY;
+    this.openai = this.apiKey ? new OpenAI({
+      apiKey: this.apiKey
+    }) : null;
+    
+    this.aiEnabled = !!this.openai;
     
     this.model = 'gpt-4o';
     this.maxHistoryMessages = 20;

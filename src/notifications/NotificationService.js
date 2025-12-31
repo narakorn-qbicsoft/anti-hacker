@@ -401,6 +401,27 @@ ${icon} <b>${this.escapeHtml(msg.title)}</b>
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;');
   }
+
+  // Shortcut methods for different severity levels
+  async alertCritical(title, message, data = {}) {
+    return this.send({ title, message, severity: 'critical', data });
+  }
+
+  async alertHigh(title, message, data = {}) {
+    return this.send({ title, message, severity: 'high', data });
+  }
+
+  async alertMedium(title, message, data = {}) {
+    return this.send({ title, message, severity: 'medium', data });
+  }
+
+  async alertLow(title, message, data = {}) {
+    return this.send({ title, message, severity: 'low', data });
+  }
+
+  async alertInfo(title, message, data = {}) {
+    return this.send({ title, message, severity: 'info', data });
+  }
 }
 
 module.exports = NotificationService;

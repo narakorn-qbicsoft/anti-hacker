@@ -157,7 +157,8 @@ server.listen(PORT, '0.0.0.0', () => {
 module.exports = { app, server, engine };
 
 // ============ Notification & Report APIs ============
-const notificationService = require('../notifications/NotificationService');
+const NotificationService = require("../notifications/NotificationService");
+const notificationService = new NotificationService();
 const reportGenerator = require('../reports/ReportGenerator');
 
 // Initialize report generator
@@ -1004,33 +1005,6 @@ app.get('/api/ai/history', (req, res) => {
   }
 });
 
-app.get('{/*path}', (req, res) => {
-  if (!req.path.startsWith('/api/')) {
-    res.sendFile(path.join(__dirname, '../dashboard/public/index.html'));
-  } else {
-    res.status(404).json({ error: 'Not found' });
-  }
-});
-
-// ============ START SERVER ============
-server.listen(PORT, '0.0.0.0', () => {
-  console.log(`
-╔══════════════════════════════════════════════════════════════╗
-║   🛡️  ThreatShield Security Platform v3.0                     ║
-║                                                              ║
-║   Dashboard:     http://0.0.0.0:${PORT}                        ║
-║   WebSocket:     ws://0.0.0.0:${PORT}/ws                       ║
-║                                                              ║
-║   NEW FEATURES:                                              ║
-║   ✓ Threat Intelligence Feed                                 ║
-║   ✓ Auto Response Playbooks                                  ║
-║   ✓ Advanced Network Monitor                                 ║
-║   ✓ Security Score & Compliance                              ║
-╚══════════════════════════════════════════════════════════════╝
-  `);
-});
-
-
 // ============ NEW WORLD-CLASS MODULES ============
 
 // Honeypot System
@@ -1066,9 +1040,9 @@ app.get('/api/honeypot/status', (req, res) => {
   if (!honeypotSystem) return res.status(503).json({ error: 'Honeypot not available' });
   res.json({
     status: 'active',
-    ports: honeypotSystem.getPorts(),
+    ports: Object.entries(honeypotSystem.config.services).filter(([k,v]) => v.enabled).map(([k,v]) => ({ service: k, port: v.port })),
     stats: honeypotSystem.getStats(),
-    recentAttempts: honeypotSystem.getRecentAttempts(10)
+    recentAttempts: honeypotSystem.captures ? honeypotSystem.captures.slice(-10).reverse() : []
   });
 });
 
@@ -1109,7 +1083,7 @@ app.get('/api/rootkit/scan', async (req, res) => {
 app.get('/api/rootkit/quick', async (req, res) => {
   if (!rootkitScanner) return res.status(503).json({ error: 'Rootkit scanner not available' });
   try {
-    const result = await rootkitScanner.quickScan();
+    const result = rootkitScanner.quickScan ? await rootkitScanner.quickScan() : await rootkitScanner.runFullScan();
     res.json(result);
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -1153,7 +1127,7 @@ app.post('/api/forensics/collect', async (req, res) => {
 app.get('/api/forensics/collections', (req, res) => {
   if (!forensicsCollector) return res.status(503).json({ error: 'Forensics not available' });
   try {
-    const collections = forensicsCollector.listCollections();
+    const collections = forensicsCollector.listCollections ? forensicsCollector.listCollections() : [];
     res.json({ collections });
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -1163,7 +1137,7 @@ app.get('/api/forensics/collections', (req, res) => {
 app.get('/api/forensics/:collectionId', (req, res) => {
   if (!forensicsCollector) return res.status(503).json({ error: 'Forensics not available' });
   try {
-    const manifest = forensicsCollector.getCollection(req.params.collectionId);
+    const manifest = forensicsCollector.getCollection ? forensicsCollector.getCollection(req.params.collectionId) : null;
     res.json(manifest);
   } catch (error) {
     res.status(404).json({ error: 'Collection not found' });
@@ -1223,22 +1197,6 @@ if (honeypotSystem) {
     console.log('[Honeypot] Intrusion detected from ' + data.ip);
   });
 }
-
-if (rootkitScanner) {
-  rootkitScanner.on('finding', (finding) => {
-    if (finding.severity === 'critical' || finding.severity === 'high') {
-      broadcast('rootkit:alert', finding);
-    }
-  });
-}
-
-if (containerSecurity) {
-  containerSecurity.on('alert', (alert) => {
-    broadcast('container:alert', alert);
-  });
-}
-
-console.log('[API] World-class security modules loaded successfully');
 
 // ============ UNIQUE FEATURES (ไม่มีใครมี!) ============
 
@@ -1401,3 +1359,245 @@ if (attackPredictor) {
 }
 
 console.log('[API] 🚀 Unique features loaded - Attack Predictor, Deception Engine, Telegram Bot');
+
+// ============ EDR-LEVEL FEATURES (v4.0) ============
+
+// Endpoint Isolation
+let endpointIsolation = null;
+try {
+  const EndpointIsolation = require('../core/EndpointIsolation');
+  endpointIsolation = new EndpointIsolation();
+  console.log('[API] 🔒 Endpoint Isolation loaded');
+} catch (e) { console.log('[API] EndpointIsolation not available:', e.message); }
+
+// Memory Scanner
+let memoryScanner = null;
+try {
+  const MemoryScanner = require('../core/MemoryScanner');
+  memoryScanner = new MemoryScanner();
+  console.log('[API] 🧠 Memory Scanner loaded');
+} catch (e) { console.log('[API] MemoryScanner not available:', e.message); }
+
+// Behavioral Analysis
+let behavioralAnalysis = null;
+try {
+  const BehavioralAnalysis = require('../core/BehavioralAnalysis');
+  behavioralAnalysis = new BehavioralAnalysis();
+  behavioralAnalysis.startMonitoring(10000); // Every 10 seconds
+  console.log('[API] 👁️ Behavioral Analysis loaded & monitoring');
+} catch (e) { console.log('[API] BehavioralAnalysis not available:', e.message); }
+
+// Threat Hunting
+let threatHunting = null;
+try {
+  const ThreatHunting = require('../core/ThreatHunting');
+  threatHunting = new ThreatHunting();
+  console.log('[API] 🎯 Threat Hunting loaded');
+} catch (e) { console.log('[API] ThreatHunting not available:', e.message); }
+
+// === ENDPOINT ISOLATION ENDPOINTS ===
+app.get('/api/isolation/status', (req, res) => {
+  if (!endpointIsolation) return res.status(503).json({ error: 'Isolation not available' });
+  res.json(endpointIsolation.getStatus());
+});
+
+app.post('/api/isolation/isolate', async (req, res) => {
+  if (!endpointIsolation) return res.status(503).json({ error: 'Isolation not available' });
+  try {
+    const { reason } = req.body;
+    const result = await endpointIsolation.isolate(reason || 'Manual isolation');
+    broadcast('isolation:activated', result);
+    res.json(result);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.post('/api/isolation/restore', async (req, res) => {
+  if (!endpointIsolation) return res.status(503).json({ error: 'Isolation not available' });
+  try {
+    const result = await endpointIsolation.restore();
+    broadcast('isolation:restored', result);
+    res.json(result);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.post('/api/isolation/block-ip', (req, res) => {
+  if (!endpointIsolation) return res.status(503).json({ error: 'Isolation not available' });
+  const { ip, reason } = req.body;
+  const result = endpointIsolation.blockIP(ip, reason);
+  res.json(result);
+});
+
+app.post('/api/isolation/whitelist', (req, res) => {
+  if (!endpointIsolation) return res.status(503).json({ error: 'Isolation not available' });
+  const { ip, port } = req.body;
+  if (ip) endpointIsolation.addAllowedIP(ip);
+  if (port) endpointIsolation.addAllowedPort(port);
+  res.json({ success: true, status: endpointIsolation.getStatus() });
+});
+
+// === MEMORY SCANNER ENDPOINTS ===
+app.get('/api/memory/scan', async (req, res) => {
+  if (!memoryScanner) return res.status(503).json({ error: 'Memory scanner not available' });
+  try {
+    const result = await memoryScanner.fullScan();
+    broadcast('memory:scan:complete', result);
+    res.json(result);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get('/api/memory/quick', async (req, res) => {
+  if (!memoryScanner) return res.status(503).json({ error: 'Memory scanner not available' });
+  try {
+    const result = await memoryScanner.quickScan();
+    res.json(result);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get('/api/memory/results', (req, res) => {
+  if (!memoryScanner) return res.status(503).json({ error: 'Memory scanner not available' });
+  res.json({ results: memoryScanner.getResults() });
+});
+
+app.get('/api/memory/process/:pid', async (req, res) => {
+  if (!memoryScanner) return res.status(503).json({ error: 'Memory scanner not available' });
+  try {
+    const result = await memoryScanner.scanProcessMemory(parseInt(req.params.pid));
+    res.json(result);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// === BEHAVIORAL ANALYSIS ENDPOINTS ===
+app.get('/api/behavioral/status', (req, res) => {
+  if (!behavioralAnalysis) return res.status(503).json({ error: 'Behavioral analysis not available' });
+  res.json(behavioralAnalysis.getStatus());
+});
+
+app.get('/api/behavioral/alerts', (req, res) => {
+  if (!behavioralAnalysis) return res.status(503).json({ error: 'Behavioral analysis not available' });
+  const limit = parseInt(req.query.limit) || 50;
+  res.json({ alerts: behavioralAnalysis.getAlerts(limit) });
+});
+
+app.post('/api/behavioral/start', (req, res) => {
+  if (!behavioralAnalysis) return res.status(503).json({ error: 'Behavioral analysis not available' });
+  const interval = parseInt(req.body.interval) || 5000;
+  behavioralAnalysis.startMonitoring(interval);
+  res.json({ success: true, status: behavioralAnalysis.getStatus() });
+});
+
+app.post('/api/behavioral/stop', (req, res) => {
+  if (!behavioralAnalysis) return res.status(503).json({ error: 'Behavioral analysis not available' });
+  behavioralAnalysis.stopMonitoring();
+  res.json({ success: true, message: 'Monitoring stopped' });
+});
+
+app.get('/api/behavioral/analyze/:pid', async (req, res) => {
+  if (!behavioralAnalysis) return res.status(503).json({ error: 'Behavioral analysis not available' });
+  try {
+    const result = await behavioralAnalysis.analyzeProcess(parseInt(req.params.pid));
+    res.json(result);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// === THREAT HUNTING ENDPOINTS ===
+app.get('/api/hunt/full', async (req, res) => {
+  if (!threatHunting) return res.status(503).json({ error: 'Threat hunting not available' });
+  try {
+    const result = await threatHunting.fullHunt();
+    broadcast('hunt:complete', result);
+    res.json(result);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get('/api/hunt/quick', async (req, res) => {
+  if (!threatHunting) return res.status(503).json({ error: 'Threat hunting not available' });
+  try {
+    const result = await threatHunting.quickHunt();
+    res.json(result);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get('/api/hunt/results', (req, res) => {
+  if (!threatHunting) return res.status(503).json({ error: 'Threat hunting not available' });
+  res.json({ results: threatHunting.getResults() });
+});
+
+// === EVENT LISTENERS FOR NEW MODULES ===
+if (behavioralAnalysis) {
+  behavioralAnalysis.on('anomaly', (alert) => {
+    broadcast('behavioral:anomaly', alert);
+    console.log('[Behavioral] ⚠️ Anomaly detected:', alert.type);
+  });
+}
+
+if (memoryScanner) {
+  memoryScanner.on('threats_found', (results) => {
+    broadcast('memory:threats', results);
+    console.log('[Memory] 🚨 Threats found in memory:', results.threatsFound);
+  });
+}
+
+if (threatHunting) {
+  threatHunting.on('threats_found', (results) => {
+    broadcast('hunt:threats', results);
+    console.log('[Hunt] 🎯 Threats found:', results.totalFindings);
+  });
+}
+
+if (endpointIsolation) {
+  endpointIsolation.on('isolated', (data) => {
+    broadcast('endpoint:isolated', data);
+    if (telegramBot) telegramBot.sendAlert({ type: 'isolation', severity: 'critical', ...data });
+  });
+  
+  endpointIsolation.on('ip_blocked', (data) => {
+    broadcast('endpoint:ip_blocked', data);
+  });
+}
+
+console.log('[API] 🚀 EDR-Level Features loaded - Endpoint Isolation, Memory Scanner, Behavioral Analysis, Threat Hunting');
+
+
+// ============ CATCH-ALL ROUTE ============
+app.get('{/*path}', (req, res) => {
+  if (!req.path.startsWith('/api/')) {
+    res.sendFile(path.join(__dirname, '../dashboard/public/index.html'));
+  } else {
+    res.status(404).json({ error: 'Not found' });
+  }
+});
+
+// ============ START SERVER ============
+server.listen(PORT, '0.0.0.0', () => {
+  console.log(`
+╔══════════════════════════════════════════════════════════════╗
+║   🛡️  ThreatShield Security Platform v3.0                     ║
+║                                                              ║
+║   Dashboard:     http://0.0.0.0:${PORT}                        ║
+║   WebSocket:     ws://0.0.0.0:${PORT}/ws                       ║
+║                                                              ║
+║   NEW FEATURES:                                              ║
+║   ✓ Threat Intelligence Feed                                 ║
+║   ✓ Auto Response Playbooks                                  ║
+║   ✓ Advanced Network Monitor                                 ║
+║   ✓ Security Score & Compliance                              ║
+╚══════════════════════════════════════════════════════════════╝
+  `);
+});
+

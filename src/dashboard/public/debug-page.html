@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Debug Page Viewer</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: #e2e8f0;
+    }
+    .header {
+      background: linear-gradient(135deg, #7c3aed, #a855f7);
+      width: 100%;
+      padding: 20px;
+      text-align: center;
+    }
+    .header h1 { font-size: 24px; }
+    .header p { opacity: 0.9; font-size: 14px; margin-top: 5px; }
+    
+    /* Frame หลัก - อยู่ตรงกลาง */
+    .main-frame {
+      width: 90%;
+      max-width: 1200px;
+      margin: 30px auto;
+      background: rgba(15, 23, 42, 0.95);
+      border: 2px solid rgba(139, 92, 246, 0.3);
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+    
+    .back-btn {
+      display: inline-block;
+      background: linear-gradient(135deg, #7c3aed, #a855f7);
+      padding: 10px 25px;
+      border-radius: 8px;
+      color: white;
+      text-decoration: none;
+      margin-bottom: 20px;
+    }
+    
+    .error-box {
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid #ef4444;
+      border-radius: 10px;
+      padding: 30px;
+      text-align: center;
+    }
+    .error-box h2 { color: #ef4444; }
+    
+    /* Content จาก index.html จะแสดงที่นี่ */
+    #pageContent {
+      background: rgba(30, 41, 59, 0.5);
+      border-radius: 15px;
+      padding: 25px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>🔧 Page Debug Viewer</h1>
+    <p id="pageInfo">Loading...</p>
+  </div>
+  
+  <!-- Frame หลักอยู่ตรงกลาง -->
+  <div class="main-frame">
+    <a href="debug.html" class="back-btn">← Back to Debug</a>
+    <div id="pageContent">Loading...</div>
+  </div>
+  
+  <!-- โหลด CSS จาก index.html -->
+  <link rel="stylesheet" href="style.css" onerror="console.log('No style.css')">
+  
+  <script>
+    async function loadPage() {
+      const pageName = new URLSearchParams(window.location.search).get('page');
+      if (!pageName) {
+        document.getElementById('pageInfo').textContent = 'No page specified';
+        document.getElementById('pageContent').innerHTML = '<div class="error-box"><h2>❌ No Page</h2><p>Add ?page=name</p></div>';
+        return;
+      }
+      
+      const response = await fetch('/');
+      const html = await response.text();
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const pageEl = doc.getElementById(pageName + 'Page');
+      
+      document.getElementById('pageInfo').textContent = 'Viewing: ' + pageName + 'Page';
+      
+      if (pageEl) {
+        document.getElementById('pageContent').innerHTML = pageEl.innerHTML;
+      } else {
+        let list = '';
+        doc.querySelectorAll('[id$="Page"]').forEach(el => list += el.id + '<br>');
+        document.getElementById('pageContent').innerHTML = 
+          '<div class="error-box"><h2>❌ Page Not Found</h2><p>id="' + pageName + 'Page" not found</p></div>' +
+          '<h3 style="margin:20px 0;color:#38bdf8;">Available:</h3><div style="background:#000;padding:15px;border-radius:8px;font-family:monospace;">' + list + '</div>';
+      }
+    }
+    loadPage();
+  </script>
+</body>
+</html>

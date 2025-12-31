@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🛡️ Anti-Hacker Security Dashboard</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e1e2e 50%, #0f172a 100%);
+      min-height: 100vh;
+      color: #e2e8f0;
+      display: flex;
+    }
+    
+    /* Sidebar */
+    .sidebar {
+      width: 260px;
+      background: rgba(15, 23, 42, 0.98);
+      border-right: 1px solid rgba(139, 92, 246, 0.2);
+      height: 100vh;
+      position: fixed;
+      overflow-y: auto;
+      padding-bottom: 20px;
+    }
+    
+    .logo {
+      padding: 20px;
+      text-align: center;
+      border-bottom: 1px solid rgba(139, 92, 246, 0.2);
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), transparent);
+    }
+    
+    .logo h1 {
+      font-size: 20px;
+      background: linear-gradient(135deg, #a78bfa, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    
+    .logo p { font-size: 11px; color: #64748b; margin-top: 5px; }
+    
+    .nav-section {
+      padding: 15px 10px 5px 15px;
+      font-size: 11px;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    
+    .nav-item {
+      padding: 12px 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #94a3b8;
+      transition: all 0.2s;
+      border-left: 3px solid transparent;
+      margin: 2px 8px;
+      border-radius: 8px;
+    }
+    
+    .nav-item:hover {
+      background: rgba(139, 92, 246, 0.1);
+      color: #e2e8f0;
+    }
+    
+    .nav-item.active {
+      background: rgba(139, 92, 246, 0.2);
+      color: #a78bfa;
+      border-left-color: #a78bfa;
+    }
+    
+    .nav-icon { font-size: 18px; }
+    
+    /* Main Content */
+    .main {
+      margin-left: 260px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+    
+    /* Header */
+    .header {
+      background: rgba(15, 23, 42, 0.95);
+      border-bottom: 1px solid rgba(139, 92, 246, 0.2);
+      padding: 15px 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .header h2 {
+      font-size: 18px;
+      color: #e2e8f0;
+    }
+    
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(34, 197, 94, 0.1);
+      padding: 8px 15px;
+      border-radius: 20px;
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+    
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      background: #22c55e;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    
+    /* Content Frame */
+    .content-frame {
+      flex: 1;
+      padding: 20px;
+      overflow: hidden;
+    }
+    
+    .content-frame iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.95);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="logo">
+      <h1>🛡️ Anti-Hacker</h1>
+      <p>Security Dashboard v3.1</p>
+    </div>
+    
+    <div class="nav-section">📊 Overview</div>
+    <div class="nav-item active" onclick="loadPage('dashboard')">
+      <span class="nav-icon">📊</span> Dashboard
+    </div>
+    <div class="nav-item" onclick="loadPage('threats')">
+      <span class="nav-icon">⚠️</span> Threats
+    </div>
+    <div class="nav-item" onclick="loadPage('network')">
+      <span class="nav-icon">🌐</span> Network
+    </div>
+    <div class="nav-item" onclick="loadPage('processes')">
+      <span class="nav-icon">⚙️</span> Processes
+    </div>
+    <div class="nav-item" onclick="loadPage('firewall')">
+      <span class="nav-icon">🔥</span> Firewall
+    </div>
+    <div class="nav-item" onclick="loadPage('logs')">
+      <span class="nav-icon">📋</span> Logs
+    </div>
+    
+    <div class="nav-section">🔧 System</div>
+    <div class="nav-item" onclick="loadPage('settings')">
+      <span class="nav-icon">⚙️</span> Settings
+    </div>
+    <div class="nav-item" onclick="loadPage('reports')">
+      <span class="nav-icon">📄</span> Reports
+    </div>
+    <div class="nav-item" onclick="loadPage('ai')">
+      <span class="nav-icon">🤖</span> AI Insights
+    </div>
+    <div class="nav-item" onclick="loadPage('fim')">
+      <span class="nav-icon">📁</span> File Monitor
+    </div>
+    <div class="nav-item" onclick="loadPage('analytics')">
+      <span class="nav-icon">📈</span> Analytics
+    </div>
+    <div class="nav-item" onclick="loadPage('intel')">
+      <span class="nav-icon">🕵️</span> Threat Intel
+    </div>
+    <div class="nav-item" onclick="loadPage('autoresponse')">
+      <span class="nav-icon">⚡</span> Auto Response
+    </div>
+    <div class="nav-item" onclick="loadPage('score')">
+      <span class="nav-icon">🎯</span> Security Score
+    </div>
+    <div class="nav-item" onclick="loadPage('vuln')">
+      <span class="nav-icon">🔓</span> Vulnerability
+    </div>
+    
+    <div class="nav-section">🏢 Enterprise</div>
+    <div class="nav-item" onclick="loadPage('siem')">
+      <span class="nav-icon">📡</span> SIEM
+    </div>
+    <div class="nav-item" onclick="loadPage('servers')">
+      <span class="nav-icon">🖥️</span> Multi-Server
+    </div>
+    <div class="nav-item" onclick="loadPage('compliance')">
+      <span class="nav-icon">📋</span> Compliance
+    </div>
+    <div class="nav-item" onclick="loadPage('notifications')">
+      <span class="nav-icon">🔔</span> Alerts
+    </div>
+    
+    <div class="nav-section">🚀 Advanced</div>
+    <div class="nav-item" onclick="loadPage('honeypot')">
+      <span class="nav-icon">🍯</span> Honeypot
+    </div>
+    <div class="nav-item" onclick="loadPage('rootkit')">
+      <span class="nav-icon">🔍</span> Rootkit
+    </div>
+    <div class="nav-item" onclick="loadPage('container')">
+      <span class="nav-icon">🐳</span> Container
+    </div>
+    <div class="nav-item" onclick="loadPage('forensics')">
+      <span class="nav-icon">🔬</span> Forensics
+    </div>
+    
+    <div class="nav-section">🌟 Unique</div>
+    <div class="nav-item" onclick="loadPage('predictor')">
+      <span class="nav-icon">🔮</span> Predictor
+    </div>
+    <div class="nav-item" onclick="loadPage('deception')">
+      <span class="nav-icon">🎭</span> Deception
+    </div>
+  </nav>
+  
+  <!-- Main Content -->
+  <main class="main">
+    <header class="header">
+      <h2 id="pageTitle">📊 Dashboard</h2>
+      <div class="status">
+        <div class="status-dot"></div>
+        <span>System Protected</span>
+      </div>
+    </header>
+    
+    <div class="content-frame">
+      <iframe id="contentFrame" src="pages/dashboard.html"></iframe>
+    </div>
+  </main>
+  
+  <script>
+    function loadPage(page) {
+      // Update iframe
+      document.getElementById('contentFrame').src = 'pages/' + page + '.html';
+      
+      // Update title
+      const titles = {
+        dashboard: '📊 Dashboard',
+        threats: '⚠️ Threats',
+        network: '🌐 Network',
+        processes: '⚙️ Processes',
+        firewall: '🔥 Firewall',
+        logs: '📋 Logs',
+        settings: '⚙️ Settings',
+        reports: '📄 Reports',
+        ai: '🤖 AI Insights',
+        fim: '📁 File Monitor',
+        analytics: '📈 Analytics',
+        intel: '🕵️ Threat Intel',
+        autoresponse: '⚡ Auto Response',
+        score: '🎯 Security Score',
+        vuln: '🔓 Vulnerability',
+        siem: '📡 SIEM',
+        servers: '🖥️ Multi-Server',
+        compliance: '📋 Compliance',
+        notifications: '🔔 Alerts',
+        honeypot: '🍯 Honeypot',
+        rootkit: '🔍 Rootkit',
+        container: '🐳 Container',
+        forensics: '🔬 Forensics',
+        predictor: '🔮 Predictor',
+        deception: '🎭 Deception'
+      };
+      document.getElementById('pageTitle').textContent = titles[page] || page;
+      
+      // Update active nav
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      event.target.closest('.nav-item').classList.add('active');
+    }
+  </script>
+</body>
+</html>

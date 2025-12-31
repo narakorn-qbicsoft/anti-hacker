@@ -3,33 +3,18 @@
   "notifications": {
     "enabled": true,
     "channels": ["console"],
-    "line": {
-      "enabled": false,
-      "notifyToken": ""
-    },
-    "telegram": {
-      "enabled": false,
-      "botToken": "",
-      "chatId": ""
-    },
-    "discord": {
-      "enabled": false,
-      "webhookUrl": ""
-    },
-    "slack": {
-      "enabled": false,
-      "webhookUrl": ""
-    },
-    "webhook": {
-      "enabled": false,
-      "url": ""
-    }
+    "line": { "enabled": false, "notifyToken": "" },
+    "telegram": { "enabled": false, "botToken": "", "chatId": "" },
+    "discord": { "enabled": false, "webhookUrl": "" },
+    "slack": { "enabled": false, "webhookUrl": "" },
+    "webhook": { "enabled": false, "url": "" }
   },
   "autoResponse": {
     "enabled": true,
     "killMiners": true,
     "killSuspiciousProcesses": true,
-    "blockMaliciousIPs": false
+    "blockMaliciousIPs": true,
+    "permanentBan": true
   },
   "ai": {
     "enabled": true,
@@ -53,5 +38,10 @@
       "/etc/ssh/sshd_config",
       "/root/.ssh/authorized_keys"
     ]
+  },
+  "whitelist": {
+    "ips": [],
+    "processes": ["node", "npm", "systemd", "sshd", "bash", "cron"],
+    "users": ["root"]
   }
 }
