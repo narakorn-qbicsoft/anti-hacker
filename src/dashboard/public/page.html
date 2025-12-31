@@ -234,6 +234,26 @@
           case 'playbooks':
             await loadPlaybooksPage();
             break;
+          
+          // v5.3.0 Features
+          case 'securityscore':
+            await loadSecurityScorePage();
+            break;
+          case 'threatmap':
+            await loadThreatMapPage();
+            break;
+          case 'trends':
+            await loadThreatTrendsPage();
+            break;
+          case 'telegram':
+            await loadTelegramPage();
+            break;
+          case 'sslmonitor':
+            await loadSSLMonitorPage();
+            break;
+          case 'attacksim':
+            await loadAttackSimPage();
+            break;
           default:
             container.innerHTML = '<div class="loading"><i class="fas fa-exclamation-triangle fa-2x" style="color:#ef4444;"></i><p>Page not found</p></div>';
         }

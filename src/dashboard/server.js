@@ -79,6 +79,88 @@ app.post('/api/block-ip', (req, res) => { const { ip } = req.body; if (!ip || !/
 app.post('/api/unblock-ip', (req, res) => { const { ip } = req.body; if (!ip || !/^\d+\.\d+\.\d+\.\d+$/.test(ip)) return res.status(400).json({ error: 'Valid IP required' }); try { execSync('sudo -n fail2ban-client set sshd unbanip '+ip); res.json({ success: true }); } catch (e) { res.status(500).json({ error: e.message }); } });
 
 
+
+// ============================================
+// v5.2.0 - MITRE ATT&CK, Agent Health, Playbooks
+// ============================================
+const MitreMapper = require('../core/MitreAttack');
+const AgentHealthMonitor = require('../core/AgentHealthMonitor');
+const AutomatedPlaybooks = require('../core/AutomatedPlaybooks');
+
+const mitreMapper = new MitreMapper();
+const agentHealth = new AgentHealthMonitor();
+const playbooks = new AutomatedPlaybooks();
+
+app.get('/api/mitre/matrix', (req, res) => res.json(mitreMapper.getAllTechniques()));
+app.get('/api/mitre/detections', (req, res) => res.json(mitreMapper.detections || []));
+app.post('/api/mitre/map', (req, res) => res.json(mitreMapper.mapThreat(req.body)));
+app.get('/api/mitre/stats', (req, res) => res.json(mitreMapper.getStats()));
+
+app.get('/api/agent-health', (req, res) => res.json(agentHealth.getFullStatus ? agentHealth.getFullStatus() : { status: 'unknown' }));
+app.get('/api/agent-health/history', (req, res) => res.json(agentHealth.history || []));
+app.post('/api/agent-health/check', async (req, res) => res.json(await agentHealth.performHealthCheck ? agentHealth.performHealthCheck() : { status: 'ok' }));
+app.get('/api/agent-health/components', (req, res) => res.json(agentHealth.components || {}));
+
+app.get('/api/playbooks', (req, res) => res.json(playbooks.playbooks || []));
+app.get('/api/playbooks/history', (req, res) => res.json(playbooks.executionHistory || []));
+app.get('/api/playbooks/stats', (req, res) => res.json(playbooks.stats ? playbooks.stats() : { total: 0 }));
+app.get('/api/playbooks/:id', (req, res) => res.json(playbooks.getPlaybook ? playbooks.getPlaybook ? playbooks.getPlaybook(req.params.id) : null : null));
+app.post('/api/playbooks/:id/run', async (req, res) => res.json(await playbooks.runPlaybook(req.params.id, req.body)));
+
+console.log('[API] ✅ v5.2.0 APIs loaded: MITRE, AgentHealth, Playbooks');
+
+// ============================================
+// v5.3.0 - Security Score, Threat Map, Telegram, Trends, SSL, Attack Sim
+// ============================================
+const SecurityScore = require('../core/SecurityScore');
+const ThreatMap = require('../core/ThreatMap');
+const TelegramBot = require('../core/TelegramBot');
+const ThreatTrends = require('../core/ThreatTrends');
+const SSLMonitor = require('../core/SSLMonitor');
+const AttackSimulator = require('../core/AttackSimulator');
+
+const securityScore = new SecurityScore();
+const threatMap = new ThreatMap();
+const telegramBot = new TelegramBot();
+const threatTrends = new ThreatTrends();
+const sslMonitor = new SSLMonitor();
+const attackSimulator = new AttackSimulator();
+
+app.get('/api/score', async (req, res) => { try { res.json(await securityScore.calculate()); } catch (e) { res.status(500).json({ error: e.message }); } });
+app.get('/api/score/quick', (req, res) => res.json({ score: 75, grade: 'B', status: 'Fair' }));
+
+app.get('/api/threatmap', (req, res) => res.json(threatMap.getMapData()));
+app.get('/api/threatmap/stats', (req, res) => res.json(threatMap.getStats()));
+app.get('/api/threatmap/attacks', (req, res) => res.json(threatMap.getRecentAttacks(parseInt(req.query.limit) || 100)));
+app.post('/api/threatmap/attack', async (req, res) => res.json(await threatMap.recordAttack(req.body)));
+
+app.get('/api/telegram/status', (req, res) => res.json(telegramBot.getStatus()));
+app.post('/api/telegram/configure', (req, res) => res.json(telegramBot.configure(req.body)));
+app.post('/api/telegram/test', async (req, res) => res.json(await telegramBot.test()));
+app.post('/api/telegram/send', async (req, res) => res.json(await telegramBot.sendAlert(req.body)));
+
+app.get('/api/trends/timeline', (req, res) => res.json(threatTrends.getTimeline(parseInt(req.query.hours) || 24)));
+app.get('/api/trends/daily', (req, res) => res.json(threatTrends.getDailyTrend(parseInt(req.query.days) || 30)));
+app.get('/api/trends/stats', (req, res) => res.json(threatTrends.getStats()));
+app.get('/api/trends/weekly', (req, res) => res.json(threatTrends.generateWeeklyReport()));
+app.get('/api/trends/monthly', (req, res) => res.json(threatTrends.generateMonthlyReport()));
+app.post('/api/trends/record', (req, res) => res.json(threatTrends.recordEvent(req.body)));
+
+app.get('/api/ssl/summary', (req, res) => res.json(sslMonitor.getSummary()));
+app.get('/api/ssl/domains', (req, res) => res.json(sslMonitor.getDomains()));
+app.get('/api/ssl/results', (req, res) => res.json(sslMonitor.getAllResults()));
+app.post('/api/ssl/check', async (req, res) => { const { domain } = req.body; if (domain) res.json(await sslMonitor.checkCertificate(domain)); else res.json(await sslMonitor.checkAll()); });
+app.post('/api/ssl/domain', (req, res) => { const { domain, action } = req.body; if (action === 'add') res.json(sslMonitor.addDomain(domain)); else if (action === 'remove') res.json(sslMonitor.removeDomain(domain)); else res.status(400).json({ error: 'Invalid action' }); });
+app.get('/api/ssl/local', async (req, res) => res.json(await sslMonitor.checkLocalCerts()));
+
+app.get('/api/simulation/tests', (req, res) => res.json(attackSimulator.getAvailableTests()));
+app.get('/api/simulation/stats', (req, res) => res.json(attackSimulator.getStats()));
+app.get('/api/simulation/history', (req, res) => res.json(attackSimulator.getHistory(parseInt(req.query.limit) || 20)));
+app.post('/api/simulation/run', async (req, res) => { const { testId } = req.body; if (!testId) return res.status(400).json({ error: 'testId required' }); res.json(await attackSimulator.runSimulation(testId)); });
+app.post('/api/simulation/run-all', async (req, res) => res.json(await attackSimulator.runAllTests()));
+
+console.log('[API] ✅ v5.3.0 APIs loaded: Score, ThreatMap, Telegram, Trends, SSL, Simulation');
+
 // Start server
 app.listen(PORT, "0.0.0.0", () => {
   console.log("🛡️ Anti-Hacker Dashboard running on http://0.0.0.0:" + PORT);

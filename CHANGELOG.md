@@ -152,3 +152,32 @@ All notable changes to this project will be documented in this file.
 - Playbooks: /api/playbooks, /api/playbooks/:id/execute, /api/playbooks/trigger
 
 ---
+
+## [5.3.0] - $(date +%Y-%m-%d)
+
+### Added - Security Analytics & Monitoring Suite
+- **📊 Security Score Dashboard** - 10-category security assessment (0-100 score)
+  - Firewall, Updates, Passwords, Encryption, Services, Permissions, Logging, Network, Malware, Backup
+  - Visual grade display (A+ to F) with recommendations
+- **🗺️ Live Threat Map** - Real-time attack visualization with Geo-IP
+  - Attack source countries, IP tracking, threat heatmap
+  - Recent attacks timeline with details
+- **📱 Telegram Alerts** - Instant notifications via Telegram bot
+  - Configurable bot token and chat IDs
+  - Severity filtering, quiet hours, rate limiting
+- **📈 Threat Trends** - Advanced analytics and reporting
+  - 24h timeline, daily/weekly/monthly trends
+  - Historical event analysis
+- **🔒 SSL Monitor** - Certificate expiration tracking
+  - Domain monitoring with status (valid/warning/critical/expired)
+  - Local certificate scanning
+- **🎯 Attack Simulator** - Red team testing with 8 simulation types
+  - Port scan, brute force, suspicious process, file creation
+  - Outbound connection, privilege check, DNS exfiltration, crypto miner
+  - MITRE ATT&CK technique mapping
+
+### Enhanced
+- Dashboard menu reorganization with Security Analytics and Monitoring sections
+- Full page handlers for all new features
+- Comprehensive API endpoints for all modules
+
