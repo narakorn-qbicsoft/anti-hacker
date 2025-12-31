@@ -1239,3 +1239,165 @@ if (containerSecurity) {
 }
 
 console.log('[API] World-class security modules loaded successfully');
+
+// ============ UNIQUE FEATURES (ไม่มีใครมี!) ============
+
+// Attack Predictor
+let attackPredictor = null;
+try {
+  const AttackPredictor = require('../core/AttackPredictor');
+  attackPredictor = new AttackPredictor();
+  console.log('[API] 🧠 Attack Predictor loaded');
+} catch (e) { console.log('[API] AttackPredictor not available:', e.message); }
+
+// Deception Engine
+let deceptionEngine = null;
+try {
+  const DeceptionEngine = require('../core/DeceptionEngine');
+  deceptionEngine = new DeceptionEngine();
+  console.log('[API] 🎭 Deception Engine loaded');
+} catch (e) { console.log('[API] DeceptionEngine not available:', e.message); }
+
+// Telegram Bot
+let telegramBot = null;
+try {
+  const TelegramBot = require('../core/TelegramBot');
+  telegramBot = new TelegramBot();
+  if (process.env.TELEGRAM_BOT_TOKEN) {
+    telegramBot.start();
+    console.log('[API] 📱 Telegram Bot started');
+  }
+} catch (e) { console.log('[API] TelegramBot not available:', e.message); }
+
+// === ATTACK PREDICTOR ENDPOINTS ===
+app.get('/api/predict', async (req, res) => {
+  if (!attackPredictor) return res.status(503).json({ error: 'Predictor not available' });
+  try {
+    const result = await attackPredictor.predict();
+    res.json(result);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.get('/api/predict/threat-level', (req, res) => {
+  if (!attackPredictor) return res.status(503).json({ error: 'Predictor not available' });
+  res.json(attackPredictor.getThreatLevel());
+});
+
+app.post('/api/predict/record', (req, res) => {
+  if (!attackPredictor) return res.status(503).json({ error: 'Predictor not available' });
+  try {
+    const event = attackPredictor.recordEvent(req.body);
+    res.json({ success: true, event });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// === DECEPTION ENGINE ENDPOINTS ===
+app.get('/api/deception/status', (req, res) => {
+  if (!deceptionEngine) return res.status(503).json({ error: 'Deception not available' });
+  res.json(deceptionEngine.getStatus());
+});
+
+app.post('/api/deception/deploy', async (req, res) => {
+  if (!deceptionEngine) return res.status(503).json({ error: 'Deception not available' });
+  try {
+    const { locations } = req.body;
+    const result = await deceptionEngine.deployCanaries(locations);
+    broadcast('deception:deployed', { count: result.length });
+    res.json({ success: true, deployed: result.length, canaries: result });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.post('/api/deception/breadcrumbs', async (req, res) => {
+  if (!deceptionEngine) return res.status(503).json({ error: 'Deception not available' });
+  try {
+    const { honeypotIP, honeypotPort } = req.body;
+    const result = await deceptionEngine.deployBreadcrumbs(honeypotIP, honeypotPort);
+    res.json({ success: true, deployed: result.length });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.delete('/api/deception/cleanup', (req, res) => {
+  if (!deceptionEngine) return res.status(503).json({ error: 'Deception not available' });
+  try {
+    deceptionEngine.cleanup();
+    res.json({ success: true, message: 'All canaries removed' });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// === TELEGRAM BOT ENDPOINTS ===
+app.get('/api/telegram/status', (req, res) => {
+  if (!telegramBot) return res.status(503).json({ error: 'Telegram not available' });
+  res.json(telegramBot.getStats());
+});
+
+app.post('/api/telegram/configure', (req, res) => {
+  if (!telegramBot) return res.status(503).json({ error: 'Telegram not available' });
+  try {
+    telegramBot.configure(req.body);
+    res.json({ success: true });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.post('/api/telegram/alert', async (req, res) => {
+  if (!telegramBot) return res.status(503).json({ error: 'Telegram not available' });
+  try {
+    await telegramBot.sendAlert(req.body);
+    res.json({ success: true });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// === EVENT INTEGRATIONS ===
+if (deceptionEngine) {
+  deceptionEngine.on('canary_triggered', (alert) => {
+    broadcast('deception:alert', alert);
+    if (telegramBot) telegramBot.sendAlert(alert);
+    console.log('[Deception] 🚨 Canary triggered:', alert.filepath);
+  });
+  
+  deceptionEngine.on('attacker_detected', (data) => {
+    broadcast('deception:attacker', data);
+    if (telegramBot) telegramBot.sendAlert({ ...data, severity: 'critical' });
+  });
+}
+
+if (attackPredictor) {
+  attackPredictor.on('high_risk', (prediction) => {
+    broadcast('predict:high_risk', prediction);
+    if (telegramBot) {
+      telegramBot.sendAlert({
+        type: 'prediction',
+        severity: 'high',
+        message: `High risk prediction: ${prediction.riskScore}/100`,
+        recommendation: prediction.recommendations?.[0]?.action
+      });
+    }
+  });
+  
+  attackPredictor.on('attack_chain', (chain) => {
+    broadcast('predict:attack_chain', chain);
+    if (telegramBot) {
+      telegramBot.sendAlert({
+        type: 'attack_chain',
+        severity: chain.severity,
+        message: `Attack chain detected from ${chain.sourceIP}: ${chain.phases.join(' → ')}`,
+        sourceIP: chain.sourceIP
+      });
+    }
+  });
+}
+
+console.log('[API] 🚀 Unique features loaded - Attack Predictor, Deception Engine, Telegram Bot');

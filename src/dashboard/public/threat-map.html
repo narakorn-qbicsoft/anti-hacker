@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌍 Live Threat Map - Anti-Hacker</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #0a0a1f; color: #fff; }
+        
+        #map { width: 100%; height: 100vh; }
+        
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: rgba(10, 10, 31, 0.95);
+            border-bottom: 1px solid #333;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            z-index: 1000;
+        }
+        
+        .logo { font-size: 24px; font-weight: bold; }
+        .logo span { color: #00ff88; }
+        
+        .stats-bar {
+            display: flex;
+            gap: 30px;
+            margin-left: auto;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #00ff88;
+        }
+        
+        .stat-label {
+            font-size: 11px;
+            color: #888;
+            text-transform: uppercase;
+        }
+        
+        .sidebar {
+            position: fixed;
+            top: 70px;
+            right: 10px;
+            width: 350px;
+            max-height: calc(100vh - 80px);
+            background: rgba(10, 10, 31, 0.95);
+            border-radius: 10px;
+            border: 1px solid #333;
+            overflow: hidden;
+            z-index: 1000;
+        }
+        
+        .sidebar-header {
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-bottom: 1px solid #333;
+            font-weight: bold;
+        }
+        
+        .attack-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .attack-item {
+            padding: 12px 15px;
+            border-bottom: 1px solid #222;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .attack-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .attack-item.critical { border-left: 3px solid #ff4444; }
+        .attack-item.high { border-left: 3px solid #ff8844; }
+        .attack-item.medium { border-left: 3px solid #ffcc00; }
+        .attack-item.low { border-left: 3px solid #00aaff; }
+        
+        .attack-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+        
+        .attack-type {
+            font-weight: bold;
+        }
+        
+        .attack-time {
+            color: #888;
+            font-size: 12px;
+        }
+        
+        .attack-details {
+            font-size: 12px;
+            color: #aaa;
+        }
+        
+        .attack-ip {
+            font-family: monospace;
+            color: #00ff88;
+        }
+        
+        /* Custom map markers */
+        .attack-marker {
+            background: radial-gradient(circle, #ff4444 0%, transparent 70%);
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.5); opacity: 0.5; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .attack-line {
+            stroke: #ff4444;
+            stroke-width: 2;
+            fill: none;
+            animation: dash 2s linear infinite;
+        }
+        
+        @keyframes dash {
+            to { stroke-dashoffset: -100; }
+        }
+        
+        .legend {
+            position: fixed;
+            bottom: 30px;
+            left: 10px;
+            background: rgba(10, 10, 31, 0.95);
+            border-radius: 10px;
+            border: 1px solid #333;
+            padding: 15px;
+            z-index: 1000;
+        }
+        
+        .legend-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 5px 0;
+            font-size: 12px;
+        }
+        
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        
+        .legend-dot.critical { background: #ff4444; }
+        .legend-dot.high { background: #ff8844; }
+        .legend-dot.medium { background: #ffcc00; }
+        .legend-dot.low { background: #00aaff; }
+        
+        /* Server location marker */
+        .server-marker {
+            background: #00ff88;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            box-shadow: 0 0 20px #00ff88;
+        }
+        
+        .leaflet-container {
+            background: #0a0a1f;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">🛡️ Anti-<span>Hacker</span> Threat Map</div>
+        <div class="stats-bar">
+            <div class="stat">
+                <div class="stat-value" id="totalAttacks">0</div>
+                <div class="stat-label">Total Attacks</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="activeThreats">0</div>
+                <div class="stat-label">Active Threats</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="blockedIPs">0</div>
+                <div class="stat-label">Blocked IPs</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="countriesCount">0</div>
+                <div class="stat-label">Countries</div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="map"></div>
+    
+    <div class="sidebar">
+        <div class="sidebar-header">🔴 Live Attack Feed</div>
+        <div class="attack-list" id="attackList"></div>
+    </div>
+    
+    <div class="legend">
+        <div class="legend-title">Threat Levels</div>
+        <div class="legend-item"><div class="legend-dot critical"></div> Critical</div>
+        <div class="legend-item"><div class="legend-dot high"></div> High</div>
+        <div class="legend-item"><div class="legend-dot medium"></div> Medium</div>
+        <div class="legend-item"><div class="legend-dot low"></div> Low</div>
+    </div>
+    
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Initialize map
+        const map = L.map('map', {
+            center: [20, 0],
+            zoom: 2,
+            minZoom: 2,
+            maxZoom: 10,
+            zoomControl: false
+        });
+        
+        // Dark tile layer
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+            attribution: '© OpenStreetMap contributors © CARTO'
+        }).addTo(map);
+        
+        // Add zoom control to top-left
+        L.control.zoom({ position: 'topleft' }).addTo(map);
+        
+        // Server location (replace with actual location)
+        const serverLocation = [13.7563, 100.5018]; // Bangkok, Thailand
+        
+        // Add server marker
+        const serverIcon = L.divIcon({
+            className: 'server-marker',
+            iconSize: [20, 20]
+        });
+        
+        L.marker(serverLocation, { icon: serverIcon })
+            .addTo(map)
+            .bindPopup('<b>🖥️ Your Server</b><br>Protected by Anti-Hacker');
+        
+        // Store attacks and markers
+        const attacks = [];
+        const markers = [];
+        let attackCounter = 0;
+        
+        // Sample attack data (in production, this comes from WebSocket)
+        const sampleAttacks = [
+            { country: 'China', city: 'Beijing', lat: 39.9042, lng: 116.4074, type: 'SSH Brute Force', severity: 'critical' },
+            { country: 'Russia', city: 'Moscow', lat: 55.7558, lng: 37.6173, type: 'Port Scan', severity: 'high' },
+            { country: 'USA', city: 'New York', lat: 40.7128, lng: -74.0060, type: 'SQL Injection', severity: 'medium' },
+            { country: 'Brazil', city: 'São Paulo', lat: -23.5505, lng: -46.6333, type: 'XSS Attempt', severity: 'low' },
+            { country: 'India', city: 'Mumbai', lat: 19.0760, lng: 72.8777, type: 'RCE Attempt', severity: 'critical' },
+            { country: 'Germany', city: 'Berlin', lat: 52.5200, lng: 13.4050, type: 'Directory Traversal', severity: 'medium' },
+            { country: 'UK', city: 'London', lat: 51.5074, lng: -0.1278, type: 'API Abuse', severity: 'high' },
+            { country: 'Japan', city: 'Tokyo', lat: 35.6762, lng: 139.6503, type: 'Credential Stuffing', severity: 'high' },
+            { country: 'Australia', city: 'Sydney', lat: -33.8688, lng: 151.2093, type: 'DDoS', severity: 'critical' },
+            { country: 'South Korea', city: 'Seoul', lat: 37.5665, lng: 126.9780, type: 'Malware Upload', severity: 'critical' },
+            { country: 'France', city: 'Paris', lat: 48.8566, lng: 2.3522, type: 'Phishing', severity: 'medium' },
+            { country: 'Netherlands', city: 'Amsterdam', lat: 52.3676, lng: 4.9041, type: 'Botnet', severity: 'high' },
+        ];
+        
+        // Severity colors
+        const severityColors = {
+            critical: '#ff4444',
+            high: '#ff8844',
+            medium: '#ffcc00',
+            low: '#00aaff'
+        };
+        
+        // Generate random IP
+        function randomIP() {
+            return `${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}`;
+        }
+        
+        // Add attack to map
+        function addAttack(attack) {
+            attackCounter++;
+            const ip = randomIP();
+            const time = new Date().toLocaleTimeString();
+            
+            // Create marker
+            const markerSize = attack.severity === 'critical' ? 30 : 
+                              attack.severity === 'high' ? 24 : 
+                              attack.severity === 'medium' ? 18 : 12;
+            
+            const attackIcon = L.divIcon({
+                className: 'attack-marker',
+                iconSize: [markerSize, markerSize],
+                html: `<div style="width:${markerSize}px;height:${markerSize}px;background:radial-gradient(circle,${severityColors[attack.severity]} 0%,transparent 70%);border-radius:50%;"></div>`
+            });
+            
+            const marker = L.marker([attack.lat, attack.lng], { icon: attackIcon })
+                .addTo(map)
+                .bindPopup(`
+                    <b>${attack.type}</b><br>
+                    📍 ${attack.city}, ${attack.country}<br>
+                    🌐 IP: ${ip}<br>
+                    ⚠️ Severity: ${attack.severity.toUpperCase()}<br>
+                    🕐 ${time}
+                `);
+            
+            markers.push(marker);
+            
+            // Draw attack line
+            const line = L.polyline([
+                [attack.lat, attack.lng],
+                serverLocation
+            ], {
+                color: severityColors[attack.severity],
+                weight: 2,
+                opacity: 0.6,
+                dashArray: '10, 10'
+            }).addTo(map);
+            
+            // Remove line after animation
+            setTimeout(() => {
+                map.removeLayer(line);
+            }, 3000);
+            
+            // Add to attack list
+            const attackList = document.getElementById('attackList');
+            const attackItem = document.createElement('div');
+            attackItem.className = `attack-item ${attack.severity}`;
+            attackItem.innerHTML = `
+                <div class="attack-header">
+                    <span class="attack-type">${attack.type}</span>
+                    <span class="attack-time">${time}</span>
+                </div>
+                <div class="attack-details">
+                    📍 ${attack.city}, ${attack.country}<br>
+                    <span class="attack-ip">${ip}</span>
+                </div>
+            `;
+            
+            attackItem.onclick = () => {
+                map.setView([attack.lat, attack.lng], 6);
+                marker.openPopup();
+            };
+            
+            attackList.insertBefore(attackItem, attackList.firstChild);
+            
+            // Keep only last 50 items
+            while (attackList.children.length > 50) {
+                attackList.removeChild(attackList.lastChild);
+            }
+            
+            // Update stats
+            updateStats();
+            
+            // Remove old markers (keep last 100)
+            if (markers.length > 100) {
+                const oldMarker = markers.shift();
+                map.removeLayer(oldMarker);
+            }
+        }
+        
+        // Update statistics
+        function updateStats() {
+            document.getElementById('totalAttacks').textContent = attackCounter;
+            document.getElementById('activeThreats').textContent = markers.length;
+            
+            // Count unique countries
+            const countries = new Set(attacks.map(a => a.country));
+            document.getElementById('countriesCount').textContent = countries.size;
+            
+            // Simulated blocked IPs
+            document.getElementById('blockedIPs').textContent = Math.floor(attackCounter * 0.3);
+        }
+        
+        // WebSocket connection
+        function connectWebSocket() {
+            try {
+                const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+                const ws = new WebSocket(`${protocol}//${window.location.host}/ws`);
+                
+                ws.onmessage = (event) => {
+                    const data = JSON.parse(event.data);
+                    if (data.type === 'threat' || data.type === 'threats:detected') {
+                        // Convert real threat to map attack
+                        // In production, geo-locate the source IP
+                        const randomAttack = sampleAttacks[Math.floor(Math.random() * sampleAttacks.length)];
+                        addAttack({
+                            ...randomAttack,
+                            type: data.data?.type || randomAttack.type
+                        });
+                    }
+                };
+                
+                ws.onclose = () => {
+                    console.log('WebSocket closed, reconnecting...');
+                    setTimeout(connectWebSocket, 5000);
+                };
+            } catch (e) {
+                console.log('WebSocket not available, using simulation');
+            }
+        }
+        
+        // Simulate attacks (for demo)
+        function simulateAttacks() {
+            setInterval(() => {
+                const attack = sampleAttacks[Math.floor(Math.random() * sampleAttacks.length)];
+                // Add some variation
+                attack.lat += (Math.random() - 0.5) * 5;
+                attack.lng += (Math.random() - 0.5) * 5;
+                addAttack(attack);
+            }, 2000 + Math.random() * 3000);
+        }
+        
+        // Initialize
+        connectWebSocket();
+        simulateAttacks();
+        
+        // Initial attacks
+        for (let i = 0; i < 5; i++) {
+            const attack = sampleAttacks[Math.floor(Math.random() * sampleAttacks.length)];
+            addAttack(attack);
+            attacks.push(attack);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+{
+  "timestamp": "2025-12-31T07:36:35.433Z",
+  "timeframe": "24-72 hours",
+  "predictions": [
+    {
+      "type": "time_pattern",
+      "description": "Currently in high-activity time window based on historical patterns",
+      "probability": 0.65,
+      "severity": "medium",
+      "timeframe": "next 2-4 hours"
+    },
+    {
+      "type": "pre_attack",
+      "indicator": "vulnerability_scan",
+      "description": "1 vulnerability scanning attempts detected",
+      "probability": 0.85,
+      "severity": "high",
+      "timeframe": "next 1-4 hours",
+      "recommendation": "Prepare incident response team"
+    }
+  ],
+  "riskScore": 93,
+  "insights": [
+    {
+      "type": "alert",
+      "message": "Pre-attack indicators present - attack may be imminent"
+    },
+    {
+      "type": "critical",
+      "message": "HIGH RISK: Multiple threat indicators suggest active targeting"
+    }
+  ],
+  "recommendations": [
+    {
+      "priority": "critical",
+      "action": "Enable enhanced monitoring and prepare incident response"
+    },
+    {
+      "priority": "high",
+      "action": "Review and temporarily restrict external access"
+    }
+  ],
+  "duration": 55
+}
