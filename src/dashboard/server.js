@@ -73,6 +73,7 @@ app.get('/api/threats', (req, res) => res.json(readState().alerts || []));
 app.get('/api/fail2ban', (req, res) => res.json(getFail2banStatus()));
 app.get('/api/logins', (req, res) => res.json(getRecentLogins()));
 app.get('/api/auth-failures', (req, res) => res.json(getAuthFailures()));
+app.get('/api/scan', (req, res) => { const r = runSecurityScan(); res.json({ success: true, threats: r.vulnerabilities || [], score: r.score, riskScore: 100 - r.score, results: r }); });
 app.post('/api/scan', (req, res) => { const r = runSecurityScan(); res.json({ success: true, threats: r.vulnerabilities.length, score: r.score, results: r }); });
 app.post('/api/kill-process', (req, res) => { const { pid } = req.body; if (!pid) return res.status(400).json({ error: 'PID required' }); try { execSync('kill -9 '+pid); res.json({ success: true }); } catch (e) { res.status(500).json({ error: e.message }); } });
 app.post('/api/block-ip', (req, res) => { const { ip } = req.body; if (!ip || !/^\d+\.\d+\.\d+\.\d+$/.test(ip)) return res.status(400).json({ error: 'Valid IP required' }); try { execSync('sudo -n fail2ban-client set sshd banip '+ip); res.json({ success: true }); } catch (e) { res.status(500).json({ error: e.message }); } });
