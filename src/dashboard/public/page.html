@@ -255,11 +255,11 @@
             await loadAttackSimPage();
             break;
           default:
-            container.innerHTML = '<div class="loading"><i class="fas fa-exclamation-triangle fa-2x" style="color:#ef4444;"></i><p>Page not found</p></div>';
+            document.getElementById('pageContent').innerHTML = '<div class="loading"><i class="fas fa-exclamation-triangle fa-2x" style="color:#ef4444;"></i><p>Page not found</p></div>';
         }
       } catch(e) {
         console.error(e);
-        container.innerHTML = '<div class="loading"><i class="fas fa-exclamation-triangle fa-2x" style="color:#ef4444;"></i><p>Error loading page</p></div>';
+        document.getElementById('pageContent').innerHTML = '<div class="loading"><i class="fas fa-exclamation-triangle fa-2x" style="color:#ef4444;"></i><p>Error loading page</p></div>';
       }
     }
     
@@ -924,7 +924,7 @@
         body: JSON.stringify({ name })
       });
       const data = await res.json();
-      alert('API Key generated:\n\n' + data.key + '\n\nSave this key - it will not be shown again!');
+      alert('API Key generated:\n\n' + data.key + '\n\nSave this key - it won't be shown again!');
     }
     
     async function triggerAgentScan(agentId) {
@@ -1025,7 +1025,7 @@
         document.getElementById('newApiKey').innerHTML = `
           <div style="background:#22c55e20; border:1px solid #22c55e; padding:15px; border-radius:8px;">
             <p style="color:#22c55e; font-weight:bold;">✅ API Key Generated!</p>
-            <p style="color:#94a3b8; font-size:12px; margin-top:5px;">Save this key - it will not be shown again:</p>
+            <p style="color:#94a3b8; font-size:12px; margin-top:5px;">Save this key - it won't be shown again:</p>
             <code style="background:#1e293b; padding:10px; display:block; margin-top:10px; border-radius:4px; word-break:break-all;">${data.key}</code>
           </div>
         `;
@@ -1312,105 +1312,207 @@
         </div>
       `;
     }
-
     // ============================================
     // v5.3.0 Page Loaders
     // ============================================
     
     async function loadSecurityScorePage() {
-      document.getElementById("pageContent").innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin fa-2x"></i><p>Calculating Security Score...</p></div>';
+      document.getElementById('pageContent').innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin fa-2x"></i><p>Calculating Security Score...</p></div>';
       try {
         const resp = await fetch('/api/score');
         const data = await resp.json();
+        
         const gradeColors = { 'A+': '#22c55e', 'A': '#22c55e', 'B': '#84cc16', 'C': '#eab308', 'D': '#f97316', 'F': '#ef4444' };
         const gradeColor = gradeColors[data.grade] || '#64748b';
+        
         let breakdownHtml = '';
         if (data.breakdown) {
-          breakdownHtml = Object.entries(data.breakdown).map(function(entry) {
-            var cat = entry[0], info = entry[1];
-            return '<div style="display:flex;justify-content:space-between;padding:10px;border-bottom:1px solid #1e293b;"><span>' + cat.charAt(0).toUpperCase() + cat.slice(1) + '</span><span>' + info.score + '/' + info.maxScore + '</span></div>';
-          }).join('');
+          breakdownHtml = Object.entries(data.breakdown).map(([cat, info]) => 
+            '<div style="display:flex;justify-content:space-between;padding:10px;border-bottom:1px solid #1e293b;">' +
+            '<span>' + cat.charAt(0).toUpperCase() + cat.slice(1) + '</span>' +
+            '<span>' + info.score + '/' + info.maxScore + '</span></div>'
+          ).join('');
         }
+        
         let recsHtml = '';
         if (data.recommendations && data.recommendations.length > 0) {
-          recsHtml = data.recommendations.map(function(r) {
-            return '<div style="padding:10px;background:#1e1e2e;border-radius:8px;margin-bottom:10px;"><div style="color:#facc15;">Warning: ' + r.issue + '</div><div style="color:#94a3b8;font-size:12px;margin-top:5px;">' + r.recommendation + '</div></div>';
-          }).join('');
+          recsHtml = data.recommendations.map(r => 
+            '<div style="padding:10px;background:#1e1e2e;border-radius:8px;margin-bottom:10px;">' +
+            '<div style="color:#facc15;">⚠️ ' + r.issue + '</div>' +
+            '<div style="color:#94a3b8;font-size:12px;margin-top:5px;">' + r.recommendation + '</div></div>'
+          ).join('');
         }
-        document.getElementById("pageContent").innerHTML = '<div class="card"><h3><i class="fas fa-tachometer-alt"></i> Security Score</h3><div style="display:flex;justify-content:center;margin:30px 0;"><div style="width:200px;height:200px;border-radius:50%;background:conic-gradient(' + gradeColor + ' ' + data.score + '%, #1e293b 0);display:flex;align-items:center;justify-content:center;"><div style="width:160px;height:160px;border-radius:50%;background:#0f172a;display:flex;flex-direction:column;align-items:center;justify-content:center;"><div style="font-size:48px;font-weight:bold;color:' + gradeColor + ';">' + data.score + '</div><div style="font-size:24px;color:' + gradeColor + ';">' + data.grade + '</div></div></div></div><div style="text-align:center;margin-bottom:20px;"><span style="padding:8px 20px;background:' + gradeColor + '22;color:' + gradeColor + ';border-radius:20px;">' + data.status + '</span></div></div><div class="card"><h3><i class="fas fa-chart-bar"></i> Score Breakdown</h3>' + (breakdownHtml || '<p>No breakdown available</p>') + '</div><div class="card"><h3><i class="fas fa-lightbulb"></i> Recommendations</h3>' + (recsHtml || '<p style="color:#22c55e;">All checks passed</p>') + '</div>';
+        
+        document.getElementById('pageContent').innerHTML = 
+          '<div class="card"><h3><i class="fas fa-tachometer-alt"></i> Security Score</h3>' +
+          '<div style="display:flex;justify-content:center;margin:30px 0;">' +
+          '<div style="width:200px;height:200px;border-radius:50%;background:conic-gradient(' + gradeColor + ' ' + data.score + '%, #1e293b 0);display:flex;align-items:center;justify-content:center;">' +
+          '<div style="width:160px;height:160px;border-radius:50%;background:#0f172a;display:flex;flex-direction:column;align-items:center;justify-content:center;">' +
+          '<div style="font-size:48px;font-weight:bold;color:' + gradeColor + ';">' + data.score + '</div>' +
+          '<div style="font-size:24px;color:' + gradeColor + ';">' + data.grade + '</div></div></div></div>' +
+          '<div style="text-align:center;margin-bottom:20px;"><span style="padding:8px 20px;background:' + gradeColor + '22;color:' + gradeColor + ';border-radius:20px;">' + data.status + '</span></div></div>' +
+          '<div class="card"><h3><i class="fas fa-chart-bar"></i> Score Breakdown</h3>' + (breakdownHtml || '<p>No breakdown available</p>') + '</div>' +
+          '<div class="card"><h3><i class="fas fa-lightbulb"></i> Recommendations</h3>' + (recsHtml || '<p style="color:#22c55e;">✅ All checks passed</p>') + '</div>';
       } catch(e) {
-        document.getElementById("pageContent").innerHTML = '<div class="loading"><i class="fas fa-exclamation-triangle fa-2x" style="color:#ef4444;"></i><p>Error: ' + e.message + '</p></div>';
+        document.getElementById('pageContent').innerHTML = '<div class="loading"><i class="fas fa-exclamation-triangle fa-2x" style="color:#ef4444;"></i><p>Error: ' + e.message + '</p></div>';
       }
     }
     
     async function loadThreatMapPage() {
-      document.getElementById("pageContent").innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin fa-2x"></i><p>Loading Threat Map...</p></div>';
+      document.getElementById('pageContent').innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin fa-2x"></i><p>Loading Threat Map...</p></div>';
       try {
-        const resp = await fetch('/api/threatmap');
-        const mapData = await resp.json();
-        const statsResp = await fetch('/api/threatmap/stats');
+        const [mapResp, statsResp] = await Promise.all([
+          fetch('/api/threatmap'),
+          fetch('/api/threatmap/stats')
+        ]);
+        const mapData = await mapResp.json();
         const stats = await statsResp.json();
-        var countriesHtml = '';
+        
+        let countriesHtml = '';
         if (mapData.byCountry) {
-          var entries = Object.entries(mapData.byCountry).slice(0, 10);
-          countriesHtml = entries.map(function(e) { return '<div style="display:flex;justify-content:space-between;padding:8px;border-bottom:1px solid #1e293b;"><span>Globe ' + e[0] + '</span><span style="color:#ef4444;">' + e[1] + ' attacks</span></div>'; }).join('');
+          countriesHtml = Object.entries(mapData.byCountry).slice(0, 10).map(([country, count]) => 
+            '<div style="display:flex;justify-content:space-between;padding:8px;border-bottom:1px solid #1e293b;">' +
+            '<span>🌍 ' + country + '</span><span style="color:#ef4444;">' + count + ' attacks</span></div>'
+          ).join('');
         }
-        document.getElementById("pageContent").innerHTML = '<div class="card"><h3><i class="fas fa-globe"></i> Threat Map Overview</h3><div class="stats-grid"><div class="stat-box"><div class="stat-value" style="color:#ef4444;">' + (stats.total || 0) + '</div><div class="stat-label">Total Attacks</div></div><div class="stat-box"><div class="stat-value">' + (stats.uniqueIPs || 0) + '</div><div class="stat-label">Unique IPs</div></div><div class="stat-box"><div class="stat-value">' + (stats.countries || 0) + '</div><div class="stat-label">Countries</div></div></div></div><div class="card"><h3><i class="fas fa-flag"></i> Top Attack Sources</h3>' + (countriesHtml || '<p>No data yet</p>') + '</div>';
+        
+        document.getElementById('pageContent').innerHTML = 
+          '<div class="card"><h3><i class="fas fa-globe"></i> Threat Map Overview</h3>' +
+          '<div class="stats-grid"><div class="stat-box"><div class="stat-value" style="color:#ef4444;">' + (stats.total || 0) + '</div><div class="stat-label">Total Attacks</div></div>' +
+          '<div class="stat-box"><div class="stat-value">' + (stats.uniqueIPs || 0) + '</div><div class="stat-label">Unique IPs</div></div>' +
+          '<div class="stat-box"><div class="stat-value">' + (stats.countries || 0) + '</div><div class="stat-label">Countries</div></div></div></div>' +
+          '<div class="card"><h3><i class="fas fa-flag"></i> Top Attack Sources</h3>' + (countriesHtml || '<p>No data yet</p>') + '</div>';
       } catch(e) {
-        document.getElementById("pageContent").innerHTML = '<div class="loading"><i class="fas fa-exclamation-triangle fa-2x" style="color:#ef4444;"></i><p>Error: ' + e.message + '</p></div>';
+        document.getElementById('pageContent').innerHTML = '<div class="loading"><i class="fas fa-exclamation-triangle fa-2x" style="color:#ef4444;"></i><p>Error: ' + e.message + '</p></div>';
       }
     }
     
     async function loadThreatTrendsPage() {
-      document.getElementById("pageContent").innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin fa-2x"></i><p>Loading Trends...</p></div>';
+      document.getElementById('pageContent').innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin fa-2x"></i><p>Loading Trends...</p></div>';
       try {
         const resp = await fetch('/api/trends/stats');
         const stats = await resp.json();
-        document.getElementById("pageContent").innerHTML = '<div class="card"><h3><i class="fas fa-chart-line"></i> Threat Trends</h3><div class="stats-grid"><div class="stat-box"><div class="stat-value">' + (stats.totalEvents || 0) + '</div><div class="stat-label">Total Events</div></div><div class="stat-box"><div class="stat-value">' + (stats.last24Hours || 0) + '</div><div class="stat-label">Last 24h</div></div><div class="stat-box"><div class="stat-value">' + (stats.last7Days || 0) + '</div><div class="stat-label">Last 7 Days</div></div></div></div>';
+        
+        document.getElementById('pageContent').innerHTML = 
+          '<div class="card"><h3><i class="fas fa-chart-line"></i> Threat Trends</h3>' +
+          '<div class="stats-grid"><div class="stat-box"><div class="stat-value">' + (stats.totalEvents || 0) + '</div><div class="stat-label">Total Events</div></div>' +
+          '<div class="stat-box"><div class="stat-value">' + (stats.last24Hours || 0) + '</div><div class="stat-label">Last 24h</div></div>' +
+          '<div class="stat-box"><div class="stat-value">' + (stats.last7Days || 0) + '</div><div class="stat-label">Last 7 Days</div></div></div></div>';
       } catch(e) {
-        document.getElementById("pageContent").innerHTML = '<div class="loading"><i class="fas fa-exclamation-triangle fa-2x" style="color:#ef4444;"></i><p>Error: ' + e.message + '</p></div>';
+        document.getElementById('pageContent').innerHTML = '<div class="loading"><i class="fas fa-exclamation-triangle fa-2x" style="color:#ef4444;"></i><p>Error: ' + e.message + '</p></div>';
       }
     }
     
     async function loadTelegramPage() {
-      document.getElementById("pageContent").innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin fa-2x"></i><p>Loading Telegram...</p></div>';
+      document.getElementById('pageContent').innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin fa-2x"></i><p>Loading Telegram...</p></div>';
       try {
         const resp = await fetch('/api/telegram/status');
         const status = await resp.json();
-        var statusHtml = status.configured ? '<div style="background:#1e1e2e;padding:15px;border-radius:8px;"><div>Chat IDs: ' + (status.chatCount || 0) + '</div><div>Min Severity: ' + (status.minSeverity || 'high') + '</div></div>' : '<p style="color:#94a3b8;">Configure Telegram bot to receive alerts.</p>';
-        document.getElementById("pageContent").innerHTML = '<div class="card"><h3><i class="fab fa-telegram"></i> Telegram Alerts</h3><div style="margin:20px 0;"><div style="display:flex;align-items:center;gap:10px;margin-bottom:20px;"><span style="width:12px;height:12px;border-radius:50%;background:' + (status.configured ? '#22c55e' : '#ef4444') + ';"></span><span>' + (status.configured ? 'Configured' : 'Not Configured') + '</span></div>' + statusHtml + '</div></div>';
+        
+        document.getElementById('pageContent').innerHTML = 
+          '<div class="card"><h3><i class="fab fa-telegram"></i> Telegram Alerts</h3>' +
+          '<div style="margin:20px 0;"><div style="display:flex;align-items:center;gap:10px;margin-bottom:20px;">' +
+          '<span style="width:12px;height:12px;border-radius:50%;background:' + (status.configured ? '#22c55e' : '#ef4444') + ';"></span>' +
+          '<span>' + (status.configured ? 'Configured' : 'Not Configured') + '</span></div>' +
+          (status.configured ? 
+            '<div style="background:#1e1e2e;padding:15px;border-radius:8px;"><div>Chat IDs: ' + (status.chatCount || 0) + '</div><div>Min Severity: ' + (status.minSeverity || 'high') + '</div></div>' : 
+            '<p style="color:#94a3b8;">Configure Telegram bot to receive alerts.</p>'
+          ) + '</div></div>';
       } catch(e) {
-        document.getElementById("pageContent").innerHTML = '<div class="loading"><i class="fas fa-exclamation-triangle fa-2x" style="color:#ef4444;"></i><p>Error: ' + e.message + '</p></div>';
+        document.getElementById('pageContent').innerHTML = '<div class="loading"><i class="fas fa-exclamation-triangle fa-2x" style="color:#ef4444;"></i><p>Error: ' + e.message + '</p></div>';
       }
     }
     
     async function loadSSLMonitorPage() {
-      document.getElementById("pageContent").innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin fa-2x"></i><p>Loading SSL Monitor...</p></div>';
+      document.getElementById('pageContent').innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin fa-2x"></i><p>Loading SSL Monitor...</p></div>';
       try {
         const resp = await fetch('/api/ssl/summary');
         const summary = await resp.json();
-        document.getElementById("pageContent").innerHTML = '<div class="card"><h3><i class="fas fa-certificate"></i> SSL Certificate Monitor</h3><div class="stats-grid"><div class="stat-box"><div class="stat-value" style="color:#22c55e;">' + (summary.valid || 0) + '</div><div class="stat-label">Valid</div></div><div class="stat-box"><div class="stat-value" style="color:#eab308;">' + (summary.warning || 0) + '</div><div class="stat-label">Warning</div></div><div class="stat-box"><div class="stat-value" style="color:#f97316;">' + (summary.critical || 0) + '</div><div class="stat-label">Critical</div></div><div class="stat-box"><div class="stat-value" style="color:#ef4444;">' + (summary.expired || 0) + '</div><div class="stat-label">Expired</div></div></div></div>';
+        
+        document.getElementById('pageContent').innerHTML = 
+          '<div class="card"><h3><i class="fas fa-certificate"></i> SSL Certificate Monitor</h3>' +
+          '<div class="stats-grid"><div class="stat-box"><div class="stat-value" style="color:#22c55e;">' + (summary.valid || 0) + '</div><div class="stat-label">Valid</div></div>' +
+          '<div class="stat-box"><div class="stat-value" style="color:#eab308;">' + (summary.warning || 0) + '</div><div class="stat-label">Warning</div></div>' +
+          '<div class="stat-box"><div class="stat-value" style="color:#f97316;">' + (summary.critical || 0) + '</div><div class="stat-label">Critical</div></div>' +
+          '<div class="stat-box"><div class="stat-value" style="color:#ef4444;">' + (summary.expired || 0) + '</div><div class="stat-label">Expired</div></div></div></div>' +
+          '<div class="card"><h3><i class="fas fa-plus"></i> Add Domain</h3>' +
+          '<div style="display:flex;gap:10px;"><input type="text" id="newDomain" placeholder="example.com" style="flex:1;padding:10px;background:#1e1e2e;border:1px solid #334155;border-radius:8px;color:white;">' +
+          '<button onclick="addSSLDomain()" style="background:#22c55e;color:white;border:none;padding:10px 20px;border-radius:8px;cursor:pointer;">Add</button></div></div>';
       } catch(e) {
-        document.getElementById("pageContent").innerHTML = '<div class="loading"><i class="fas fa-exclamation-triangle fa-2x" style="color:#ef4444;"></i><p>Error: ' + e.message + '</p></div>';
+        document.getElementById('pageContent').innerHTML = '<div class="loading"><i class="fas fa-exclamation-triangle fa-2x" style="color:#ef4444;"></i><p>Error: ' + e.message + '</p></div>';
       }
     }
     
     async function loadAttackSimPage() {
-      document.getElementById("pageContent").innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin fa-2x"></i><p>Loading Attack Simulator...</p></div>';
+      document.getElementById('pageContent').innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin fa-2x"></i><p>Loading Attack Simulator...</p></div>';
       try {
-        const testsResp = await fetch('/api/simulation/tests');
+        const [testsResp, statsResp] = await Promise.all([
+          fetch('/api/simulation/tests'),
+          fetch('/api/simulation/stats')
+        ]);
         const tests = await testsResp.json();
-        const statsResp = await fetch('/api/simulation/stats');
         const stats = await statsResp.json();
-        var testsHtml = Array.isArray(tests) ? tests.map(function(t) {
-          return '<div style="padding:15px;background:#1e1e2e;border-radius:8px;margin-bottom:10px;"><div style="font-weight:bold;">' + t.name + '</div><div style="color:#94a3b8;font-size:12px;">' + (t.description || '') + '</div>' + (t.mitre ? '<div style="color:#6366f1;font-size:11px;margin-top:5px;">MITRE: ' + t.mitre + '</div>' : '') + '</div>';
-        }).join('') : '<p>No tests available</p>';
-        document.getElementById("pageContent").innerHTML = '<div class="card"><h3><i class="fas fa-crosshairs"></i> Attack Simulator (Red Team)</h3><p style="color:#94a3b8;margin-bottom:20px;">Simulate attacks to test detection.</p><div class="stats-grid"><div class="stat-box"><div class="stat-value">' + (stats.totalTests || 0) + '</div><div class="stat-label">Total Tests</div></div><div class="stat-box"><div class="stat-value" style="color:#22c55e;">' + (stats.detected || 0) + '</div><div class="stat-label">Detected</div></div><div class="stat-box"><div class="stat-value" style="color:#ef4444;">' + (stats.missed || 0) + '</div><div class="stat-label">Missed</div></div></div></div><div class="card"><h3><i class="fas fa-list"></i> Available Tests</h3>' + testsHtml + '</div>';
+        
+        let testsHtml = Array.isArray(tests) ? tests.map(t => 
+          '<div style="padding:15px;background:#1e1e2e;border-radius:8px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;">' +
+          '<div><div style="font-weight:bold;">' + t.name + '</div>' +
+          '<div style="color:#94a3b8;font-size:12px;">' + (t.description || '') + '</div>' +
+          (t.mitre ? '<div style="color:#6366f1;font-size:11px;margin-top:5px;">MITRE: ' + t.mitre + '</div>' : '') + '</div>' +
+          '<button onclick="runSimulation(\'' + t.id + '\')" style="background:#f97316;color:white;border:none;padding:8px 16px;border-radius:8px;cursor:pointer;"><i class="fas fa-play"></i> Run</button></div>'
+        ).join('') : '<p>No tests available</p>';
+        
+        document.getElementById('pageContent').innerHTML = 
+          '<div class="card"><h3><i class="fas fa-crosshairs"></i> Attack Simulator (Red Team)</h3>' +
+          '<p style="color:#94a3b8;margin-bottom:20px;">⚠️ Simulate attacks to test detection.</p>' +
+          '<div class="stats-grid"><div class="stat-box"><div class="stat-value">' + (stats.totalTests || 0) + '</div><div class="stat-label">Total Tests</div></div>' +
+          '<div class="stat-box"><div class="stat-value" style="color:#22c55e;">' + (stats.detected || 0) + '</div><div class="stat-label">Detected</div></div>' +
+          '<div class="stat-box"><div class="stat-value" style="color:#ef4444;">' + (stats.missed || 0) + '</div><div class="stat-label">Missed</div></div></div>' +
+          '<button onclick="runAllSimulations()" style="width:100%;margin-top:20px;background:#dc2626;color:white;border:none;padding:12px;border-radius:8px;cursor:pointer;font-size:16px;"><i class="fas fa-bolt"></i> Run All Tests</button></div>' +
+          '<div class="card"><h3><i class="fas fa-list"></i> Available Tests</h3>' + testsHtml + '</div>';
       } catch(e) {
-        document.getElementById("pageContent").innerHTML = '<div class="loading"><i class="fas fa-exclamation-triangle fa-2x" style="color:#ef4444;"></i><p>Error: ' + e.message + '</p></div>';
+        document.getElementById('pageContent').innerHTML = '<div class="loading"><i class="fas fa-exclamation-triangle fa-2x" style="color:#ef4444;"></i><p>Error: ' + e.message + '</p></div>';
       }
     }
-  </script>
+    
+    // Helper functions
+    async function addSSLDomain() {
+      const domain = document.getElementById('newDomain').value;
+      if (!domain) return alert('Please enter a domain');
+      try {
+        const resp = await fetch('/api/ssl/domain', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ domain, action: 'add' })
+        });
+        const result = await resp.json();
+        alert(result.success ? 'Domain added!' : 'Failed');
+        location.reload();
+      } catch(e) { alert('Error: ' + e.message); }
+    }
+    
+    async function runSimulation(testId) {
+      if (!confirm('Run attack simulation: ' + testId + '?')) return;
+      try {
+        const resp = await fetch('/api/simulation/run', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ testId })
+        });
+        const result = await resp.json();
+        alert('Result: ' + (result.detected ? 'DETECTED ✓' : 'NOT DETECTED ✗'));
+        location.reload();
+      } catch(e) { alert('Error: ' + e.message); }
+    }
+    
+    async function runAllSimulations() {
+      if (!confirm('Run ALL attack simulations?')) return;
+      try {
+        const resp = await fetch('/api/simulation/run-all', { method: 'POST' });
+        const result = await resp.json();
+        alert('Completed! Detected: ' + result.detected + '/' + result.total);
+        location.reload();
+      } catch(e) { alert('Error: ' + e.message); }
+    }
 </body>
 </html>
 
@@ -1423,7 +1525,7 @@
           fetch(API + '/api/mitre/techniques').then(r => r.json())
         ]);
         
-        container.innerHTML = `
+        document.getElementById('pageContent').innerHTML = `
           <div style="margin-bottom:20px;">
             <h2 style="margin:0;color:#f8fafc;display:flex;align-items:center;gap:10px;">
               <i class="fas fa-chess-knight" style="color:#8b5cf6;"></i>
@@ -1465,7 +1567,7 @@
           </div>
         `;
       } catch(e) {
-        container.innerHTML = '<p style="color:#ef4444;">Error loading MITRE data</p>';
+        document.getElementById('pageContent').innerHTML = '<p style="color:#ef4444;">Error loading MITRE data</p>';
       }
     }
 
@@ -1475,7 +1577,7 @@
       try {
         const summary = await fetch(API + '/api/health/summary').then(r => r.json());
         
-        container.innerHTML = `
+        document.getElementById('pageContent').innerHTML = `
           <div style="margin-bottom:20px;">
             <h2 style="margin:0;color:#f8fafc;display:flex;align-items:center;gap:10px;">
               <i class="fas fa-heartbeat" style="color:#10b981;"></i>
@@ -1536,7 +1638,7 @@
           </div>
         `;
       } catch(e) {
-        container.innerHTML = '<p style="color:#ef4444;">Error loading health data</p>';
+        document.getElementById('pageContent').innerHTML = '<p style="color:#ef4444;">Error loading health data</p>';
       }
     }
 
@@ -1549,7 +1651,7 @@
           fetch(API + '/api/playbooks/stats').then(r => r.json())
         ]);
         
-        container.innerHTML = `
+        document.getElementById('pageContent').innerHTML = `
           <div style="margin-bottom:20px;">
             <h2 style="margin:0;color:#f8fafc;display:flex;align-items:center;gap:10px;">
               <i class="fas fa-book-open" style="color:#ec4899;"></i>
@@ -1601,6 +1703,9 @@
           </div>
         `;
       } catch(e) {
-        container.innerHTML = '<p style="color:#ef4444;">Error loading playbooks</p>';
+        document.getElementById('pageContent').innerHTML = '<p style="color:#ef4444;">Error loading playbooks</p>';
       }
     }
+  </script>
+</body>
+</html>
