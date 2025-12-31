@@ -924,7 +924,7 @@
         body: JSON.stringify({ name })
       });
       const data = await res.json();
-      alert('API Key generated:\n\n' + data.key + '\n\nSave this key - it won't be shown again!');
+      alert('API Key generated:\n\n' + data.key + '\n\nSave this key - it will not be shown again!');
     }
     
     async function triggerAgentScan(agentId) {
@@ -1025,7 +1025,7 @@
         document.getElementById('newApiKey').innerHTML = `
           <div style="background:#22c55e20; border:1px solid #22c55e; padding:15px; border-radius:8px;">
             <p style="color:#22c55e; font-weight:bold;">✅ API Key Generated!</p>
-            <p style="color:#94a3b8; font-size:12px; margin-top:5px;">Save this key - it won't be shown again:</p>
+            <p style="color:#94a3b8; font-size:12px; margin-top:5px;">Save this key - it will not be shown again:</p>
             <code style="background:#1e293b; padding:10px; display:block; margin-top:10px; border-radius:4px; word-break:break-all;">${data.key}</code>
           </div>
         `;
