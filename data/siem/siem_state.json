@@ -1,6 +1,29 @@
 {
   "alerts": [
     {
+      "id": "ALERT-1767197572228-va4g",
+      "timestamp": "2025-12-31T16:12:52.228Z",
+      "ruleId": "IP_BANNED",
+      "ruleName": "IP Banned by Fail2ban",
+      "severity": "medium",
+      "category": "security",
+      "eventCount": 1,
+      "sourceIPs": [
+        "80.94.93.233"
+      ],
+      "users": [],
+      "groupInfo": null,
+      "evidence": [
+        {
+          "timestamp": "2025-12-31T16:12:46.944Z",
+          "message": "Banned 80.94.93.233 in jail sshd",
+          "source": "fail2ban"
+        }
+      ],
+      "status": "new",
+      "acknowledged": false
+    },
+    {
       "id": "ALERT-1767195523244-dfxk",
       "timestamp": "2025-12-31T15:38:43.244Z",
       "ruleId": "IP_BANNED",
@@ -11672,48 +11695,25 @@
       ],
       "status": "new",
       "acknowledged": false
-    },
-    {
-      "id": "ALERT-1766942518863-g92g",
-      "timestamp": "2025-12-28T17:21:58.863Z",
-      "ruleId": "IP_BANNED",
-      "ruleName": "IP Banned by Fail2ban",
-      "severity": "medium",
-      "category": "security",
-      "eventCount": 1,
-      "sourceIPs": [
-        "204.76.203.83"
-      ],
-      "users": [],
-      "groupInfo": null,
-      "evidence": [
-        {
-          "timestamp": "2025-12-28T17:21:36.958Z",
-          "message": "Banned 204.76.203.83 in jail sshd",
-          "source": "fail2ban"
-        }
-      ],
-      "status": "new",
-      "acknowledged": false
     }
   ],
   "stats": {
-    "totalEvents": 9390435,
+    "totalEvents": 9403410,
     "eventsBySource": {
-      "fail2ban": 1543831,
-      "nginx-access": 4853827,
-      "nginx-error": 2265283,
-      "dpkg": 727494
+      "fail2ban": 1544990,
+      "nginx-access": 4859427,
+      "nginx-error": 2270883,
+      "dpkg": 728110
     },
     "eventsBySeverity": {
       "critical": 18939,
-      "high": 1515428,
-      "medium": 2553666,
-      "low": 3427663,
-      "info": 1874739
+      "high": 1521142,
+      "medium": 2559462,
+      "low": 3428408,
+      "info": 1875459
     },
-    "alertsGenerated": 3944,
-    "correlationsMatched": 3944
+    "alertsGenerated": 3945,
+    "correlationsMatched": 3945
   },
-  "lastSaved": "2025-12-31T16:04:50.228Z"
+  "lastSaved": "2025-12-31T16:18:53.759Z"
 }

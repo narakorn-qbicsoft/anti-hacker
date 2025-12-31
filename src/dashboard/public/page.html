@@ -216,6 +216,24 @@
           case 'deception':
             await loadDeception();
             break;
+                    case 'mitre':
+            await loadMitrePage();
+            break;
+          case 'agenthealth':
+            await loadAgentHealthPage();
+            break;
+          case 'playbooks':
+            await loadPlaybooksPage();
+            break;
+                    case 'mitre':
+            await loadMitrePage();
+            break;
+          case 'agenthealth':
+            await loadAgentHealthPage();
+            break;
+          case 'playbooks':
+            await loadPlaybooksPage();
+            break;
           default:
             container.innerHTML = '<div class="loading"><i class="fas fa-exclamation-triangle fa-2x" style="color:#ef4444;"></i><p>Page not found</p></div>';
         }
@@ -1277,3 +1295,194 @@
   </script>
 </body>
 </html>
+
+    // ========== v5.2.0 - MITRE ATT&CK ==========
+    async function loadMitrePage() {
+      const container = document.getElementById('pageContent');
+      try {
+        const [stats, techniques] = await Promise.all([
+          fetch(API + '/api/mitre/stats').then(r => r.json()),
+          fetch(API + '/api/mitre/techniques').then(r => r.json())
+        ]);
+        
+        container.innerHTML = `
+          <div style="margin-bottom:20px;">
+            <h2 style="margin:0;color:#f8fafc;display:flex;align-items:center;gap:10px;">
+              <i class="fas fa-chess-knight" style="color:#8b5cf6;"></i>
+              MITRE ATT&CK Framework
+            </h2>
+            <p style="color:#94a3b8;margin:5px 0 0 0;">Threat detection mapped to MITRE ATT&CK</p>
+          </div>
+          
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:20px;">
+            <div class="card" style="text-align:center;">
+              <div style="font-size:24px;font-weight:bold;color:#8b5cf6;">${stats.totalTechniques || 0}</div>
+              <div style="color:#94a3b8;font-size:12px;">Techniques Mapped</div>
+            </div>
+            <div class="card" style="text-align:center;">
+              <div style="font-size:24px;font-weight:bold;color:#10b981;">${stats.totalDetections || 0}</div>
+              <div style="color:#94a3b8;font-size:12px;">Total Detections</div>
+            </div>
+            <div class="card" style="text-align:center;">
+              <div style="font-size:24px;font-weight:bold;color:#f59e0b;">12</div>
+              <div style="color:#94a3b8;font-size:12px;">Tactics Covered</div>
+            </div>
+            <div class="card" style="text-align:center;">
+              <div style="font-size:24px;font-weight:bold;color:#ef4444;">${(stats.topTechniques || []).length}</div>
+              <div style="color:#94a3b8;font-size:12px;">Active Techniques</div>
+            </div>
+          </div>
+          
+          <div class="card">
+            <h3 style="margin-bottom:15px;"><i class="fas fa-list"></i> Technique Library</h3>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;max-height:500px;overflow-y:auto;">
+              ${techniques.map(t => `
+                <div style="background:#1e293b;padding:12px;border-radius:8px;border-left:3px solid #8b5cf6;">
+                  <div style="font-weight:bold;color:#f8fafc;">${t.id}</div>
+                  <div style="font-size:13px;color:#e2e8f0;">${t.name}</div>
+                  <div style="font-size:11px;color:#94a3b8;margin-top:5px;">Tactic: ${t.tactic}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } catch(e) {
+        container.innerHTML = '<p style="color:#ef4444;">Error loading MITRE data</p>';
+      }
+    }
+
+    // ========== v5.2.0 - AGENT HEALTH ==========
+    async function loadAgentHealthPage() {
+      const container = document.getElementById('pageContent');
+      try {
+        const summary = await fetch(API + '/api/health/summary').then(r => r.json());
+        
+        container.innerHTML = `
+          <div style="margin-bottom:20px;">
+            <h2 style="margin:0;color:#f8fafc;display:flex;align-items:center;gap:10px;">
+              <i class="fas fa-heartbeat" style="color:#10b981;"></i>
+              Agent Health Monitor
+            </h2>
+            <p style="color:#94a3b8;margin:5px 0 0 0;">Real-time agent health monitoring</p>
+          </div>
+          
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:20px;">
+            <div class="card" style="text-align:center;">
+              <div style="font-size:24px;font-weight:bold;color:#3b82f6;">${summary.totalAgents}</div>
+              <div style="color:#94a3b8;font-size:12px;">Total Agents</div>
+            </div>
+            <div class="card" style="text-align:center;">
+              <div style="font-size:24px;font-weight:bold;color:#10b981;">${summary.healthy}</div>
+              <div style="color:#94a3b8;font-size:12px;">Healthy</div>
+            </div>
+            <div class="card" style="text-align:center;">
+              <div style="font-size:24px;font-weight:bold;color:#f59e0b;">${summary.warning}</div>
+              <div style="color:#94a3b8;font-size:12px;">Warning</div>
+            </div>
+            <div class="card" style="text-align:center;">
+              <div style="font-size:24px;font-weight:bold;color:#ef4444;">${summary.critical}</div>
+              <div style="color:#94a3b8;font-size:12px;">Critical</div>
+            </div>
+          </div>
+          
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+            <div class="card">
+              <h3><i class="fas fa-sliders-h"></i> Thresholds</h3>
+              <div style="margin-top:10px;">
+                <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #334155;">
+                  <span>CPU Alert</span><span style="color:#f59e0b;">> ${summary.thresholds?.cpu || 80}%</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #334155;">
+                  <span>Memory Alert</span><span style="color:#f59e0b;">> ${summary.thresholds?.memory || 85}%</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;padding:8px 0;">
+                  <span>Disk Alert</span><span style="color:#f59e0b;">> ${summary.thresholds?.disk || 90}%</span>
+                </div>
+              </div>
+            </div>
+            
+            <div class="card">
+              <h3><i class="fas fa-bell"></i> Recent Alerts</h3>
+              <div style="margin-top:10px;max-height:200px;overflow-y:auto;">
+                ${(summary.recentAlerts || []).length === 0 ? 
+                  '<p style="color:#94a3b8;text-align:center;">No alerts</p>' :
+                  summary.recentAlerts.slice(0,5).map(a => `
+                    <div style="padding:8px;background:#1e293b;border-radius:6px;margin-bottom:5px;">
+                      <span style="color:${a.severity === 'critical' ? '#ef4444' : '#f59e0b'};">[${a.type}]</span>
+                      <span style="color:#94a3b8;font-size:12px;">${a.message}</span>
+                    </div>
+                  `).join('')
+                }
+              </div>
+            </div>
+          </div>
+        `;
+      } catch(e) {
+        container.innerHTML = '<p style="color:#ef4444;">Error loading health data</p>';
+      }
+    }
+
+    // ========== v5.2.0 - PLAYBOOKS ==========
+    async function loadPlaybooksPage() {
+      const container = document.getElementById('pageContent');
+      try {
+        const [playbooks, stats] = await Promise.all([
+          fetch(API + '/api/playbooks').then(r => r.json()),
+          fetch(API + '/api/playbooks/stats').then(r => r.json())
+        ]);
+        
+        container.innerHTML = `
+          <div style="margin-bottom:20px;">
+            <h2 style="margin:0;color:#f8fafc;display:flex;align-items:center;gap:10px;">
+              <i class="fas fa-book-open" style="color:#ec4899;"></i>
+              Automated Playbooks
+            </h2>
+            <p style="color:#94a3b8;margin:5px 0 0 0;">Incident response automation</p>
+          </div>
+          
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:20px;">
+            <div class="card" style="text-align:center;">
+              <div style="font-size:24px;font-weight:bold;color:#ec4899;">${stats.totalPlaybooks}</div>
+              <div style="color:#94a3b8;font-size:12px;">Total Playbooks</div>
+            </div>
+            <div class="card" style="text-align:center;">
+              <div style="font-size:24px;font-weight:bold;color:#10b981;">${stats.enabledPlaybooks}</div>
+              <div style="color:#94a3b8;font-size:12px;">Enabled</div>
+            </div>
+            <div class="card" style="text-align:center;">
+              <div style="font-size:24px;font-weight:bold;color:#3b82f6;">${stats.executionHistory?.total || 0}</div>
+              <div style="color:#94a3b8;font-size:12px;">Executions</div>
+            </div>
+            <div class="card" style="text-align:center;">
+              <div style="font-size:24px;font-weight:bold;color:#f59e0b;">${stats.executionHistory?.successRate || 0}%</div>
+              <div style="color:#94a3b8;font-size:12px;">Success Rate</div>
+            </div>
+          </div>
+          
+          <div class="card">
+            <h3 style="margin-bottom:15px;"><i class="fas fa-list-alt"></i> Playbook Library</h3>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:15px;">
+              ${playbooks.map(pb => `
+                <div style="background:#1e293b;padding:15px;border-radius:10px;border-left:3px solid ${pb.enabled ? '#10b981' : '#64748b'};">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                    <span style="font-weight:bold;color:#f8fafc;">${pb.name}</span>
+                    <span style="font-size:11px;padding:3px 8px;border-radius:4px;background:${pb.enabled ? '#10b981' : '#64748b'}33;color:${pb.enabled ? '#10b981' : '#64748b'};">
+                      ${pb.enabled ? 'ENABLED' : 'DISABLED'}
+                    </span>
+                  </div>
+                  <p style="color:#94a3b8;font-size:13px;margin:0 0 10px 0;">${pb.description}</p>
+                  <div style="font-size:11px;color:#64748b;">
+                    Triggers: ${pb.triggers.slice(0,3).join(', ')}${pb.triggers.length > 3 ? '...' : ''}
+                  </div>
+                  <div style="font-size:11px;color:#64748b;margin-top:5px;">
+                    Actions: ${pb.actions.length} steps
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } catch(e) {
+        container.innerHTML = '<p style="color:#ef4444;">Error loading playbooks</p>';
+      }
+    }

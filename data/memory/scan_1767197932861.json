@@ -1,0 +1,14 @@
+{
+  "timestamp": "2025-12-31T16:18:50.415Z",
+  "findings": [
+    {
+      "category": "malware",
+      "pattern": "Anonymous executable memory region",
+      "pid": 1107,
+      "severity": "medium"
+    }
+  ],
+  "processesScanned": 291,
+  "threatsFound": 0,
+  "duration": 2375
+}
