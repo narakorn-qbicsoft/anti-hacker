@@ -1,33 +1,51 @@
 {
   "name": "anti-hacker",
-  "version": "1.0.0",
-  "description": "แอปพลิเคชันป้องกัน Hacker และอุดช่องโหว่ระบบ",
-  "main": "src/main.js",
+  "version": "2.0.0",
+  "description": "AI-Powered Security Agent with Real-time Threat Detection & Auto-Response",
+  "main": "src/agent/index.js",
   "scripts": {
-    "start": "node src/main.js",
-    "scan": "node src/main.js --scan",
-    "monitor": "node src/main.js --monitor",
-    "report": "node src/main.js --report",
-    "fix": "node src/main.js --fix"
+    "start": "node src/agent/index.js",
+    "dev": "node src/agent/index.js",
+    "test": "node --test",
+    "lint": "eslint src/",
+    "install-service": "sudo bash install.sh"
+  },
+  "bin": {
+    "anti-hacker": "./src/agent/index.js"
   },
   "keywords": [
     "security",
     "hacker",
     "protection",
-    "vulnerability",
-    "scanner"
+    "crypto-miner",
+    "malware",
+    "threat-detection",
+    "ai",
+    "monitoring",
+    "linux",
+    "server",
+    "intrusion-detection",
+    "fail2ban",
+    "firewall"
   ],
-  "author": "",
+  "author": "AIWebFAZ",
   "license": "MIT",
-  "dependencies": {
-    "chalk": "^5.6.2",
-    "commander": "^13.1.0",
-    "cors": "^2.8.5",
-    "crypto-js": "^4.2.0",
-    "dotenv": "^17.2.3",
-    "express": "^5.2.1",
-    "node-os-utils": "^2.0.1",
-    "openai": "^6.15.0",
-    "ws": "^8.18.3"
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AIWebFAZ/anti-hacker.git"
+  },
+  "bugs": {
+    "url": "https://github.com/AIWebFAZ/anti-hacker/issues"
+  },
+  "homepage": "https://github.com/AIWebFAZ/anti-hacker#readme",
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "os": [
+    "linux"
+  ],
+  "dependencies": {},
+  "devDependencies": {
+    "eslint": "^8.0.0"
   }
 }

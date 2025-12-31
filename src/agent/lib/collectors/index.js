@@ -1,24 +1,84 @@
+/**
+ * Collectors Index
+ * Aggregates all security signal collectors
+ */
+
 const { collectAuthLogSignals } = require("./authlog");
 const { collectFail2banSignals } = require("./fail2ban");
 const { collectProcessSignals } = require("./process");
 const { collectPortsSignals } = require("./ports");
+const { collectNetworkSignals } = require("./network");
+const { collectFileSignals } = require("./files");
 
 async function collectAll() {
   const alerts = [];
+  const errors = [];
 
-  const auth = await collectAuthLogSignals();
-  alerts.push(...(auth.alerts || []));
+  // Auth Log
+  let auth = null;
+  try {
+    auth = await collectAuthLogSignals();
+    alerts.push(...(auth.alerts || []));
+  } catch (e) {
+    errors.push({ collector: 'auth', error: e.message });
+  }
 
-  const f2b = await collectFail2banSignals();
-  alerts.push(...(f2b.alerts || []));
+  // Fail2ban
+  let f2b = null;
+  try {
+    f2b = await collectFail2banSignals();
+    alerts.push(...(f2b.alerts || []));
+  } catch (e) {
+    errors.push({ collector: 'fail2ban', error: e.message });
+  }
 
-  const proc = await collectProcessSignals();
-  alerts.push(...(proc.alerts || []));
+  // Process (with auto-kill)
+  let proc = null;
+  try {
+    proc = await collectProcessSignals();
+    alerts.push(...(proc.alerts || []));
+  } catch (e) {
+    errors.push({ collector: 'process', error: e.message });
+  }
 
-  const ports = await collectPortsSignals();
-  alerts.push(...(ports.alerts || []));
+  // Ports
+  let ports = null;
+  try {
+    ports = await collectPortsSignals();
+    alerts.push(...(ports.alerts || []));
+  } catch (e) {
+    errors.push({ collector: 'ports', error: e.message });
+  }
 
-  return { auth, fail2ban: f2b, process: proc, ports, alerts };
+  // Network connections
+  let network = null;
+  try {
+    network = await collectNetworkSignals();
+    alerts.push(...(network.alerts || []));
+  } catch (e) {
+    errors.push({ collector: 'network', error: e.message });
+  }
+
+  // File integrity
+  let files = null;
+  try {
+    files = await collectFileSignals();
+    alerts.push(...(files.alerts || []));
+  } catch (e) {
+    errors.push({ collector: 'files', error: e.message });
+  }
+
+  return {
+    auth,
+    fail2ban: f2b,
+    process: proc,
+    ports,
+    network,
+    files,
+    alerts,
+    errors,
+    collectedAt: new Date().toISOString(),
+  };
 }
 
 module.exports = { collectAll };

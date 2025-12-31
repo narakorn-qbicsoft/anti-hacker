@@ -1,18 +1,31 @@
 const { run } = require('./run');
+const { execSync } = require('child_process');
+const fs = require('fs');
+
+// Configuration
+const CONFIG = {
+  autoKill: {
+    enabled: true,
+    // Kill processes running from these suspicious paths
+    suspiciousPaths: ['/tmp/', '/dev/shm/', '/var/tmp/'],
+    // Known miner process names
+    minerPatterns: /(xmrig|randomx|stratum\+tcp|kdevtmpfsi|kinsing|cryptonight|minerd|cpuminer)/i,
+    // CPU threshold for suspicious /tmp processes
+    cpuThreshold: 80,
+    // Log kills to this file
+    killLog: '/var/log/anti-hacker-kills.log',
+  }
+};
 
 function parseTopCpu(output) {
   const lines = output.split('\n').filter(Boolean);
-  // ps output isn't guaranteed to have a stable header across distros.
-  // Keep a small slice to stay low-overhead.
   const rows = lines.map((l) => l.trim()).filter(Boolean);
-  return rows.slice(0, 10);
+  return rows.slice(0, 15);
 }
 
 function isSelfNoise(psRow) {
-  // Exclude obvious self/admin noise.
   const patterns = [
-    /\/home\/tom\/anti-hacker\//i,
-    /\bnode\b.*\/home\/tom\/anti-hacker\//i,
+    /anti-hacker/i,
     /\bps\s+aux\b/i,
     /\bsudo\b\s+/i,
     /\b(systemctl|journalctl|tail|cat|grep|less|more)\b\s+/i,
@@ -22,26 +35,154 @@ function isSelfNoise(psRow) {
   return patterns.some((re) => re.test(psRow));
 }
 
-function parseCpuFromPsAuxRow(row) {
+function parsePsAuxRow(row) {
   // ps aux columns: USER PID %CPU %MEM VSZ RSS TTY STAT START TIME COMMAND
   const parts = row.split(/\s+/);
-  const cpu = parseFloat(parts[2]);
-  return Number.isFinite(cpu) ? cpu : null;
+  if (parts.length < 11) return null;
+  
+  return {
+    user: parts[0],
+    pid: parseInt(parts[1], 10),
+    cpu: parseFloat(parts[2]),
+    mem: parseFloat(parts[3]),
+    command: parts.slice(10).join(' '),
+  };
+}
+
+function isSuspiciousMiner(proc) {
+  if (!proc) return false;
+  
+  const cmd = proc.command.toLowerCase();
+  
+  // Check miner patterns
+  if (CONFIG.autoKill.minerPatterns.test(cmd)) {
+    return { reason: 'miner_pattern', match: cmd.match(CONFIG.autoKill.minerPatterns)?.[0] };
+  }
+  
+  // Check suspicious paths with high CPU
+  for (const path of CONFIG.autoKill.suspiciousPaths) {
+    if (cmd.includes(path) && proc.cpu >= CONFIG.autoKill.cpuThreshold) {
+      return { reason: 'suspicious_path_high_cpu', path, cpu: proc.cpu };
+    }
+  }
+  
+  // Check for hidden/disguised processes in /tmp
+  if (cmd.startsWith('/tmp/') && proc.cpu >= 50) {
+    const filename = cmd.split('/').pop().split(' ')[0];
+    // Common disguises: mysql, java, apache, nginx (but running from /tmp)
+    if (/^(mysql|java|apache|nginx|python|php|ruby|perl|node|sh|bash)$/i.test(filename)) {
+      return { reason: 'disguised_miner', filename, cpu: proc.cpu };
+    }
+  }
+  
+  return false;
+}
+
+function killProcess(pid, reason) {
+  try {
+    execSync(`kill -9 ${pid}`, { stdio: 'ignore' });
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function removeFile(filepath) {
+  try {
+    if (fs.existsSync(filepath)) {
+      fs.unlinkSync(filepath);
+      return true;
+    }
+  } catch (e) {}
+  return false;
+}
+
+function logKill(proc, reason, success) {
+  const logEntry = {
+    timestamp: new Date().toISOString(),
+    pid: proc.pid,
+    user: proc.user,
+    cpu: proc.cpu,
+    command: proc.command,
+    reason,
+    killed: success,
+  };
+  
+  try {
+    fs.appendFileSync(
+      CONFIG.autoKill.killLog,
+      JSON.stringify(logEntry) + '\n'
+    );
+  } catch (e) {}
 }
 
 async function collectProcessSignals() {
   const alerts = [];
+  const killed = [];
 
-  // Low overhead process snapshot: top cpu
-  const top = run('ps aux --sort=-%cpu | head -n 12');
+  // Get process list
+  const top = run('ps aux --sort=-%cpu | head -n 20');
   const topRows = parseTopCpu(top);
-
   const rowsForDetection = topRows.filter((r) => !isSelfNoise(r));
 
-  // High CPU pressure (this is what broke SFTP before).
+  // Parse and analyze each process
+  for (const row of rowsForDetection) {
+    const proc = parsePsAuxRow(row);
+    if (!proc || !Number.isFinite(proc.cpu)) continue;
+
+    const suspicious = isSuspiciousMiner(proc);
+    
+    if (suspicious) {
+      // AUTO-KILL if enabled
+      if (CONFIG.autoKill.enabled) {
+        const success = killProcess(proc.pid, suspicious.reason);
+        logKill(proc, suspicious, success);
+        
+        // Try to remove the malicious file
+        const filepath = proc.command.split(' ')[0];
+        if (filepath.startsWith('/tmp/') || filepath.startsWith('/dev/shm/')) {
+          removeFile(filepath);
+        }
+        
+        killed.push({
+          pid: proc.pid,
+          command: proc.command,
+          reason: suspicious.reason,
+          success,
+        });
+        
+        alerts.push({
+          type: 'MINER_KILLED',
+          severity: 'critical',
+          message: `🔪 ฆ่า miner สำเร็จ! PID: ${proc.pid}`,
+          details: {
+            pid: proc.pid,
+            command: proc.command.substring(0, 100),
+            cpu: proc.cpu,
+            reason: suspicious.reason,
+          },
+        });
+      } else {
+        // Just alert, don't kill
+        alerts.push({
+          type: 'MINER_DETECTED',
+          severity: 'critical',
+          message: `🚨 พบ miner! PID: ${proc.pid} (Auto-kill ปิดอยู่)`,
+          details: {
+            pid: proc.pid,
+            command: proc.command.substring(0, 100),
+            cpu: proc.cpu,
+            reason: suspicious.reason,
+          },
+        });
+      }
+    }
+  }
+
+  // High CPU alert (for non-miners)
   const highCpu = rowsForDetection.filter((r) => {
-    const cpu = parseCpuFromPsAuxRow(r);
-    return cpu !== null && cpu >= 80;
+    const proc = parsePsAuxRow(r);
+    return proc && proc.cpu >= 80 && !isSuspiciousMiner(proc);
   });
 
   if (highCpu.length > 0) {
@@ -53,25 +194,14 @@ async function collectProcessSignals() {
     });
   }
 
-  // Strong miner hints by commandline
-  const minerHints = /(xmrig|randomx|stratum\+tcp|kdevtmpfsi|kinsing)/i;
-  const minerMatches = rowsForDetection.filter((r) => minerHints.test(r));
-  if (minerMatches.length > 0) {
-    alerts.push({
-      type: 'MINER_HINT_PROCESS',
-      severity: 'critical',
-      message: `พบคำใบ้ miner ในชื่อ/คำสั่ง process (${minerMatches.length} รายการ)`,
-      sample: minerMatches.slice(0, 5),
-    });
-  }
-
-  // quick load average signal – helps explain SFTP issues
+  // Load average
   const load = run('cat /proc/loadavg 2>/dev/null');
   const loadParts = load.split(' ').slice(0, 3);
 
   return {
-    topCpu: topRows,
+    topCpu: topRows.slice(0, 10),
     loadavg: loadParts.length === 3 ? loadParts : null,
+    killed,
     alerts,
   };
 }

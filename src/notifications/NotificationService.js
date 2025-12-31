@@ -1,330 +1,406 @@
 /**
- * ThreatShield Notification Service
- * Enterprise-grade multi-channel alert system
+ * Multi-Channel Notification Service
+ * Supports: Console, LINE, Telegram, Webhook, Email
+ * 
+ * @author AIWebFAZ
+ * @version 2.0.0
  */
 
 const https = require('https');
 const http = require('http');
 
 class NotificationService {
-  constructor() {
+  constructor(config = {}) {
     this.config = {
+      enabled: true,
+      channels: ['console'],
       line: {
         enabled: false,
-        token: process.env.LINE_TOKEN || '',
+        accessToken: process.env.LINE_ACCESS_TOKEN || '',
+        notifyToken: process.env.LINE_NOTIFY_TOKEN || ''
       },
       telegram: {
         enabled: false,
         botToken: process.env.TELEGRAM_BOT_TOKEN || '',
-        chatId: process.env.TELEGRAM_CHAT_ID || '',
-      },
-      email: {
-        enabled: false,
-        smtp: {
-          host: process.env.SMTP_HOST || 'smtp.gmail.com',
-          port: parseInt(process.env.SMTP_PORT) || 587,
-          user: process.env.SMTP_USER || '',
-          pass: process.env.SMTP_PASS || '',
-        },
-        to: process.env.ALERT_EMAIL || '',
+        chatId: process.env.TELEGRAM_CHAT_ID || ''
       },
       webhook: {
         enabled: false,
-        url: process.env.WEBHOOK_URL || '',
+        url: process.env.WEBHOOK_URL || ''
       },
-      // Notification rules
-      rules: {
-        critical: ['line', 'telegram', 'email', 'webhook'],
-        high: ['line', 'telegram'],
-        medium: ['line'],
-        low: [],
+      discord: {
+        enabled: false,
+        webhookUrl: process.env.DISCORD_WEBHOOK_URL || ''
       },
-      // Rate limiting (prevent spam)
-      rateLimit: {
-        maxPerMinute: 10,
-        cooldownMinutes: 5,
+      slack: {
+        enabled: false,
+        webhookUrl: process.env.SLACK_WEBHOOK_URL || ''
       },
+      ...config
     };
     
-    this.history = [];
-    this.rateLimitCounter = 0;
-    this.lastReset = Date.now();
-    
-    // Reset rate limit every minute
-    setInterval(() => {
-      this.rateLimitCounter = 0;
-      this.lastReset = Date.now();
-    }, 60000);
-  }
-
-  // Configure notification channels
-  configure(channel, settings) {
-    if (this.config[channel]) {
-      this.config[channel] = { ...this.config[channel], ...settings };
-      console.log(`[Notification] ${channel} configured:`, settings.enabled ? 'enabled' : 'disabled');
-      return true;
-    }
-    return false;
-  }
-
-  // Get current configuration (hide sensitive data)
-  getConfig() {
-    return {
-      line: { enabled: this.config.line.enabled, hasToken: !!this.config.line.token },
-      telegram: { enabled: this.config.telegram.enabled, hasBotToken: !!this.config.telegram.botToken },
-      email: { enabled: this.config.email.enabled, to: this.config.email.to },
-      webhook: { enabled: this.config.webhook.enabled, hasUrl: !!this.config.webhook.url },
-      rules: this.config.rules,
+    this.queue = [];
+    this.rateLimits = {
+      line: { count: 0, reset: Date.now() + 60000, max: 50 },
+      telegram: { count: 0, reset: Date.now() + 60000, max: 30 },
+      webhook: { count: 0, reset: Date.now() + 60000, max: 100 }
     };
   }
 
-  // Check rate limit
-  checkRateLimit() {
-    if (this.rateLimitCounter >= this.config.rateLimit.maxPerMinute) {
-      return false;
-    }
-    this.rateLimitCounter++;
-    return true;
-  }
-
-  // Main send method - routes to appropriate channels based on severity
-  async send(alert) {
-    if (!this.checkRateLimit()) {
-      console.log('[Notification] Rate limit exceeded, skipping notification');
-      return { success: false, error: 'Rate limit exceeded' };
-    }
-
-    const { severity = 'medium', title, message, details = {} } = alert;
-    const channels = this.config.rules[severity] || [];
+  /**
+   * Send notification to all enabled channels
+   */
+  async send(notification) {
+    if (!this.config.enabled) return;
     
-    const results = {
-      timestamp: new Date().toISOString(),
-      severity,
+    const { title, message, severity = 'info', data = {} } = notification;
+    const timestamp = new Date().toISOString();
+    
+    const formattedMessage = {
       title,
-      channels: {},
+      message,
+      severity,
+      timestamp,
+      hostname: require('os').hostname(),
+      data
     };
 
-    // Send to each enabled channel for this severity
-    for (const channel of channels) {
-      if (this.config[channel]?.enabled) {
-        try {
-          switch (channel) {
-            case 'line':
-              results.channels.line = await this.sendLine(title, message, severity);
-              break;
-            case 'telegram':
-              results.channels.telegram = await this.sendTelegram(title, message, severity, details);
-              break;
-            case 'email':
-              results.channels.email = await this.sendEmail(title, message, severity, details);
-              break;
-            case 'webhook':
-              results.channels.webhook = await this.sendWebhook(alert);
-              break;
-          }
-        } catch (error) {
-          results.channels[channel] = { success: false, error: error.message };
-        }
+    const results = [];
+
+    // Console (always)
+    if (this.config.channels.includes('console')) {
+      this.sendConsole(formattedMessage);
+      results.push({ channel: 'console', success: true });
+    }
+
+    // LINE Notify
+    if (this.config.line?.enabled || this.config.channels.includes('line')) {
+      try {
+        await this.sendLineNotify(formattedMessage);
+        results.push({ channel: 'line', success: true });
+      } catch (e) {
+        results.push({ channel: 'line', success: false, error: e.message });
       }
     }
 
-    // Store in history
-    this.history.unshift(results);
-    if (this.history.length > 100) this.history.pop();
+    // Telegram
+    if (this.config.telegram?.enabled || this.config.channels.includes('telegram')) {
+      try {
+        await this.sendTelegram(formattedMessage);
+        results.push({ channel: 'telegram', success: true });
+      } catch (e) {
+        results.push({ channel: 'telegram', success: false, error: e.message });
+      }
+    }
+
+    // Discord
+    if (this.config.discord?.enabled || this.config.channels.includes('discord')) {
+      try {
+        await this.sendDiscord(formattedMessage);
+        results.push({ channel: 'discord', success: true });
+      } catch (e) {
+        results.push({ channel: 'discord', success: false, error: e.message });
+      }
+    }
+
+    // Slack
+    if (this.config.slack?.enabled || this.config.channels.includes('slack')) {
+      try {
+        await this.sendSlack(formattedMessage);
+        results.push({ channel: 'slack', success: true });
+      } catch (e) {
+        results.push({ channel: 'slack', success: false, error: e.message });
+      }
+    }
+
+    // Custom Webhook
+    if (this.config.webhook?.enabled || this.config.channels.includes('webhook')) {
+      try {
+        await this.sendWebhook(formattedMessage);
+        results.push({ channel: 'webhook', success: true });
+      } catch (e) {
+        results.push({ channel: 'webhook', success: false, error: e.message });
+      }
+    }
 
     return results;
   }
 
-  // LINE Notify
-  async sendLine(title, message, severity) {
-    if (!this.config.line.token) {
-      return { success: false, error: 'LINE token not configured' };
-    }
-
-    const emoji = this.getSeverityEmoji(severity);
-    const text = `${emoji} ${title}\n\n${message}\n\n⏰ ${new Date().toLocaleString('th-TH')}`;
-
-    return new Promise((resolve) => {
-      const data = `message=${encodeURIComponent(text)}`;
-      
-      const options = {
-        hostname: 'notify-api.line.me',
-        path: '/api/notify',
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded',
-          'Authorization': `Bearer ${this.config.line.token}`,
-          'Content-Length': Buffer.byteLength(data),
-        },
-      };
-
-      const req = https.request(options, (res) => {
-        let body = '';
-        res.on('data', chunk => body += chunk);
-        res.on('end', () => {
-          resolve({
-            success: res.statusCode === 200,
-            statusCode: res.statusCode,
-          });
-        });
-      });
-
-      req.on('error', (e) => resolve({ success: false, error: e.message }));
-      req.write(data);
-      req.end();
-    });
+  /**
+   * Console output
+   */
+  sendConsole(msg) {
+    const icon = this.getSeverityIcon(msg.severity);
+    console.log(`${icon} [NOTIFICATION] ${msg.title}: ${msg.message}`);
   }
 
-  // Telegram Bot
-  async sendTelegram(title, message, severity, details = {}) {
-    if (!this.config.telegram.botToken || !this.config.telegram.chatId) {
-      return { success: false, error: 'Telegram not configured' };
+  /**
+   * LINE Notify
+   */
+  async sendLineNotify(msg) {
+    const token = this.config.line?.notifyToken || process.env.LINE_NOTIFY_TOKEN;
+    if (!token) throw new Error('LINE_NOTIFY_TOKEN not configured');
+
+    if (!this.checkRateLimit('line')) {
+      throw new Error('LINE rate limit exceeded');
     }
 
-    const emoji = this.getSeverityEmoji(severity);
-    const severityLabel = severity.toUpperCase();
-    
-    let text = `${emoji} <b>${title}</b>\n\n`;
-    text += `🔴 Severity: <code>${severityLabel}</code>\n`;
-    text += `📝 ${message}\n\n`;
-    
-    if (details.ip) text += `🌐 IP: <code>${details.ip}</code>\n`;
-    if (details.pid) text += `⚙️ PID: <code>${details.pid}</code>\n`;
-    if (details.path) text += `📁 Path: <code>${details.path}</code>\n`;
-    
-    text += `\n⏰ ${new Date().toLocaleString('th-TH')}`;
+    const icon = this.getSeverityIcon(msg.severity);
+    const text = `
+${icon} ${msg.title}
+━━━━━━━━━━━━━━━
+📝 ${msg.message}
+🖥️ Host: ${msg.hostname}
+⏰ Time: ${msg.timestamp}
+🔴 Severity: ${msg.severity.toUpperCase()}
+━━━━━━━━━━━━━━━
+🛡️ Anti-Hacker Agent`;
 
-    return new Promise((resolve) => {
-      const payload = JSON.stringify({
-        chat_id: this.config.telegram.chatId,
-        text: text,
-        parse_mode: 'HTML',
-      });
+    return this.httpRequest({
+      hostname: 'notify-api.line.me',
+      path: '/api/notify',
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/x-www-form-urlencoded'
+      }
+    }, `message=${encodeURIComponent(text)}`);
+  }
 
-      const options = {
-        hostname: 'api.telegram.org',
-        path: `/bot${this.config.telegram.botToken}/sendMessage`,
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Content-Length': Buffer.byteLength(payload),
+  /**
+   * Telegram Bot
+   */
+  async sendTelegram(msg) {
+    const botToken = this.config.telegram?.botToken || process.env.TELEGRAM_BOT_TOKEN;
+    const chatId = this.config.telegram?.chatId || process.env.TELEGRAM_CHAT_ID;
+    
+    if (!botToken || !chatId) {
+      throw new Error('TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID not configured');
+    }
+
+    if (!this.checkRateLimit('telegram')) {
+      throw new Error('Telegram rate limit exceeded');
+    }
+
+    const icon = this.getSeverityIcon(msg.severity);
+    const text = `
+${icon} <b>${this.escapeHtml(msg.title)}</b>
+
+📝 ${this.escapeHtml(msg.message)}
+🖥️ <b>Host:</b> ${msg.hostname}
+⏰ <b>Time:</b> ${msg.timestamp}
+🔴 <b>Severity:</b> ${msg.severity.toUpperCase()}
+
+🛡️ <i>Anti-Hacker Agent</i>`;
+
+    const payload = JSON.stringify({
+      chat_id: chatId,
+      text: text,
+      parse_mode: 'HTML',
+      disable_web_page_preview: true
+    });
+
+    return this.httpRequest({
+      hostname: 'api.telegram.org',
+      path: `/bot${botToken}/sendMessage`,
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Content-Length': Buffer.byteLength(payload)
+      }
+    }, payload);
+  }
+
+  /**
+   * Discord Webhook
+   */
+  async sendDiscord(msg) {
+    const webhookUrl = this.config.discord?.webhookUrl || process.env.DISCORD_WEBHOOK_URL;
+    if (!webhookUrl) throw new Error('DISCORD_WEBHOOK_URL not configured');
+
+    const url = new URL(webhookUrl);
+    const color = this.getSeverityColor(msg.severity);
+
+    const payload = JSON.stringify({
+      embeds: [{
+        title: `${this.getSeverityIcon(msg.severity)} ${msg.title}`,
+        description: msg.message,
+        color: color,
+        fields: [
+          { name: '🖥️ Host', value: msg.hostname, inline: true },
+          { name: '🔴 Severity', value: msg.severity.toUpperCase(), inline: true },
+          { name: '⏰ Time', value: msg.timestamp, inline: false }
+        ],
+        footer: { text: '🛡️ Anti-Hacker Agent' }
+      }]
+    });
+
+    return this.httpRequest({
+      hostname: url.hostname,
+      path: url.pathname,
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Content-Length': Buffer.byteLength(payload)
+      }
+    }, payload);
+  }
+
+  /**
+   * Slack Webhook
+   */
+  async sendSlack(msg) {
+    const webhookUrl = this.config.slack?.webhookUrl || process.env.SLACK_WEBHOOK_URL;
+    if (!webhookUrl) throw new Error('SLACK_WEBHOOK_URL not configured');
+
+    const url = new URL(webhookUrl);
+    const icon = this.getSeverityIcon(msg.severity);
+
+    const payload = JSON.stringify({
+      blocks: [
+        {
+          type: 'header',
+          text: { type: 'plain_text', text: `${icon} ${msg.title}` }
         },
-      };
+        {
+          type: 'section',
+          text: { type: 'mrkdwn', text: msg.message }
+        },
+        {
+          type: 'context',
+          elements: [
+            { type: 'mrkdwn', text: `*Host:* ${msg.hostname}` },
+            { type: 'mrkdwn', text: `*Severity:* ${msg.severity.toUpperCase()}` },
+            { type: 'mrkdwn', text: `*Time:* ${msg.timestamp}` }
+          ]
+        },
+        { type: 'divider' },
+        {
+          type: 'context',
+          elements: [{ type: 'mrkdwn', text: '🛡️ _Anti-Hacker Agent_' }]
+        }
+      ]
+    });
 
-      const req = https.request(options, (res) => {
-        let body = '';
-        res.on('data', chunk => body += chunk);
+    return this.httpRequest({
+      hostname: url.hostname,
+      path: url.pathname,
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Content-Length': Buffer.byteLength(payload)
+      }
+    }, payload);
+  }
+
+  /**
+   * Custom Webhook
+   */
+  async sendWebhook(msg) {
+    const webhookUrl = this.config.webhook?.url || process.env.WEBHOOK_URL;
+    if (!webhookUrl) throw new Error('WEBHOOK_URL not configured');
+
+    if (!this.checkRateLimit('webhook')) {
+      throw new Error('Webhook rate limit exceeded');
+    }
+
+    const url = new URL(webhookUrl);
+    const payload = JSON.stringify(msg);
+
+    return this.httpRequest({
+      hostname: url.hostname,
+      port: url.port || (url.protocol === 'https:' ? 443 : 80),
+      path: url.pathname + url.search,
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Content-Length': Buffer.byteLength(payload),
+        'User-Agent': 'Anti-Hacker-Agent/2.0'
+      }
+    }, payload, url.protocol === 'https:');
+  }
+
+  /**
+   * HTTP Request helper
+   */
+  httpRequest(options, payload, useHttps = true) {
+    return new Promise((resolve, reject) => {
+      const client = useHttps ? https : http;
+      
+      const req = client.request(options, (res) => {
+        let data = '';
+        res.on('data', chunk => data += chunk);
         res.on('end', () => {
-          try {
-            const result = JSON.parse(body);
-            resolve({ success: result.ok, messageId: result.result?.message_id });
-          } catch {
-            resolve({ success: false, error: 'Invalid response' });
+          if (res.statusCode >= 200 && res.statusCode < 300) {
+            resolve(data);
+          } else {
+            reject(new Error(`HTTP ${res.statusCode}: ${data}`));
           }
         });
       });
-
-      req.on('error', (e) => resolve({ success: false, error: e.message }));
-      req.write(payload);
+      
+      req.on('error', reject);
+      req.setTimeout(10000, () => {
+        req.destroy();
+        reject(new Error('Request timeout'));
+      });
+      
+      if (payload) req.write(payload);
       req.end();
     });
   }
 
-  // Email (simple SMTP - for production use nodemailer)
-  async sendEmail(title, message, severity, details = {}) {
-    // For now, return a stub - real implementation would use nodemailer
-    if (!this.config.email.to) {
-      return { success: false, error: 'Email not configured' };
+  /**
+   * Rate limiting
+   */
+  checkRateLimit(channel) {
+    const limit = this.rateLimits[channel];
+    if (!limit) return true;
+    
+    if (Date.now() > limit.reset) {
+      limit.count = 0;
+      limit.reset = Date.now() + 60000;
     }
-
-    // Log the email that would be sent
-    console.log('[Email Alert]', {
-      to: this.config.email.to,
-      subject: `[ThreatShield ${severity.toUpperCase()}] ${title}`,
-      body: message,
-    });
-
-    return { success: true, note: 'Email queued (stub)' };
+    
+    if (limit.count >= limit.max) {
+      return false;
+    }
+    
+    limit.count++;
+    return true;
   }
 
-  // Webhook
-  async sendWebhook(alert) {
-    if (!this.config.webhook.url) {
-      return { success: false, error: 'Webhook URL not configured' };
-    }
-
-    return new Promise((resolve) => {
-      const url = new URL(this.config.webhook.url);
-      const payload = JSON.stringify({
-        ...alert,
-        timestamp: new Date().toISOString(),
-        source: 'ThreatShield',
-      });
-
-      const options = {
-        hostname: url.hostname,
-        port: url.port || (url.protocol === 'https:' ? 443 : 80),
-        path: url.pathname,
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Content-Length': Buffer.byteLength(payload),
-        },
-      };
-
-      const protocol = url.protocol === 'https:' ? https : http;
-      const req = protocol.request(options, (res) => {
-        resolve({ success: res.statusCode >= 200 && res.statusCode < 300 });
-      });
-
-      req.on('error', (e) => resolve({ success: false, error: e.message }));
-      req.write(payload);
-      req.end();
-    });
-  }
-
-  // Helper: Get emoji for severity
-  getSeverityEmoji(severity) {
-    const emojis = {
+  /**
+   * Helper methods
+   */
+  getSeverityIcon(severity) {
+    const icons = {
       critical: '🚨',
-      high: '⚠️',
-      medium: '⚡',
-      low: 'ℹ️',
+      high: '🔴',
+      medium: '🟠',
+      low: '🟡',
+      info: '🔵'
     };
-    return emojis[severity] || '📢';
+    return icons[severity] || '📢';
   }
 
-  // Get notification history
-  getHistory(limit = 50) {
-    return this.history.slice(0, limit);
+  getSeverityColor(severity) {
+    const colors = {
+      critical: 0xFF0000,
+      high: 0xFF4500,
+      medium: 0xFFA500,
+      low: 0xFFFF00,
+      info: 0x00BFFF
+    };
+    return colors[severity] || 0x808080;
   }
 
-  // Test notification to all configured channels
-  async test() {
-    return this.send({
-      severity: 'medium',
-      title: '🧪 Test Notification',
-      message: 'This is a test notification from ThreatShield Security Platform.',
-      details: { test: true },
-    });
-  }
-
-  // Quick alert methods
-  async alertCritical(title, message, details = {}) {
-    return this.send({ severity: 'critical', title, message, details });
-  }
-
-  async alertHigh(title, message, details = {}) {
-    return this.send({ severity: 'high', title, message, details });
-  }
-
-  async alertMedium(title, message, details = {}) {
-    return this.send({ severity: 'medium', title, message, details });
-  }
-
-  async alertLow(title, message, details = {}) {
-    return this.send({ severity: 'low', title, message, details });
+  escapeHtml(text) {
+    return String(text)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
   }
 }
 
-module.exports = new NotificationService();
+module.exports = NotificationService;

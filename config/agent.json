@@ -1,0 +1,57 @@
+{
+  "interval": 30000,
+  "notifications": {
+    "enabled": true,
+    "channels": ["console"],
+    "line": {
+      "enabled": false,
+      "notifyToken": ""
+    },
+    "telegram": {
+      "enabled": false,
+      "botToken": "",
+      "chatId": ""
+    },
+    "discord": {
+      "enabled": false,
+      "webhookUrl": ""
+    },
+    "slack": {
+      "enabled": false,
+      "webhookUrl": ""
+    },
+    "webhook": {
+      "enabled": false,
+      "url": ""
+    }
+  },
+  "autoResponse": {
+    "enabled": true,
+    "killMiners": true,
+    "killSuspiciousProcesses": true,
+    "blockMaliciousIPs": false
+  },
+  "ai": {
+    "enabled": true,
+    "threatThreshold": 60,
+    "autoKillThreshold": 80,
+    "learningMode": true
+  },
+  "monitoring": {
+    "processes": true,
+    "network": true,
+    "files": true,
+    "auth": true,
+    "ports": true
+  },
+  "fileIntegrity": {
+    "enabled": true,
+    "paths": [
+      "/etc/passwd",
+      "/etc/shadow",
+      "/etc/sudoers",
+      "/etc/ssh/sshd_config",
+      "/root/.ssh/authorized_keys"
+    ]
+  }
+}
