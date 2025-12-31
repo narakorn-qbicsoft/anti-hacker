@@ -676,14 +676,14 @@
         <div class="card">
           <div class="card-header"><span><i class="fas fa-history"></i> Changelog</span></div>
           <div style="padding:20px;">
-            ${data.manifest?.changelog?.map(c => \`
+            ${data.manifest?.changelog?.map(c => `
               <div style="margin-bottom:15px; padding:15px; background:#0f172a; border-radius:8px;">
-                <strong style="color:#3b82f6;">v\${c.version}</strong>
+                <strong style="color:#3b82f6;">v${c.version}</strong>
                 <ul style="margin:10px 0 0 20px; color:#94a3b8;">
-                  \${c.changes.map(ch => \`<li>\${ch}</li>\`).join('')}
+                  ${c.changes.map(ch => `<li>${ch}</li>`).join('')}
                 </ul>
               </div>
-            \`).join('') || '<p style="color:#94a3b8;">No changelog</p>'}
+            `).join('') || '<p style="color:#94a3b8;">No changelog</p>'}
           </div>
         </div>
         
@@ -703,19 +703,19 @@
       const res = await fetch(API + '/api/intel/stats');
       const data = await res.json();
       
-      document.getElementById('pageContent').innerHTML = \`
+      document.getElementById('pageContent').innerHTML = `
         <h2><i class="fas fa-globe-americas"></i> Threat Intelligence Feed</h2>
         <p class="subtitle">🌐 External threat data from public feeds</p>
         
         <div class="card-grid">
           <div class="card"><div class="card-header"><span><i class="fas fa-ban"></i> Malicious IPs</span></div>
-            <div class="stat-number" style="color:#ef4444;">\${data.maliciousIPs?.toLocaleString() || 0}</div>
+            <div class="stat-number" style="color:#ef4444;">${data.maliciousIPs?.toLocaleString() || 0}</div>
           </div>
           <div class="card"><div class="card-header"><span><i class="fas fa-globe"></i> Bad Domains</span></div>
-            <div class="stat-number" style="color:#f59e0b;">\${data.maliciousDomains?.toLocaleString() || 0}</div>
+            <div class="stat-number" style="color:#f59e0b;">${data.maliciousDomains?.toLocaleString() || 0}</div>
           </div>
           <div class="card"><div class="card-header"><span><i class="fas fa-clock"></i> Last Update</span></div>
-            <div style="padding:20px;text-align:center;">\${data.lastUpdate ? new Date(data.lastUpdate).toLocaleString() : 'Never'}</div>
+            <div style="padding:20px;text-align:center;">${data.lastUpdate ? new Date(data.lastUpdate).toLocaleString() : 'Never'}</div>
           </div>
         </div>
         
@@ -741,29 +741,29 @@
         <div class="card">
           <div class="card-header"><span><i class="fas fa-database"></i> Feed Sources</span></div>
           <div style="padding:20px; display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:15px;">
-            \${(data.feeds || ['Feodo Tracker', 'URLhaus', 'SSL Blacklist', 'Emerging Threats']).map(f => \`
+            ${(data.feeds || ['Feodo Tracker', 'URLhaus', 'SSL Blacklist', 'Emerging Threats']).map(f => `
               <div style="background:#0f172a; padding:15px; border-radius:8px;">
-                <i class="fas fa-check-circle" style="color:#22c55e;"></i> \${f}
+                <i class="fas fa-check-circle" style="color:#22c55e;"></i> ${f}
               </div>
-            \`).join('')}
+            `).join('')}
           </div>
         </div>
-      \`;
+      `;
     }
     
     async function updateThreatFeeds() {
       document.getElementById('feedResult').innerHTML = '<i class="fas fa-spinner fa-spin"></i> Updating feeds...';
       const res = await fetch(API + '/api/intel/update', { method: 'POST' });
       const data = await res.json();
-      document.getElementById('feedResult').innerHTML = \`
+      document.getElementById('feedResult').innerHTML = `
         <div style="background:#22c55e20; padding:15px; border-radius:8px; border:1px solid #22c55e;">
           <p style="color:#22c55e; font-weight:bold;">✅ Feeds Updated!</p>
           <p style="color:#94a3b8; font-size:13px;">
-            IPs: \${data.totals?.maliciousIPs?.toLocaleString() || 0} | 
-            Domains: \${data.totals?.maliciousDomains?.toLocaleString() || 0}
+            IPs: ${data.totals?.maliciousIPs?.toLocaleString() || 0} | 
+            Domains: ${data.totals?.maliciousDomains?.toLocaleString() || 0}
           </p>
         </div>
-      \`;
+      `;
     }
     
     async function checkThreatIP() {
@@ -772,14 +772,14 @@
       const res = await fetch(API + '/api/intel/check/' + ip);
       const data = await res.json();
       document.getElementById('ipCheckResult').innerHTML = data.malicious 
-        ? \`<div style="background:#ef444420; padding:15px; border-radius:8px; border:1px solid #ef4444;">
+        ? `<div style="background:#ef444420; padding:15px; border-radius:8px; border:1px solid #ef4444;">
              <i class="fas fa-exclamation-triangle" style="color:#ef4444;"></i> 
-             <strong style="color:#ef4444;">\${ip}</strong> is <span style="color:#ef4444;">MALICIOUS</span>!
-           </div>\`
-        : \`<div style="background:#22c55e20; padding:15px; border-radius:8px; border:1px solid #22c55e;">
+             <strong style="color:#ef4444;">${ip}</strong> is <span style="color:#ef4444;">MALICIOUS</span>!
+           </div>`
+        : `<div style="background:#22c55e20; padding:15px; border-radius:8px; border:1px solid #22c55e;">
              <i class="fas fa-check-circle" style="color:#22c55e;"></i> 
-             <strong>\${ip}</strong> is <span style="color:#22c55e;">CLEAN</span>
-           </div>\`;
+             <strong>${ip}</strong> is <span style="color:#22c55e;">CLEAN</span>
+           </div>`;
     }
 
     // ========== EMAIL CONFIG PAGE ==========
@@ -787,16 +787,16 @@
       const res = await fetch(API + '/api/email/status');
       const data = await res.json();
       
-      document.getElementById('pageContent').innerHTML = \`
+      document.getElementById('pageContent').innerHTML = `
         <h2><i class="fas fa-envelope"></i> Email Notifications</h2>
         <p class="subtitle">📧 Configure email alerts for security events</p>
         
         <div class="card-grid">
           <div class="card"><div class="card-header"><span><i class="fas fa-toggle-on"></i> Status</span></div>
-            <div class="stat-number" style="color:\${data.enabled ? '#22c55e' : '#ef4444'};">\${data.enabled ? 'ENABLED' : 'DISABLED'}</div>
+            <div class="stat-number" style="color:${data.enabled ? '#22c55e' : '#ef4444'};">${data.enabled ? 'ENABLED' : 'DISABLED'}</div>
           </div>
           <div class="card"><div class="card-header"><span><i class="fas fa-inbox"></i> Queue</span></div>
-            <div class="stat-number">\${data.queueSize || 0}</div>
+            <div class="stat-number">${data.queueSize || 0}</div>
           </div>
         </div>
         
@@ -806,22 +806,22 @@
             <div style="display:grid; gap:15px; max-width:500px;">
               <div>
                 <label style="color:#94a3b8; display:block; margin-bottom:5px;">SMTP Host</label>
-                <input type="text" id="smtpHost" value="\${data.smtpHost || ''}" placeholder="smtp.gmail.com" style="width:100%; padding:10px; background:#1e293b; border:1px solid #334155; border-radius:8px; color:#e2e8f0;">
+                <input type="text" id="smtpHost" value="${data.smtpHost || ''}" placeholder="smtp.gmail.com" style="width:100%; padding:10px; background:#1e293b; border:1px solid #334155; border-radius:8px; color:#e2e8f0;">
               </div>
               <div>
                 <label style="color:#94a3b8; display:block; margin-bottom:5px;">SMTP Port</label>
-                <input type="number" id="smtpPort" value="\${data.smtpPort || 587}" style="width:100%; padding:10px; background:#1e293b; border:1px solid #334155; border-radius:8px; color:#e2e8f0;">
+                <input type="number" id="smtpPort" value="${data.smtpPort || 587}" style="width:100%; padding:10px; background:#1e293b; border:1px solid #334155; border-radius:8px; color:#e2e8f0;">
               </div>
               <div>
                 <label style="color:#94a3b8; display:block; margin-bottom:5px;">From Email</label>
-                <input type="email" id="fromEmail" value="\${data.fromEmail || ''}" placeholder="security@yourdomain.com" style="width:100%; padding:10px; background:#1e293b; border:1px solid #334155; border-radius:8px; color:#e2e8f0;">
+                <input type="email" id="fromEmail" value="${data.fromEmail || ''}" placeholder="security@yourdomain.com" style="width:100%; padding:10px; background:#1e293b; border:1px solid #334155; border-radius:8px; color:#e2e8f0;">
               </div>
               <div>
                 <label style="color:#94a3b8; display:block; margin-bottom:5px;">To Emails (comma separated)</label>
-                <input type="text" id="toEmails" value="\${(data.toEmails || []).join(', ')}" placeholder="admin@example.com, security@example.com" style="width:100%; padding:10px; background:#1e293b; border:1px solid #334155; border-radius:8px; color:#e2e8f0;">
+                <input type="text" id="toEmails" value="${(data.toEmails || []).join(', ')}" placeholder="admin@example.com, security@example.com" style="width:100%; padding:10px; background:#1e293b; border:1px solid #334155; border-radius:8px; color:#e2e8f0;">
               </div>
               <div style="display:flex; gap:10px; align-items:center;">
-                <input type="checkbox" id="emailEnabled" \${data.enabled ? 'checked' : ''}>
+                <input type="checkbox" id="emailEnabled" ${data.enabled ? 'checked' : ''}>
                 <label for="emailEnabled" style="color:#94a3b8;">Enable Email Notifications</label>
               </div>
               <div style="display:flex; gap:10px;">
@@ -836,7 +836,7 @@
             <div id="emailResult" style="margin-top:15px;"></div>
           </div>
         </div>
-      \`;
+      `;
     }
     
     async function saveEmailConfig() {
@@ -1093,20 +1093,20 @@
       const res = await fetch(API + '/api/isolation/status');
       const data = await res.json();
       
-      document.getElementById('pageContent').innerHTML = \`
+      document.getElementById('pageContent').innerHTML = `
         <h2><i class="fas fa-network-wired"></i> Endpoint Isolation</h2>
         <p class="subtitle">🔒 Network isolation control - Real-time status</p>
         <div class="card-grid">
           <div class="card"><div class="card-header"><span><i class="fas fa-shield-alt"></i> Status</span></div>
-            <div class="stat-number" style="color:\${data.isolated ? '#ef4444' : '#22c55e'};">\${data.isolated ? '🔒 ISOLATED' : '✅ NORMAL'}</div>
-            <p class="text-center text-muted">\${data.isolated ? 'Network restricted' : 'Full connectivity'}</p>
+            <div class="stat-number" style="color:${data.isolated ? '#ef4444' : '#22c55e'};">${data.isolated ? '🔒 ISOLATED' : '✅ NORMAL'}</div>
+            <p class="text-center text-muted">${data.isolated ? 'Network restricted' : 'Full connectivity'}</p>
           </div>
           <div class="card"><div class="card-header"><span><i class="fas fa-ban"></i> Blocked IPs</span></div>
-            <div class="stat-number">\${data.blockedIPs?.length || 0}</div>
+            <div class="stat-number">${data.blockedIPs?.length || 0}</div>
             <p class="text-center text-muted">Active blocks</p>
           </div>
           <div class="card"><div class="card-header"><span><i class="fas fa-check-circle"></i> Allowed IPs</span></div>
-            <div class="stat-number">\${data.allowedIPs?.length || 0}</div>
+            <div class="stat-number">${data.allowedIPs?.length || 0}</div>
             <p class="text-center text-muted">Whitelisted</p>
           </div>
         </div>
@@ -1119,11 +1119,11 @@
         </div>
         <div class="card">
           <div class="card-header"><span><i class="fas fa-list"></i> Blocked IPs</span></div>
-          <div id="blockedList">\${data.blockedIPs?.length ? data.blockedIPs.map(ip => \`
-            <div class="list-item"><i class="fas fa-ban" style="color:#ef4444;"></i> \${ip}</div>
-          \`).join('') : '<div style="padding:20px;text-align:center;color:#94a3b8;">No blocked IPs</div>'}</div>
+          <div id="blockedList">${data.blockedIPs?.length ? data.blockedIPs.map(ip => `
+            <div class="list-item"><i class="fas fa-ban" style="color:#ef4444;"></i> ${ip}</div>
+          `).join('') : '<div style="padding:20px;text-align:center;color:#94a3b8;">No blocked IPs</div>'}</div>
         </div>
-      \`;
+      `;
     }
     
     async function runIsolation() {
@@ -1141,7 +1141,7 @@
 
     // ========== MEMORY SCANNER ==========
     async function loadMemory() {
-      document.getElementById('pageContent').innerHTML = \`
+      document.getElementById('pageContent').innerHTML = `
         <h2><i class="fas fa-memory"></i> Memory Scanner</h2>
         <p class="subtitle">🧠 Scan RAM for fileless malware - EDR Technology</p>
         <div class="card-grid">
@@ -1164,7 +1164,7 @@
           <div class="card-header"><span><i class="fas fa-terminal"></i> Scan Results</span></div>
           <div id="memoryResults" style="padding:20px;color:#94a3b8;text-align:center;">Click a button above to start scanning...</div>
         </div>
-      \`;
+      `;
     }
     
     async function runMemoryScan(type) {
@@ -1174,22 +1174,22 @@
       const data = await res.json();
       
       if(data.threats?.length) {
-        document.getElementById('memoryResults').innerHTML = data.threats.map(t => \`
-          <div class="list-item" style="border-left:3px solid \${t.severity==='high'?'#ef4444':'#f59e0b'};">
-            <div><span class="severity \${t.severity}">\${t.severity}</span> <strong>\${t.type}</strong></div>
-            <div style="color:#94a3b8;font-size:13px;">PID: \${t.pid} | Process: \${t.process}</div>
-            <div style="color:#ef4444;font-size:12px;">\${t.details}</div>
+        document.getElementById('memoryResults').innerHTML = data.threats.map(t => `
+          <div class="list-item" style="border-left:3px solid ${t.severity==='high'?'#ef4444':'#f59e0b'};">
+            <div><span class="severity ${t.severity}">${t.severity}</span> <strong>${t.type}</strong></div>
+            <div style="color:#94a3b8;font-size:13px;">PID: ${t.pid} | Process: ${t.process}</div>
+            <div style="color:#ef4444;font-size:12px;">${t.details}</div>
           </div>
-        \`).join('');
+        `).join('');
       } else {
-        document.getElementById('memoryResults').innerHTML = \`
+        document.getElementById('memoryResults').innerHTML = `
           <div style="text-align:center;padding:40px;">
             <i class="fas fa-check-circle fa-3x" style="color:#22c55e;"></i>
             <h3 style="margin-top:20px;">✅ No Threats Found</h3>
-            <p style="color:#94a3b8;">Scanned \${data.processesScanned || 0} processes, \${data.memoryRegions || 0} memory regions</p>
-            <p style="color:#94a3b8;">Duration: \${data.scanDuration || '0'}ms</p>
+            <p style="color:#94a3b8;">Scanned ${data.processesScanned || 0} processes, ${data.memoryRegions || 0} memory regions</p>
+            <p style="color:#94a3b8;">Duration: ${data.scanDuration || '0'}ms</p>
           </div>
-        \`;
+        `;
       }
     }
 
@@ -1198,33 +1198,33 @@
       const res = await fetch(API + '/api/behavioral/status');
       const data = await res.json();
       
-      document.getElementById('pageContent').innerHTML = \`
+      document.getElementById('pageContent').innerHTML = `
         <h2><i class="fas fa-eye"></i> Behavioral Analysis</h2>
         <p class="subtitle">👁️ Real-time behavior monitoring - EDR Technology</p>
         <div class="card-grid">
           <div class="card"><div class="card-header"><span><i class="fas fa-play-circle"></i> Status</span></div>
-            <div class="stat-number" style="color:\${data.monitoring ? '#22c55e' : '#94a3b8'};">\${data.monitoring ? '🟢 ACTIVE' : '⚪ INACTIVE'}</div>
-            <p class="text-center text-muted">Monitoring every \${data.interval || 10} seconds</p>
+            <div class="stat-number" style="color:${data.monitoring ? '#22c55e' : '#94a3b8'};">${data.monitoring ? '🟢 ACTIVE' : '⚪ INACTIVE'}</div>
+            <p class="text-center text-muted">Monitoring every ${data.interval || 10} seconds</p>
           </div>
           <div class="card"><div class="card-header"><span><i class="fas fa-exclamation-triangle"></i> Alerts</span></div>
-            <div class="stat-number" style="color:#ef4444;">\${data.alertCount || 0}</div>
+            <div class="stat-number" style="color:#ef4444;">${data.alertCount || 0}</div>
             <p class="text-center text-muted">Behavioral alerts</p>
           </div>
           <div class="card"><div class="card-header"><span><i class="fas fa-microchip"></i> Monitored</span></div>
-            <div class="stat-number">\${data.processCount || 0}</div>
+            <div class="stat-number">${data.processCount || 0}</div>
             <p class="text-center text-muted">Active processes</p>
           </div>
         </div>
         <div class="card">
           <div class="card-header"><span><i class="fas fa-bell"></i> Recent Alerts</span></div>
-          <div id="behavioralAlerts">\${data.alerts?.length ? data.alerts.slice(0,20).map(a => \`
-            <div class="list-item" style="border-left:3px solid \${a.severity==='critical'?'#ef4444':a.severity==='high'?'#f59e0b':'#3b82f6'};">
-              <div><span class="severity \${a.severity}">\${a.severity}</span> <strong>\${a.type}</strong></div>
-              <div style="color:#94a3b8;font-size:13px;">PID: \${a.pid} | \${a.process}</div>
-              <div style="color:#ef4444;font-size:12px;">\${a.details || a.reason || ''}</div>
-              <div style="color:#64748b;font-size:11px;">\${new Date(a.timestamp).toLocaleString()}</div>
+          <div id="behavioralAlerts">${data.alerts?.length ? data.alerts.slice(0,20).map(a => `
+            <div class="list-item" style="border-left:3px solid ${a.severity==='critical'?'#ef4444':a.severity==='high'?'#f59e0b':'#3b82f6'};">
+              <div><span class="severity ${a.severity}">${a.severity}</span> <strong>${a.type}</strong></div>
+              <div style="color:#94a3b8;font-size:13px;">PID: ${a.pid} | ${a.process}</div>
+              <div style="color:#ef4444;font-size:12px;">${a.details || a.reason || ''}</div>
+              <div style="color:#64748b;font-size:11px;">${new Date(a.timestamp).toLocaleString()}</div>
             </div>
-          \`).join('') : '<div style="padding:20px;text-align:center;color:#94a3b8;">✅ No alerts - System behaving normally</div>'}</div>
+          `).join('') : '<div style="padding:20px;text-align:center;color:#94a3b8;">✅ No alerts - System behaving normally</div>'}</div>
         </div>
         <div class="card">
           <div class="card-header"><span><i class="fas fa-info-circle"></i> Detection Rules</span></div>
@@ -1236,12 +1236,12 @@
             <p>✅ Reverse shell detection</p>
           </div>
         </div>
-      \`;
+      `;
     }
 
     // ========== THREAT HUNTING ==========
     async function loadHunt() {
-      document.getElementById('pageContent').innerHTML = \`
+      document.getElementById('pageContent').innerHTML = `
         <h2><i class="fas fa-crosshairs"></i> Threat Hunting</h2>
         <p class="subtitle">🎯 MITRE ATT&CK based threat hunting - EDR Technology</p>
         <div class="card-grid">
@@ -1266,7 +1266,7 @@
           <div class="card-header"><span><i class="fas fa-terminal"></i> Hunt Results</span></div>
           <div id="huntResults" style="padding:20px;color:#94a3b8;text-align:center;">Click a button above to start hunting...</div>
         </div>
-      \`;
+      `;
     }
     
     async function runHunt(type) {
@@ -1276,22 +1276,22 @@
       const data = await res.json();
       
       if(data.findings?.length) {
-        document.getElementById('huntResults').innerHTML = data.findings.map(f => \`
-          <div class="list-item" style="border-left:3px solid \${f.severity==='critical'?'#ef4444':f.severity==='high'?'#f59e0b':'#3b82f6'};">
-            <div><span class="severity \${f.severity}">\${f.severity}</span> <strong>\${f.technique} - \${f.name}</strong></div>
-            <div style="color:#94a3b8;font-size:13px;">\${f.details}</div>
-            <div style="color:#64748b;font-size:11px;">Category: \${f.category}</div>
+        document.getElementById('huntResults').innerHTML = data.findings.map(f => `
+          <div class="list-item" style="border-left:3px solid ${f.severity==='critical'?'#ef4444':f.severity==='high'?'#f59e0b':'#3b82f6'};">
+            <div><span class="severity ${f.severity}">${f.severity}</span> <strong>${f.technique} - ${f.name}</strong></div>
+            <div style="color:#94a3b8;font-size:13px;">${f.details}</div>
+            <div style="color:#64748b;font-size:11px;">Category: ${f.category}</div>
           </div>
-        \`).join('');
+        `).join('');
       } else {
-        document.getElementById('huntResults').innerHTML = \`
+        document.getElementById('huntResults').innerHTML = `
           <div style="text-align:center;padding:40px;">
             <i class="fas fa-check-circle fa-3x" style="color:#22c55e;"></i>
             <h3 style="margin-top:20px;">✅ No Threats Found</h3>
-            <p style="color:#94a3b8;">Checked \${data.techniquesChecked || 6} MITRE ATT&CK techniques</p>
-            <p style="color:#94a3b8;">Duration: \${data.duration || '0'}ms</p>
+            <p style="color:#94a3b8;">Checked ${data.techniquesChecked || 6} MITRE ATT&CK techniques</p>
+            <p style="color:#94a3b8;">Duration: ${data.duration || '0'}ms</p>
           </div>
-        \`;
+        `;
       }
     }
     async function loadDeception() {
