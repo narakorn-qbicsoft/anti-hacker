@@ -1,6 +1,29 @@
 {
   "alerts": [
     {
+      "id": "ALERT-1767192036690-mthr",
+      "timestamp": "2025-12-31T14:40:36.690Z",
+      "ruleId": "IP_BANNED",
+      "ruleName": "IP Banned by Fail2ban",
+      "severity": "medium",
+      "category": "security",
+      "eventCount": 1,
+      "sourceIPs": [
+        "2.57.121.112"
+      ],
+      "users": [],
+      "groupInfo": null,
+      "evidence": [
+        {
+          "timestamp": "2025-12-31T14:40:15.429Z",
+          "message": "Banned 2.57.121.112 in jail sshd",
+          "source": "fail2ban"
+        }
+      ],
+      "status": "new",
+      "acknowledged": false
+    },
+    {
       "id": "ALERT-1767191764763-y28x",
       "timestamp": "2025-12-31T14:36:04.763Z",
       "ruleId": "IP_BANNED",
@@ -11672,48 +11695,25 @@
       ],
       "status": "new",
       "acknowledged": false
-    },
-    {
-      "id": "ALERT-1766939697950-mqjv",
-      "timestamp": "2025-12-28T16:34:57.950Z",
-      "ruleId": "IP_BANNED",
-      "ruleName": "IP Banned by Fail2ban",
-      "severity": "medium",
-      "category": "security",
-      "eventCount": 1,
-      "sourceIPs": [
-        "204.76.203.83"
-      ],
-      "users": [],
-      "groupInfo": null,
-      "evidence": [
-        {
-          "timestamp": "2025-12-28T16:34:29.564Z",
-          "message": "Banned 204.76.203.83 in jail sshd",
-          "source": "fail2ban"
-        }
-      ],
-      "status": "new",
-      "acknowledged": false
     }
   ],
   "stats": {
-    "totalEvents": 9314121,
+    "totalEvents": 9320200,
     "eventsBySource": {
-      "fail2ban": 1536095,
-      "nginx-access": 4821435,
-      "nginx-error": 2232683,
-      "dpkg": 723908
+      "fail2ban": 1536792,
+      "nginx-access": 4823931,
+      "nginx-error": 2235283,
+      "dpkg": 724194
     },
     "eventsBySeverity": {
-      "critical": 18837,
-      "high": 1484655,
-      "medium": 2519900,
-      "low": 3421680,
-      "info": 1869049
+      "critical": 18889,
+      "high": 1485313,
+      "medium": 2522604,
+      "low": 3423279,
+      "info": 1870115
     },
-    "alertsGenerated": 3933,
-    "correlationsMatched": 3933
+    "alertsGenerated": 3934,
+    "correlationsMatched": 3934
   },
-  "lastSaved": "2025-12-31T14:37:34.773Z"
+  "lastSaved": "2025-12-31T14:44:06.694Z"
 }
