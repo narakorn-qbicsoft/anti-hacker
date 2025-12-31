@@ -2,6 +2,7 @@ const express = require('express');
 const http = require('http');
 const WebSocket = require('ws');
 const cors = require('cors');
+const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
 
@@ -11,6 +12,7 @@ const MultiServerManager = require('../core/MultiServerManager');
 const AlertNotifier = require('../core/AlertNotifier');
 const ComplianceReportGenerator = require('../core/ComplianceReportGenerator');
 const AICopilot = require('../core/AICopilot');
+const AgentManager = require('./agentManager');
 
 const app = express();
 const server = http.createServer(app);
@@ -26,6 +28,7 @@ const serverManager = new MultiServerManager();
 const alertNotifier = new AlertNotifier();
 const complianceReports = new ComplianceReportGenerator();
 const aiCopilot = new AICopilot();
+const agentManager = new AgentManager(server);
 serverManager.startHealthCheck(60000);
 serverManager.on('server:offline', (server) => { broadcast('server:offline', server); console.log('[MultiServer] Server offline: ' + server.name); });
 
@@ -1573,6 +1576,100 @@ if (endpointIsolation) {
 
 console.log('[API] 🚀 EDR-Level Features loaded - Endpoint Isolation, Memory Scanner, Behavioral Analysis, Threat Hunting');
 
+// ============ REMOTE AGENT MANAGEMENT APIs ============
+
+// Get all connected agents
+app.get('/api/agents', (req, res) => {
+  const agents = agentManager.getAgents();
+  res.json({ agents, count: agents.length });
+});
+
+// Get agent stats
+app.get('/api/agents/stats', (req, res) => {
+  res.json(agentManager.getStats());
+});
+
+// Get specific agent
+app.get('/api/agents/:id', (req, res) => {
+  const agent = agentManager.getAgent(req.params.id);
+  if (agent) res.json(agent);
+  else res.status(404).json({ error: 'Agent not found' });
+});
+
+// Get agent scan history
+app.get('/api/agents/:id/scans', (req, res) => {
+  const scans = agentManager.getAgentScans(req.params.id, parseInt(req.query.limit) || 10);
+  res.json({ scans, count: scans.length });
+});
+
+// Trigger scan on agent
+app.post('/api/agents/:id/scan', (req, res) => {
+  const sent = agentManager.triggerScan(req.params.id);
+  res.json({ success: sent, message: sent ? 'Scan triggered' : 'Agent offline' });
+});
+
+// Isolate agent
+app.post('/api/agents/:id/isolate', (req, res) => {
+  const sent = agentManager.isolateAgent(req.params.id);
+  res.json({ success: sent, message: sent ? 'Isolation command sent' : 'Agent offline' });
+});
+
+// Restore agent network
+app.post('/api/agents/:id/restore', (req, res) => {
+  const sent = agentManager.restoreAgent(req.params.id);
+  res.json({ success: sent, message: sent ? 'Restore command sent' : 'Agent offline' });
+});
+
+// Kill process on agent
+app.post('/api/agents/:id/kill/:pid', (req, res) => {
+  const sent = agentManager.killProcess(req.params.id, parseInt(req.params.pid));
+  res.json({ success: sent, message: sent ? 'Kill command sent' : 'Agent offline' });
+});
+
+// Generate API key
+app.post('/api/agents/keys/generate', (req, res) => {
+  const { name } = req.body || {};
+  const key = agentManager.generateApiKey(name || 'unnamed');
+  res.json(key);
+});
+
+// List API keys
+app.get('/api/agents/keys', (req, res) => {
+  const keys = [];
+  for (const [key, data] of agentManager.apiKeys) {
+    keys.push({ key: key.substring(0, 10) + '...', ...data });
+  }
+  res.json({ keys, count: keys.length });
+});
+
+// Revoke API key
+app.delete('/api/agents/keys/:key', (req, res) => {
+  const revoked = agentManager.revokeApiKey(req.params.key);
+  res.json({ success: revoked });
+});
+
+// Broadcast to all agents
+app.post('/api/agents/broadcast', (req, res) => {
+  const { message } = req.body || {};
+  const sent = agentManager.broadcastToAgents(message);
+  res.json({ success: true, agentsSent: sent });
+});
+
+console.log('[API] 🔌 Remote Agent Management APIs loaded');
+
+
+// ============ INSTALL SCRIPT & AGENT DOWNLOAD ============
+app.get("/install.sh", (req, res) => {
+  const script = fs.readFileSync(path.join(__dirname, "../agent-package/install.sh"), "utf8");
+  res.type("text/plain").send(script);
+});
+
+app.get("/agent/download", (req, res) => {
+  const agent = fs.readFileSync(path.join(__dirname, "../agent-package/agent.js"), "utf8");
+  res.type("text/javascript").send(agent);
+});
+
+console.log("[API] 📦 Agent package endpoints loaded");
 
 // ============ CATCH-ALL ROUTE ============
 app.get('{/*path}', (req, res) => {

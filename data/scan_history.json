@@ -1,6 +1,6 @@
 [
   {
-    "timestamp": "2025-12-31T14:44:06.897Z",
+    "timestamp": "2025-12-31T15:39:37.954Z",
     "riskScore": 0,
     "threatCount": 0,
     "summary": {
@@ -13,189 +13,7 @@
     "threats": []
   },
   {
-    "timestamp": "2025-12-31T14:43:36.859Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2025-12-31T14:43:06.905Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2025-12-31T14:43:02.607Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2025-12-31T14:43:00.541Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2025-12-31T14:42:36.909Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2025-12-31T14:42:06.955Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2025-12-31T14:41:36.918Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2025-12-31T14:41:06.910Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2025-12-31T14:40:36.874Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2025-12-31T14:40:06.937Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2025-12-31T14:39:36.936Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2025-12-31T14:39:06.945Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2025-12-31T14:38:36.877Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2025-12-31T14:38:06.877Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2025-12-31T14:37:37.235Z",
+    "timestamp": "2025-12-31T15:39:08.111Z",
     "riskScore": 8,
     "threatCount": 1,
     "summary": {
@@ -209,7 +27,7 @@
       {
         "type": "HIGH_CPU_USAGE",
         "severity": "medium",
-        "details": "High CPU usage: 100%"
+        "details": "High CPU usage: 133%"
       }
     ]
   }

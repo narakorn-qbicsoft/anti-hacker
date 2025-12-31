@@ -177,6 +177,12 @@
           case 'predictor':
             await loadPredictor();
             break;
+          case 'agents':
+            await loadAgents();
+            break;
+          case 'agents':
+            await loadAgents();
+            break;
           case 'isolation':
             await loadIsolation();
             break;
@@ -587,6 +593,235 @@
     // ========== DECEPTION ==========
 
     // ========== ENDPOINT ISOLATION ==========
+
+    // ========== REMOTE AGENTS ==========
+    async function loadAgents() {
+      const res = await fetch(API + '/api/agents');
+      const data = await res.json();
+      const statsRes = await fetch(API + '/api/agents/stats');
+      const stats = await statsRes.json();
+      
+      document.getElementById('pageContent').innerHTML = `
+        <h2><i class="fas fa-satellite-dish"></i> Remote Agents</h2>
+        <p class="subtitle">🌐 Connected security agents from multiple servers</p>
+        <div class="card-grid">
+          <div class="card"><div class="card-header"><span><i class="fas fa-server"></i> Total Agents</span></div>
+            <div class="stat-number">${stats.totalAgents}</div>
+            <p class="text-center text-muted">Registered agents</p>
+          </div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-check-circle"></i> Online</span></div>
+            <div class="stat-number" style="color:#22c55e;">${stats.online}</div>
+            <p class="text-center text-muted">Active now</p>
+          </div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-times-circle"></i> Offline</span></div>
+            <div class="stat-number" style="color:#94a3b8;">${stats.offline}</div>
+            <p class="text-center text-muted">Disconnected</p>
+          </div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-exclamation-triangle"></i> Threats</span></div>
+            <div class="stat-number" style="color:#ef4444;">${stats.totalThreats}</div>
+            <p class="text-center text-muted">Across all agents</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span><i class="fas fa-key"></i> Install Command</span></div>
+          <div style="padding:20px;background:#0f172a;border-radius:8px;font-family:monospace;font-size:13px;overflow-x:auto;">
+            <code style="color:#22c55e;">curl -sSL https://raw.githubusercontent.com/AIWebFAZ/anti-hacker-agent/main/install.sh | sudo bash -s -- ws://${location.hostname}:3001 YOUR_API_KEY</code>
+          </div>
+          <div style="padding:10px 20px;"><button onclick="generateApiKey()" class="btn" style="background:#3b82f6;">🔑 Generate API Key</button></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span><i class="fas fa-list"></i> Connected Agents</span></div>
+          <div id="agentsList">${data.agents.length ? data.agents.map(a => `
+            <div class="list-item" style="display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${a.status==='online'?'#22c55e':'#94a3b8'};margin-right:8px;"></span>
+                <strong>${a.hostname}</strong>
+                <span style="color:#64748b;margin-left:10px;">${a.ip || 'N/A'}</span>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button onclick="triggerAgentScan('${a.id}')" class="btn" style="padding:4px 10px;font-size:12px;">🔍 Scan</button>
+                <button onclick="isolateAgent('${a.id}')" class="btn" style="padding:4px 10px;font-size:12px;background:#ef4444;">🔒 Isolate</button>
+              </div>
+            </div>
+          `).join('') : '<div style="padding:40px;text-align:center;color:#94a3b8;"><i class="fas fa-satellite-dish fa-3x" style="margin-bottom:20px;"></i><h3>No agents connected</h3><p>Install the agent on your servers using the command above</p></div>'}</div>
+        </div>
+      `;
+    }
+    
+    async function generateApiKey() {
+      const name = prompt('Enter a name for this API key:');
+      if (!name) return;
+      const res = await fetch(API + '/api/agents/keys/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name })
+      });
+      const data = await res.json();
+      alert('API Key generated:\n\n' + data.key + '\n\nSave this key - it won't be shown again!');
+    }
+    
+    async function triggerAgentScan(agentId) {
+      const res = await fetch(API + '/api/agents/' + agentId + '/scan', { method: 'POST' });
+      const data = await res.json();
+      alert(data.success ? '✅ Scan triggered!' : '❌ Agent offline');
+    }
+    
+    async function isolateAgent(agentId) {
+      if (!confirm('⚠️ This will isolate the endpoint from network. Continue?')) return;
+      const res = await fetch(API + '/api/agents/' + agentId + '/isolate', { method: 'POST' });
+      const data = await res.json();
+      alert(data.success ? '🔒 Isolation command sent!' : '❌ Agent offline');
+    }
+
+
+    // ========== AGENTS MANAGEMENT ==========
+    async function loadAgents() {
+      const res = await fetch(API + '/api/agents');
+      const data = await res.json();
+      const agents = data.agents || [];
+      
+      document.getElementById('pageContent').innerHTML = `
+        <h2><i class="fas fa-satellite-dish"></i> Remote Agents</h2>
+        <p class="subtitle">🌐 Manage remote security agents - Multi-Server Monitoring</p>
+        
+        <div class="card-grid">
+          <div class="card"><div class="card-header"><span><i class="fas fa-server"></i> Total Agents</span></div>
+            <div class="stat-number">${data.totalAgents || 0}</div>
+          </div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-check-circle"></i> Online</span></div>
+            <div class="stat-number" style="color:#22c55e;">${data.online || 0}</div>
+          </div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-times-circle"></i> Offline</span></div>
+            <div class="stat-number" style="color:#ef4444;">${data.offline || 0}</div>
+          </div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-exclamation-triangle"></i> Critical</span></div>
+            <div class="stat-number" style="color:#f59e0b;">${data.criticalAgents || 0}</div>
+          </div>
+        </div>
+        
+        <div class="card">
+          <div class="card-header">
+            <span><i class="fas fa-plus-circle"></i> Add New Agent</span>
+          </div>
+          <div style="padding:20px;">
+            <p style="color:#94a3b8; margin-bottom:15px;">Install agent on a new server with this command:</p>
+            <div style="background:#1e293b; padding:15px; border-radius:8px; font-family:monospace; font-size:13px; overflow-x:auto;">
+              <code style="color:#22c55e;">curl -sSL http://103.253.73.34:3001/install.sh | API_KEY=YOUR_KEY bash</code>
+            </div>
+            <button onclick="generateApiKey()" class="btn" style="margin-top:15px; background:#3b82f6;">
+              <i class="fas fa-key"></i> Generate API Key
+            </button>
+            <div id="newApiKey" style="margin-top:10px;"></div>
+          </div>
+        </div>
+        
+        <div class="card">
+          <div class="card-header"><span><i class="fas fa-list"></i> Connected Agents</span></div>
+          <div id="agentsList">
+            ${agents.length ? agents.map(a => `
+              <div class="list-item" style="display:flex; justify-content:space-between; align-items:center; border-left:3px solid ${a.status==='online'?'#22c55e':'#ef4444'};">
+                <div style="flex:1;">
+                  <div style="display:flex; align-items:center; gap:10px;">
+                    <span style="width:10px; height:10px; border-radius:50%; background:${a.status==='online'?'#22c55e':'#ef4444'};"></span>
+                    <strong>${a.hostname}</strong>
+                    <span style="color:#64748b; font-size:12px;">${a.id}</span>
+                  </div>
+                  <div style="color:#94a3b8; font-size:13px; margin-top:5px;">
+                    <i class="fas fa-globe"></i> ${a.ip} &nbsp;|&nbsp;
+                    <i class="fas fa-clock"></i> ${new Date(a.lastSeen).toLocaleString()}
+                  </div>
+                </div>
+                <div style="display:flex; gap:10px; align-items:center;">
+                  <span class="severity ${a.riskScore > 70 ? 'critical' : a.riskScore > 30 ? 'high' : 'low'}">${a.riskScore || 0}%</span>
+                  <span style="color:#94a3b8;">${a.threatCount || 0} threats</span>
+                  <button onclick="viewAgent('${a.id}')" class="btn" style="padding:5px 10px; font-size:12px;">View</button>
+                </div>
+              </div>
+            `).join('') : '<div style="padding:40px; text-align:center; color:#94a3b8;"><i class="fas fa-satellite-dish fa-3x" style="opacity:0.3;"></i><p style="margin-top:20px;">No agents connected yet</p><p>Install an agent on a remote server to get started</p></div>'}
+          </div>
+        </div>
+      `;
+    }
+    
+    async function generateApiKey() {
+      const name = prompt('Enter agent name (e.g., web-server-1):');
+      if (!name) return;
+      
+      const res = await fetch(API + '/api/agents/key', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name })
+      });
+      const data = await res.json();
+      
+      if (data.key) {
+        document.getElementById('newApiKey').innerHTML = `
+          <div style="background:#22c55e20; border:1px solid #22c55e; padding:15px; border-radius:8px;">
+            <p style="color:#22c55e; font-weight:bold;">✅ API Key Generated!</p>
+            <p style="color:#94a3b8; font-size:12px; margin-top:5px;">Save this key - it won't be shown again:</p>
+            <code style="background:#1e293b; padding:10px; display:block; margin-top:10px; border-radius:4px; word-break:break-all;">${data.key}</code>
+          </div>
+        `;
+      }
+    }
+    
+    async function viewAgent(agentId) {
+      const res = await fetch(API + '/api/agents/' + agentId);
+      const agent = await res.json();
+      
+      document.getElementById('pageContent').innerHTML = `
+        <h2><i class="fas fa-server"></i> ${agent.hostname || 'Agent'}</h2>
+        <p class="subtitle">🔍 Agent Details - ${agentId}</p>
+        <button onclick="loadAgents()" class="btn" style="margin-bottom:20px;"><i class="fas fa-arrow-left"></i> Back</button>
+        
+        <div class="card-grid">
+          <div class="card"><div class="card-header"><span>Status</span></div>
+            <div class="stat-number" style="color:${agent.status==='online'?'#22c55e':'#ef4444'};">${agent.status?.toUpperCase() || 'UNKNOWN'}</div>
+          </div>
+          <div class="card"><div class="card-header"><span>Risk Score</span></div>
+            <div class="stat-number" style="color:${agent.riskScore>70?'#ef4444':agent.riskScore>30?'#f59e0b':'#22c55e'};">${agent.riskScore || 0}%</div>
+          </div>
+          <div class="card"><div class="card-header"><span>Threats</span></div>
+            <div class="stat-number">${agent.threats?.length || 0}</div>
+          </div>
+        </div>
+        
+        <div class="card">
+          <div class="card-header"><span><i class="fas fa-info-circle"></i> System Info</span></div>
+          <div style="padding:20px; display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:15px;">
+            <div><strong>Hostname:</strong> ${agent.hostname}</div>
+            <div><strong>IP:</strong> ${agent.ip}</div>
+            <div><strong>OS:</strong> ${agent.os}</div>
+            <div><strong>Version:</strong> ${agent.version}</div>
+            <div><strong>Registered:</strong> ${new Date(agent.registeredAt).toLocaleString()}</div>
+            <div><strong>Last Seen:</strong> ${new Date(agent.lastSeen).toLocaleString()}</div>
+          </div>
+        </div>
+        
+        <div class="card">
+          <div class="card-header"><span><i class="fas fa-chart-line"></i> Metrics</span></div>
+          <div style="padding:20px; display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:15px;">
+            <div><strong>CPU Cores:</strong> ${agent.metrics?.cpus || 'N/A'}</div>
+            <div><strong>Memory:</strong> ${agent.metrics?.freeMemGB || 0}/${agent.metrics?.totalMemGB || 0} GB free</div>
+            <div><strong>Memory Usage:</strong> ${agent.metrics?.memUsage || 0}%</div>
+            <div><strong>Uptime:</strong> ${Math.round((agent.metrics?.uptime || 0)/3600)} hours</div>
+          </div>
+        </div>
+        
+        <div class="card">
+          <div class="card-header"><span><i class="fas fa-exclamation-triangle"></i> Recent Threats</span></div>
+          <div id="agentThreats">
+            ${agent.threats?.length ? agent.threats.slice(0,20).map(t => `
+              <div class="list-item" style="border-left:3px solid ${t.severity==='critical'?'#ef4444':'#f59e0b'};">
+                <div><span class="severity ${t.severity}">${t.severity}</span> <strong>${t.type}</strong></div>
+                <div style="color:#94a3b8; font-size:13px;">${t.details}</div>
+                <div style="color:#64748b; font-size:11px;">${new Date(t.reportedAt).toLocaleString()}</div>
+              </div>
+            `).join('') : '<div style="padding:20px; text-align:center; color:#94a3b8;">✅ No threats detected</div>'}
+          </div>
+        </div>
+      `;
+    }
     async function loadIsolation() {
       const res = await fetch(API + '/api/isolation/status');
       const data = await res.json();

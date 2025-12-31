@@ -1,0 +1,11 @@
+{
+  "ahk_055637672dc7a1ecabfb924badc307bbf4991b758c171e680bca3930db7cc0d7": {
+    "name": "test-key",
+    "permissions": [
+      "read",
+      "write"
+    ],
+    "createdAt": "2025-12-31T15:22:25.896Z",
+    "lastUsed": null
+  }
+}
