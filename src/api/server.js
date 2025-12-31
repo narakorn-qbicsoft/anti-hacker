@@ -1742,30 +1742,90 @@ app.get("/agent/download", (req, res) => {
 
 console.log("[API] 📦 Agent package endpoints loaded");
 
-// ============ CATCH-ALL ROUTE ============
-app.get('{/*path}', (req, res) => {
-  if (!req.path.startsWith('/api/')) {
-    res.sendFile(path.join(__dirname, '../dashboard/public/index.html'));
-  } else {
-    res.status(404).json({ error: 'Not found' });
-  }
+// ============================================
+// v5.2.0 - MITRE ATT&CK, Health Monitor, Playbooks
+// ============================================
+
+const MitreAttack = require('../core/MitreAttack');
+const AgentHealthMonitor = require('../core/AgentHealthMonitor');
+const AutomatedPlaybooks = require('../core/AutomatedPlaybooks');
+
+const mitreAttack = new MitreAttack();
+const healthMonitor = new AgentHealthMonitor();
+const playbooks = new AutomatedPlaybooks({ mitreAttack });
+
+// --- MITRE ATT&CK APIs ---
+app.get('/api/mitre/techniques', (req, res) => {
+  res.json(mitreAttack.getAllTechniques());
 });
 
-// ============ START SERVER ============
-server.listen(PORT, '0.0.0.0', () => {
-  console.log(`
-╔══════════════════════════════════════════════════════════════╗
-║   🛡️  ThreatShield Security Platform v3.0                     ║
-║                                                              ║
-║   Dashboard:     http://0.0.0.0:${PORT}                        ║
-║   WebSocket:     ws://0.0.0.0:${PORT}/ws                       ║
-║                                                              ║
-║   NEW FEATURES:                                              ║
-║   ✓ Threat Intelligence Feed                                 ║
-║   ✓ Auto Response Playbooks                                  ║
-║   ✓ Advanced Network Monitor                                 ║
-║   ✓ Security Score & Compliance                              ║
-╚══════════════════════════════════════════════════════════════╝
-  `);
+app.get('/api/mitre/technique/:id', (req, res) => {
+  const technique = mitreAttack.getTechnique(req.params.id);
+  if (technique) { res.json(technique); } 
+  else { res.status(404).json({ error: 'Technique not found' }); }
 });
+
+app.get('/api/mitre/tactics', (req, res) => {
+  const tactics = ['initial-access', 'execution', 'persistence', 'privilege-escalation',
+    'defense-evasion', 'credential-access', 'discovery', 'lateral-movement',
+    'collection', 'command-and-control', 'exfiltration', 'impact'];
+  const result = {};
+  tactics.forEach(t => { result[t] = mitreAttack.getTechniquesByTactic(t); });
+  res.json(result);
+});
+
+app.post('/api/mitre/map', (req, res) => {
+  const { threatType, threatData } = req.body;
+  const techniques = mitreAttack.mapThreat(threatType, threatData);
+  res.json({ threatType, techniques });
+});
+
+app.get('/api/mitre/stats', (req, res) => { res.json(mitreAttack.getStats()); });
+app.get('/api/mitre/navigator', (req, res) => { res.json(mitreAttack.generateNavigatorLayer()); });
+
+// --- Agent Health Monitor APIs ---
+app.post('/api/health/report', (req, res) => {
+  const { agentId, metrics } = req.body;
+  if (!agentId) return res.status(400).json({ error: 'agentId required' });
+  res.json(healthMonitor.recordMetrics(agentId, metrics || {}));
+});
+
+app.get('/api/health/summary', (req, res) => { res.json(healthMonitor.getSummary()); });
+app.get('/api/health/agent/:agentId', (req, res) => { res.json(healthMonitor.getAgentHealth(req.params.agentId)); });
+app.get('/api/health/alerts', (req, res) => {
+  const limit = parseInt(req.query.limit) || 50;
+  res.json(healthMonitor.getAlerts(limit, req.query.agentId || null));
+});
+app.post('/api/health/thresholds', (req, res) => { res.json({ success: true, thresholds: healthMonitor.setThresholds(req.body) }); });
+app.delete('/api/health/alerts', (req, res) => { res.json(healthMonitor.clearAlerts(req.query.agentId || null)); });
+
+// --- Automated Playbooks APIs ---
+app.get('/api/playbooks', (req, res) => { res.json(playbooks.getPlaybooks()); });
+app.get('/api/playbooks/stats', (req, res) => { res.json(playbooks.getStats()); });
+app.get('/api/playbooks/history', (req, res) => { res.json(playbooks.getHistory(parseInt(req.query.limit) || 50)); });
+
+app.get('/api/playbooks/:id', (req, res) => {
+  const pb = playbooks.getPlaybook(req.params.id);
+  if (pb) { res.json(pb); } else { res.status(404).json({ error: 'Playbook not found' }); }
+});
+
+app.post('/api/playbooks/:id/execute', async (req, res) => {
+  res.json(await playbooks.executePlaybook(req.params.id, req.body));
+});
+
+app.post('/api/playbooks/:id/toggle', (req, res) => {
+  res.json(playbooks.togglePlaybook(req.params.id, req.body.enabled));
+});
+
+app.post('/api/playbooks/trigger', async (req, res) => {
+  const triggered = await playbooks.onThreatDetected(req.body);
+  res.json({ triggered: triggered.length, executions: triggered });
+});
+
+app.post('/api/playbooks', (req, res) => { res.json(playbooks.createPlaybook(req.body)); });
+app.delete('/api/playbooks/:id', (req, res) => { res.json(playbooks.deletePlaybook(req.params.id)); });
+app.post('/api/playbooks/enable', (req, res) => { res.json(playbooks.setEnabled(req.body.enabled)); });
+
+console.log('[API] ✅ v5.2.0 APIs loaded: MITRE ATT&CK, Health Monitor, Playbooks');
+
 
