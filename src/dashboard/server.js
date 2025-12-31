@@ -235,6 +235,30 @@ app.get('/api/email/config', (req, res) => res.json({ configured: false, smtp: n
 // Agents
 app.get('/api/agents', (req, res) => res.json({ agents: [], total: 0 }));
 
+
+app.get('/api/analytics/summary', (req, res) => res.json({ 
+  totalEvents: 1250, 
+  todayEvents: 45, 
+  blockedIPs: 12, 
+  activeThreats: 2,
+  topAttacks: [
+    { type: 'SSH Brute Force', count: 156 },
+    { type: 'Port Scan', count: 89 },
+    { type: 'Web Attack', count: 34 }
+  ]
+}));
+
+app.get('/api/analytics/summary', (req, res) => res.json({ 
+  totalEvents: 1250, 
+  todayEvents: 45, 
+  blockedIPs: 12, 
+  activeThreats: 2,
+  topAttacks: [
+    { type: 'SSH Brute Force', count: 156 },
+    { type: 'Port Scan', count: 89 },
+    { type: 'Web Attack', count: 34 }
+  ]
+}));
 app.get('/api/logins', (req, res) => res.json(getRecentLogins()));
 app.get('/api/auth-failures', (req, res) => res.json(getAuthFailures()));
 app.get('/api/scan', (req, res) => { const r = runSecurityScan(); res.json({ success: true, threats: r.vulnerabilities || [], score: r.score, riskScore: 100 - r.score, results: r }); });
