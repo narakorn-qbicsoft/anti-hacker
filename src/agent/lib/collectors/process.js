@@ -20,7 +20,7 @@ const CONFIG = {
 function parseTopCpu(output) {
   const lines = output.split('\n').filter(Boolean);
   const rows = lines.map((l) => l.trim()).filter(Boolean);
-  return rows.slice(0, 15);
+  return rows.slice(1, 15);  // Skip header row
 }
 
 function isSelfNoise(psRow) {
@@ -182,7 +182,17 @@ async function collectProcessSignals() {
   // High CPU alert (for non-miners)
   const highCpu = rowsForDetection.filter((r) => {
     const proc = parsePsAuxRow(r);
-    return proc && proc.cpu >= 80 && !isSuspiciousMiner(proc);
+    if (!proc || proc.cpu < 80 || isSuspiciousMiner(proc)) return false;
+    
+    // Filter out monitoring/short-lived commands (false positives)
+    const cmd = proc.command.toLowerCase();
+    if (cmd.includes('ps aux') || cmd.includes('top') || 
+        cmd.includes('htop') || cmd.includes('--sort=-%cpu') ||
+        cmd.includes('grep') || cmd.includes('awk') ||
+        cmd.length < 5) {
+      return false;
+    }
+    return true;
   });
 
   if (highCpu.length > 0) {

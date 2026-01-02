@@ -2826,25 +2826,27 @@ div[style*="grid-template-columns"] {
       const sys = data.system;
       
       // System health
-      const cpuCores = sys.cpu?.cores || 1;
-      const cpuLoad = sys.cpu?.loadAvg?.[0] || 0;
-      const cpuPct = Math.min(100, (cpuLoad / cpuCores) * 100);
-      document.getElementById('cpuValue').textContent = cpuPct.toFixed(0) + '%';
+      const cpuCores = sys.cpus || 1;
+      const cpuLoad = sys.loadAvg?.[0] || 0;
+      const cpuPct = parseFloat(sys.cpu) || Math.min(100, (cpuLoad / cpuCores) * 100);
+      document.getElementById('cpuValue').textContent = (typeof cpuPct === 'number' ? cpuPct.toFixed(0) : cpuPct) + '%';
       document.getElementById('cpuBar').style.width = cpuPct + '%';
       document.getElementById('cpuBar').className = 'progress-fill ' + (cpuPct > 80 ? 'high' : cpuPct > 50 ? 'medium' : 'low');
       
-      const memPct = parseFloat(sys.memory?.percent) || 0;
-      document.getElementById('memValue').textContent = memPct.toFixed(0) + '%';
+      const memPct = typeof sys.memory === 'number' ? sys.memory : (parseFloat(sys.memory?.percent) || sys.memoryUsedPercent || 0);
+      document.getElementById('memValue').textContent = (typeof memPct === 'number' ? memPct.toFixed(0) : memPct) + '%';
       document.getElementById('memBar').style.width = memPct + '%';
       document.getElementById('memBar').className = 'progress-fill ' + (memPct > 90 ? 'high' : memPct > 70 ? 'medium' : 'low');
       
-      const diskPct = parseInt(sys.disk?.percent) || 0;
+      const diskPct = typeof sys.disk === 'number' ? sys.disk : (parseInt(sys.disk?.percent?.replace('%','')) || 0);
       document.getElementById('diskValue').textContent = diskPct + '%';
       document.getElementById('diskBar').style.width = diskPct + '%';
       document.getElementById('diskBar').className = 'progress-fill ' + (diskPct > 90 ? 'high' : diskPct > 70 ? 'medium' : 'low');
       
-      document.getElementById('uptimeValue').textContent = sys.uptime?.formatted || '-';
+      document.getElementById('uptimeValue').textContent = (typeof sys.uptime === 'object' ? sys.uptime?.formatted : sys.uptime) || '-';
       document.getElementById('scanCount').textContent = sys.engineStats?.scansCompleted || data.scanCount || 0;
+      document.getElementById('bruteForce').textContent = sys.failedLogins || 0;
+      window.systemStatus = sys;
     }
     
     function updateScan(data) {
@@ -2894,7 +2896,7 @@ div[style*="grid-template-columns"] {
       document.getElementById('navThreatCount').textContent = summary.total || 0;
       
       // Brute force count
-      const bfCount = threats.filter(t => t.type === 'BRUTE_FORCE_ATTEMPT').reduce((sum, t) => sum + (t.attempts || 0), 0);
+      const bfCount = window.systemStatus?.failedLogins || threats.filter(t => t.type === 'BRUTE_FORCE_ATTEMPT').reduce((sum, t) => sum + (t.attempts || 0), 0);
       document.getElementById('bruteForce').textContent = bfCount;
       
       // Last scan time
@@ -2959,9 +2961,10 @@ div[style*="grid-template-columns"] {
       
       const bannedList = document.getElementById('bannedIPsList');
       if (data.bannedIPs && data.bannedIPs.length > 0) {
-        bannedList.innerHTML = data.bannedIPs.map(ip => 
-          '<span style="background: rgba(248,81,73,0.15); color: var(--danger); padding: 6px 12px; border-radius: 6px; font-size: 13px; font-family: monospace;">' + ip + ' <button onclick="unblockIP(\'' + ip + '\')" style="background:none;border:none;color:var(--text-dim);cursor:pointer;margin-left:4px;"><i class="fas fa-times"></i></button></span>'
-        ).join('');
+        bannedList.innerHTML = data.bannedIPs.map(item => { 
+          const ipAddr = typeof item === 'string' ? item : item.ip;
+          return '<span style="background: rgba(248,81,73,0.15); color: var(--danger); padding: 6px 12px; border-radius: 6px; font-size: 13px; font-family: monospace;">' + ipAddr + ' <button onclick="unblockIP(\'' + ipAddr + '\')" style="background:none;border:none;color:var(--text-dim);cursor:pointer;margin-left:4px;"><i class="fas fa-times"></i></button></span>';
+        }).join('');
       } else {
         bannedList.innerHTML = '<span style="color: var(--text-dim);">No IPs currently banned</span>';
       }
@@ -3173,7 +3176,7 @@ div[style*="grid-template-columns"] {
         document.getElementById('fwFailedAttempts').textContent = data.failedAttempts || 0;
         const grid = document.getElementById('bannedIPsGrid');
         if (data.bannedIPs && data.bannedIPs.length > 0) {
-          grid.innerHTML = data.bannedIPs.map(ip => '<div style="background:var(--bg-hover);padding:12px 16px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;font-family:monospace;"><span style="color:var(--danger);">' + ip + '</span><button onclick="unblockIP(\'' + ip + '\')" style="background:none;border:none;color:var(--text-dim);cursor:pointer;"><i class="fas fa-times"></i></button></div>').join('');
+          grid.innerHTML = data.bannedIPs.map(item => { const ipAddr = typeof item === 'string' ? item : item.ip; return '<div style="background:var(--bg-hover);padding:12px 16px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;font-family:monospace;"><span style="color:var(--danger);">' + ipAddr + '</span><button onclick="unblockIP(\'' + ipAddr + '\')" style="background:none;border:none;color:var(--text-dim);cursor:pointer;"><i class="fas fa-times"></i></button></div>'; }).join('');
         } else {
           grid.innerHTML = '<div style="color:var(--text-dim);">No IPs currently banned</div>';
         }

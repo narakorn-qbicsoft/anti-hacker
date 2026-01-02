@@ -419,6 +419,38 @@ ${icon} <b>${this.escapeHtml(msg.title)}</b>
     return this.send({ title, message, severity: 'low', data });
   }
 
+  // Get current configuration
+  getConfig() {
+    return {
+      enabled: this.config.enabled,
+      channels: this.config.channels,
+      line: { enabled: this.config.line?.enabled || false },
+      telegram: { enabled: this.config.telegram?.enabled || false },
+      discord: { enabled: this.config.discord?.enabled || false },
+      slack: { enabled: this.config.slack?.enabled || false },
+      webhook: { enabled: this.config.webhook?.enabled || false }
+    };
+  }
+
+  // Configure a channel
+  configure(channel, settings) {
+    if (this.config[channel]) {
+      this.config[channel] = { ...this.config[channel], ...settings };
+      return { success: true, channel, settings: this.config[channel] };
+    }
+    return { success: false, error: "Unknown channel: " + channel };
+  }
+
+  // Get notification history
+  getHistory(limit = 50) {
+    return this.queue.slice(-limit);
+  }
+
+  // Test notification
+  async test() {
+    return this.send({ title: "Test", message: "Test notification from ThreatShield", severity: "info" });
+  }
+
   async alertInfo(title, message, data = {}) {
     return this.send({ title, message, severity: 'info', data });
   }

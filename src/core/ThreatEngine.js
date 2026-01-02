@@ -28,14 +28,105 @@ class ThreatEngine extends EventEmitter {
   async runFullScan() {
     const startTime = Date.now();
     const results = { timestamp: new Date().toISOString(), duration: 0, threats: [], riskScore: 0, summary: {} };
-
+    
     try {
-      const [processThreats, authThreats] = await Promise.all([
-        this.scanProcesses(),
-        this.scanAuthLogs()
-      ]);
-
-      let allThreats = [...processThreats, ...authThreats];
+      // Use new collectors system
+      const { collectAll } = require('../agent/lib/collectors');
+      const collected = await collectAll();
+      
+      // Collect threats from all collectors
+      let allThreats = [];
+      
+      // Process collector
+      if (collected.processes) {
+        if (collected.processes.minerProcesses) {
+          for (const m of collected.processes.minerProcesses) {
+            allThreats.push({
+              type: 'CRYPTO_MINER', severity: 'critical',
+              pid: m.pid, user: m.user, command: m.command, cpu: m.cpu,
+              details: 'Detected crypto miner: ' + m.miner,
+              autoAction: 'kill'
+            });
+          }
+        }
+        if (collected.processes.highCpuProcesses) {
+          for (const p of collected.processes.highCpuProcesses) {
+            // Skip monitoring commands
+            if (p.command && (p.command.includes('ps aux') || p.command.includes('[node]'))) continue;
+            allThreats.push({
+              type: 'HIGH_CPU_USAGE', severity: 'medium',
+              pid: p.pid, user: p.user, command: p.command, cpu: p.cpu,
+              details: 'High CPU usage: ' + p.cpu + '%'
+            });
+          }
+        }
+      }
+      
+      // Network collector
+      if (collected.network && collected.network.suspiciousConnections) {
+        for (const conn of collected.network.suspiciousConnections) {
+          allThreats.push({
+            type: 'SUSPICIOUS_CONNECTION', severity: 'high',
+            ip: conn.ip, port: conn.port, pid: conn.pid,
+            details: conn.reason || 'Suspicious outbound connection'
+          });
+        }
+      }
+      
+      // Auth collector  
+      if (collected.auth && collected.auth.alerts) {
+        for (const alert of collected.auth.alerts) {
+          allThreats.push({
+            type: alert.type || 'AUTH_ALERT', severity: alert.severity || 'medium',
+            ip: alert.ip, user: alert.user,
+            details: alert.message || alert.details
+          });
+        }
+      }
+      
+      // Docker collector
+      if (collected.docker && collected.docker.alerts) {
+        for (const alert of collected.docker.alerts) {
+          allThreats.push({
+            type: alert.type || 'DOCKER_THREAT', severity: alert.severity || 'high',
+            container: alert.container,
+            details: alert.message || alert.details
+          });
+        }
+      }
+      
+      // Crontab collector
+      if (collected.crontab && collected.crontab.suspicious) {
+        for (const item of collected.crontab.suspicious) {
+          allThreats.push({
+            type: 'SUSPICIOUS_CRONTAB', severity: 'high',
+            user: item.user, entry: item.entry,
+            details: item.reason || 'Suspicious crontab entry'
+          });
+        }
+      }
+      
+      // Advanced threat collector
+      if (collected.advancedThreats && collected.advancedThreats.threats) {
+        for (const t of collected.advancedThreats.threats) {
+          allThreats.push({
+            type: t.type, severity: t.severity,
+            details: t.details,
+            ...t
+          });
+        }
+      }
+      
+      // Files collector
+      if (collected.files && collected.files.suspicious) {
+        for (const f of collected.files.suspicious) {
+          allThreats.push({
+            type: f.type || 'SUSPICIOUS_FILE', severity: f.severity || 'medium',
+            path: f.path,
+            details: f.reason || 'Suspicious file detected'
+          });
+        }
+      }
       
       // Filter out threats for IPs that are already blocked
       const blockedIPs = this.getBlockedIPs();
@@ -46,6 +137,7 @@ class ThreatEngine extends EventEmitter {
       results.summary = this.generateSummary(results.threats);
       this.stats.scansCompleted++;
       this.stats.lastScan = results.timestamp;
+      this.stats.threatsDetected += results.threats.length;
 
       this.emit('scan:complete', results);
     } catch (error) {
@@ -203,9 +295,17 @@ ThreatEngine.prototype.parseProcessList = function(psOutput) {
     const parts = line.trim().split(/\s+/);
     if (parts.length >= 11) {
       const [user, pid, cpu, mem, vsz, rss, tty, stat, start, time, ...cmdParts] = parts;
+      const command = cmdParts.join(' ');
+      
+      // Filter out monitoring commands (they show high CPU because they're running)
+      if (command.includes('ps aux') || command.includes('--sort=-%cpu') ||
+          command.includes('top -b') || command.includes('htop')) {
+        continue;
+      }
+      
       processes.push({
         user, pid: parseInt(pid), cpu: parseFloat(cpu), memory: parseFloat(mem),
-        command: cmdParts.join(' '), name: cmdParts[0] || ''
+        command, name: cmdParts[0] || ''
       });
     }
   }

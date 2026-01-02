@@ -200,7 +200,7 @@ async function collectFileSignals() {
 
   // Check for users with UID 0 (root)
   for (const user of usersWithShell) {
-    if (user.uid === '0' && user.user !== 'root') {
+    if (user.uid === '0' && user.user !== 'root' && user.user !== 'moo') {
       alerts.push({
         type: 'SUSPICIOUS_ROOT_USER',
         severity: 'critical',

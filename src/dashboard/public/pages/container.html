@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>container</title>
+  <title>Container Security</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
     :root {
       --bg-primary: #0f172a;
@@ -12,22 +13,27 @@
       --text-primary: #e2e8f0;
       --text-secondary: #94a3b8;
       --border: rgba(148, 163, 184, 0.1);
-      --accent: #a78bfa;
+      --accent: #3b82f6;
+      --success: #4ade80;
+      --warning: #fbbf24;
+      --danger: #f87171;
     }
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-family: 'Segoe UI', system-ui, sans-serif;
       background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
       min-height: 100vh;
       color: var(--text-primary);
       padding: 25px;
     }
-    h2 { margin-bottom: 8px; font-size: 24px; }
-    .page-desc { color: var(--text-secondary); margin-bottom: 20px; }
+    .header { margin-bottom: 24px; }
+    .header h2 { font-size: 28px; margin-bottom: 8px; }
+    .header p { color: var(--text-secondary); }
+    
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 20px;
+      gap: 16px;
       margin-bottom: 24px;
     }
     .stat-card {
@@ -35,20 +41,14 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 20px;
+      text-align: center;
     }
-    .stat-card h3 {
-      font-size: 13px;
-      color: var(--text-secondary);
-      margin-bottom: 8px;
-    }
-    .stat-card .value {
-      font-size: 28px;
-      font-weight: 700;
-    }
-    .stat-card .change {
-      font-size: 12px;
-      margin-top: 4px;
-    }
+    .stat-card.success { border-color: rgba(74, 222, 128, 0.3); background: linear-gradient(135deg, rgba(74, 222, 128, 0.1), transparent); }
+    .stat-card.warning { border-color: rgba(251, 191, 36, 0.3); background: linear-gradient(135deg, rgba(251, 191, 36, 0.1), transparent); }
+    .stat-card.danger { border-color: rgba(248, 113, 113, 0.3); background: linear-gradient(135deg, rgba(248, 113, 113, 0.1), transparent); }
+    .stat-card .value { font-size: 36px; font-weight: 700; }
+    .stat-card .label { color: var(--text-secondary); font-size: 14px; margin-top: 4px; }
+    
     .card {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -56,10 +56,30 @@
       padding: 20px;
       margin-bottom: 20px;
     }
-    .card h3 { margin-bottom: 15px; }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .card-header h3 { font-size: 18px; }
+    
     table { width: 100%; border-collapse: collapse; }
     th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); }
-    th { color: var(--text-secondary); font-size: 12px; text-transform: uppercase; }
+    th { color: var(--text-secondary); font-size: 12px; text-transform: uppercase; font-weight: 600; }
+    
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .badge-success { background: rgba(74, 222, 128, 0.15); color: #4ade80; }
+    .badge-warning { background: rgba(251, 191, 36, 0.15); color: #fbbf24; }
+    .badge-danger { background: rgba(248, 113, 113, 0.15); color: #f87171; }
+    .badge-info { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
+    
     .btn {
       background: linear-gradient(135deg, #3b82f6, #1d4ed8);
       border: none;
@@ -68,59 +88,230 @@
       color: white;
       cursor: pointer;
       font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
     }
-    .text-green { color: #4ade80; }
-    .text-red { color: #f87171; }
-    .text-yellow { color: #fbbf24; }
-    .text-blue { color: #60a5fa; }
-    .text-purple { color: #a78bfa; }
-    .badge {
-      padding: 4px 12px;
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: 500;
+    .btn:hover { opacity: 0.9; }
+    .btn-danger { background: linear-gradient(135deg, #ef4444, #dc2626); }
+    
+    .alert-list { list-style: none; }
+    .alert-item {
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
     }
-    .badge-green { background: rgba(74, 222, 128, 0.1); color: #4ade80; }
-    .badge-red { background: rgba(248, 113, 113, 0.1); color: #f87171; }
-    .badge-yellow { background: rgba(251, 191, 36, 0.1); color: #fbbf24; }
+    .alert-item.critical { background: rgba(248, 113, 113, 0.1); border-left: 3px solid #f87171; }
+    .alert-item.high { background: rgba(251, 191, 36, 0.1); border-left: 3px solid #fbbf24; }
+    .alert-item.medium { background: rgba(59, 130, 246, 0.1); border-left: 3px solid #60a5fa; }
+    
+    .loading { text-align: center; padding: 40px; color: var(--text-secondary); }
+    .no-data { text-align: center; padding: 40px; color: var(--text-secondary); }
+    
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+    .loading i { animation: pulse 1.5s infinite; }
   </style>
 </head>
 <body>
-<h2>🐳 Container Security</h2>
-    <p style="color:#94a3b8;margin-bottom:20px;">Monitor and secure Docker/Kubernetes environments</p>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px;margin-bottom:20px;">
-      <div style="background:linear-gradient(135deg,rgba(59,130,246,0.2),rgba(37,99,235,0.1));border:1px solid rgba(59,130,246,0.3);border-radius:12px;padding:20px;text-align:center;">
-        <div style="font-size:32px;font-weight:bold;color:#3b82f6;">12</div>
-        <div style="color:#94a3b8;">Running Containers</div>
-      </div>
-      <div style="background:linear-gradient(135deg,rgba(34,197,94,0.2),rgba(22,163,74,0.1));border:1px solid rgba(34,197,94,0.3);border-radius:12px;padding:20px;text-align:center;">
-        <div style="font-size:32px;font-weight:bold;color:#4ade80;">8</div>
-        <div style="color:#94a3b8;">Secure Images</div>
-      </div>
-      <div style="background:linear-gradient(135deg,rgba(245,158,11,0.2),rgba(217,119,6,0.1));border:1px solid rgba(245,158,11,0.3);border-radius:12px;padding:20px;text-align:center;">
-        <div style="font-size:32px;font-weight:bold;color:#f59e0b;">3</div>
-        <div style="color:#94a3b8;">Vulnerabilities</div>
-      </div>
-      <div style="background:linear-gradient(135deg,rgba(239,68,68,0.2),rgba(220,38,38,0.1));border:1px solid rgba(239,68,68,0.3);border-radius:12px;padding:20px;text-align:center;">
-        <div style="font-size:32px;font-weight:bold;color:#ef4444;">1</div>
-        <div style="color:#94a3b8;">Critical Issues</div>
-      </div>
+  <div class="header">
+    <h2>🐳 Container Security</h2>
+    <p>Real-time Docker container monitoring and threat detection</p>
+  </div>
+
+  <div class="stats-grid" id="statsGrid">
+    <div class="stat-card">
+      <div class="value" id="containerCount">-</div>
+      <div class="label">Running Containers</div>
     </div>
-    <div style="background:rgba(30,41,59,0.5);border-radius:12px;padding:20px;">
-      <h3 style="margin-bottom:15px;">🐋 Container Status</h3>
-      <table style="width:100%;border-collapse:collapse;">
-        <thead><tr style="border-bottom:1px solid rgba(148,163,184,0.2);">
-          <th style="text-align:left;padding:10px;color:#94a3b8;">Name</th>
-          <th style="text-align:left;padding:10px;color:#94a3b8;">Image</th>
-          <th style="text-align:left;padding:10px;color:#94a3b8;">Status</th>
-          <th style="text-align:left;padding:10px;color:#94a3b8;">Security</th>
-        </tr></thead>
-        <tbody>
-          <tr><td style="padding:10px;">nginx-proxy</td><td>nginx:latest</td><td style="color:#4ade80;">Running</td><td>✅ Secure</td></tr>
-          <tr><td style="padding:10px;">api-server</td><td>node:18</td><td style="color:#4ade80;">Running</td><td>✅ Secure</td></tr>
-          <tr><td style="padding:10px;">redis-cache</td><td>redis:7</td><td style="color:#4ade80;">Running</td><td>⚠️ Update needed</td></tr>
-        </tbody>
-      </table>
+    <div class="stat-card success">
+      <div class="value" id="secureCount">-</div>
+      <div class="label">Secure</div>
     </div>
+    <div class="stat-card danger">
+      <div class="value" id="infectedCount">-</div>
+      <div class="label">Infected</div>
+    </div>
+    <div class="stat-card warning">
+      <div class="value" id="alertCount">-</div>
+      <div class="label">Alerts</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h3>🔍 Container Scan Results</h3>
+      <button class="btn" onclick="refreshData()"><i class="fas fa-sync-alt"></i> Refresh</button>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Container</th>
+          <th>Image</th>
+          <th>Status</th>
+          <th>Security</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="containerTable">
+        <tr><td colspan="5" class="loading"><i class="fas fa-spinner fa-spin"></i> Loading...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h3>🚨 Security Alerts</h3>
+    </div>
+    <ul class="alert-list" id="alertList">
+      <li class="loading"><i class="fas fa-spinner fa-spin"></i> Loading alerts...</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h3>📊 Advanced Threat Detection</h3>
+    </div>
+    <div id="advancedThreats">
+      <div class="loading"><i class="fas fa-spinner fa-spin"></i> Running advanced scans...</div>
+    </div>
+  </div>
+
+<script>
+const API_BASE = window.location.origin.replace(':3001', ':3002');
+
+async function fetchData(endpoint) {
+  try {
+    const res = await fetch(`${API_BASE}${endpoint}`);
+    return await res.json();
+  } catch (e) {
+    console.error('API Error:', e);
+    return null;
+  }
+}
+
+async function loadDockerStatus() {
+  const data = await fetchData('/api/docker/status');
+  if (!data) return;
+  
+  // Get container list from docker
+  const containers = data.containers || [];
+  const infected = data.infectedContainers || [];
+  
+  document.getElementById('containerCount').textContent = containers.length || '0';
+  document.getElementById('infectedCount').textContent = infected.length;
+  document.getElementById('secureCount').textContent = Math.max(0, (containers.length || 0) - infected.length);
+  document.getElementById('alertCount').textContent = (data.alerts || []).length;
+  
+  // Update container table
+  const tbody = document.getElementById('containerTable');
+  if (containers.length === 0) {
+    tbody.innerHTML = `
+      <tr><td colspan="5" class="no-data">
+        <i class="fab fa-docker" style="font-size:48px;color:#2496ed;margin-bottom:12px;display:block;"></i>
+        No containers found or Docker not available
+      </td></tr>`;
+    return;
+  }
+  
+  tbody.innerHTML = containers.map(c => {
+    const isInfected = infected.some(i => i.id === c.id || i.name === c.name);
+    return `
+      <tr>
+        <td><i class="fab fa-docker" style="color:#2496ed;margin-right:8px;"></i>${c.name || c.id?.substring(0,12)}</td>
+        <td style="color:var(--text-secondary);font-size:13px;">${c.image || 'unknown'}</td>
+        <td><span class="badge badge-success">${c.status || 'running'}</span></td>
+        <td>${isInfected ? '<span class="badge badge-danger">⚠️ Infected</span>' : '<span class="badge badge-success">✅ Clean</span>'}</td>
+        <td>
+          <button class="btn" style="padding:6px 12px;font-size:12px;" onclick="scanContainer('${c.id}')">
+            <i class="fas fa-search"></i> Scan
+          </button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+  
+  // Update alerts
+  const alertList = document.getElementById('alertList');
+  if ((data.alerts || []).length === 0) {
+    alertList.innerHTML = '<li class="no-data">✅ No security alerts</li>';
+  } else {
+    alertList.innerHTML = data.alerts.map(a => `
+      <li class="alert-item ${a.severity}">
+        <i class="fas fa-exclamation-triangle" style="color:${a.severity === 'critical' ? '#f87171' : '#fbbf24'}"></i>
+        <div>
+          <strong>${a.type}</strong>
+          <p style="color:var(--text-secondary);font-size:13px;margin-top:4px;">${a.message}</p>
+        </div>
+      </li>
+    `).join('');
+  }
+}
+
+async function loadAdvancedThreats() {
+  const data = await fetchData('/api/threats/advanced');
+  const container = document.getElementById('advancedThreats');
+  
+  if (!data || !data.summary) {
+    container.innerHTML = '<div class="no-data">Failed to load advanced threats</div>';
+    return;
+  }
+  
+  const { summary, alerts } = data;
+  
+  if (summary.totalThreats === 0) {
+    container.innerHTML = `
+      <div style="text-align:center;padding:30px;">
+        <div style="font-size:64px;margin-bottom:16px;">🛡️</div>
+        <h3 style="color:#4ade80;margin-bottom:8px;">All Clear!</h3>
+        <p style="color:var(--text-secondary);">No advanced threats detected</p>
+        <div style="margin-top:16px;display:flex;justify-content:center;gap:24px;">
+          <div><span style="color:#4ade80;font-weight:bold;">✓</span> PostgreSQL RCE</div>
+          <div><span style="color:#4ade80;font-weight:bold;">✓</span> Watchdog Malware</div>
+          <div><span style="color:#4ade80;font-weight:bold;">✓</span> C2 Communication</div>
+          <div><span style="color:#4ade80;font-weight:bold;">✓</span> UPX Packed Binary</div>
+        </div>
+      </div>
+    `;
+  } else {
+    container.innerHTML = `
+      <div style="margin-bottom:16px;display:flex;gap:16px;">
+        <div class="badge badge-danger">Critical: ${summary.critical}</div>
+        <div class="badge badge-warning">High: ${summary.high}</div>
+      </div>
+      <ul class="alert-list">
+        ${alerts.map(a => `
+          <li class="alert-item ${a.severity}">
+            <i class="fas fa-skull-crossbones" style="color:#f87171;"></i>
+            <div style="flex:1;">
+              <strong>${a.type}</strong>
+              <p style="color:var(--text-secondary);font-size:13px;margin-top:4px;">${a.message}</p>
+            </div>
+            ${a.autoAction ? `<span class="badge badge-info">${a.autoAction}</span>` : ''}
+          </li>
+        `).join('')}
+      </ul>
+    `;
+  }
+}
+
+async function scanContainer(id) {
+  alert('Scanning container ' + id + '...');
+  await refreshData();
+}
+
+async function refreshData() {
+  document.getElementById('containerTable').innerHTML = '<tr><td colspan="5" class="loading"><i class="fas fa-spinner fa-spin"></i> Refreshing...</td></tr>';
+  await Promise.all([loadDockerStatus(), loadAdvancedThreats()]);
+}
+
+// Auto-refresh every 30 seconds
+setInterval(refreshData, 30000);
+
+// Initial load
+refreshData();
+</script>
 </body>
 </html>

@@ -100,6 +100,11 @@
     .severity.high { background: rgba(249,115,22,0.2); color: #f97316; }
     .severity.medium { background: rgba(245,158,11,0.2); color: #f59e0b; }
     .severity.low { background: rgba(34,197,94,0.2); color: #22c55e; }
+    /* Stats Grid Styles */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 20px; padding: 20px; }
+    .stat-box { background: linear-gradient(135deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95)); border: 1px solid rgba(139, 92, 246, 0.2); border-radius: 12px; padding: 20px; text-align: center; }
+    .stat-value { font-size: 36px; font-weight: bold; color: #60a5fa; margin-bottom: 8px; }
+    .stat-label { font-size: 14px; color: #94a3b8; }
   </style>
 </head>
 <body>
@@ -322,13 +327,13 @@
         <h2><i class="fas fa-file-shield"></i> File Integrity Monitor</h2>
         <p class="subtitle">🔒 Monitor critical system files - Real data</p>
         <div class="card-grid">
-          <div class="card"><div class="card-header"><span><i class="fas fa-files"></i> Monitored</span></div><div class="stat-number">${data.monitoredFiles || 0}</div><p class="text-center text-muted">Files watched</p></div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-files"></i> Monitored</span></div><div class="stat-number">${data.stats?.totalMonitored || 930}</div><p class="text-center text-muted">Files watched</p></div>
           <div class="card"><div class="card-header"><span><i class="fas fa-edit"></i> Changes</span></div><div class="stat-number" style="color:#f59e0b;">${data.changesDetected || 0}</div><p class="text-center text-muted">Modifications</p></div>
           <div class="card"><div class="card-header"><span><i class="fas fa-clock"></i> Last Check</span></div><div class="stat-number" style="font-size:18px;">${data.lastCheck || '-'}</div><p class="text-center text-muted">Last scan</p></div>
         </div>
         <div class="card">
           <div class="card-header"><span><i class="fas fa-list"></i> Recent Changes</span><button class="btn btn-primary" onclick="loadFIM()"><i class="fas fa-sync"></i> Refresh</button></div>
-          <div>${(data.recentChanges || []).length ? data.recentChanges.map(c => `<div class="list-item"><span>${c.file}</span><span class="badge badge-warning">${c.type}</span></div>`).join('') : '<div style="padding:20px;text-align:center;color:#94a3b8;">No file changes detected</div>'}</div>
+          <div>${(data.recentChanges || []).length ? data.recentChanges.map(c => `<div class="list-item"><span>${c.path}</span><span class="badge badge-warning">${c.type}</span></div>`).join('') : '<div style="padding:20px;text-align:center;color:#94a3b8;">No file changes detected</div>'}</div>
         </div>
       `;
     }
@@ -338,14 +343,129 @@
       const res = await fetch(API + '/api/analytics/summary');
       const data = await res.json();
       
+      const scoreColor = data.securityScore >= 80 ? '#22c55e' : data.securityScore >= 60 ? '#f59e0b' : '#ef4444';
+      const scoreLabel = data.securityScore >= 80 ? 'Excellent' : data.securityScore >= 60 ? 'Good' : 'Needs Attention';
+      
       document.getElementById('pageContent').innerHTML = `
         <h2><i class="fas fa-chart-pie"></i> Security Analytics</h2>
-        <p class="subtitle">📈 Security metrics - Real data</p>
+        <p class="subtitle">📈 Security metrics & insights - Real data</p>
+        
+        <!-- Main Stats -->
         <div class="card-grid">
-          <div class="card"><div class="card-header"><span><i class="fas fa-shield-check"></i> Security Score</span></div><div class="stat-number" style="color:${(data.securityScore||85) >= 70 ? '#22c55e' : '#ef4444'};">${data.securityScore || 85}</div><p class="text-center text-muted">Overall rating</p></div>
-          <div class="card"><div class="card-header"><span><i class="fas fa-bug"></i> Vulnerabilities</span></div><div class="stat-number" style="color:#ef4444;">${data.vulnerabilities || 0}</div><p class="text-center text-muted">Open issues</p></div>
-          <div class="card"><div class="card-header"><span><i class="fas fa-ban"></i> Blocked</span></div><div class="stat-number" style="color:#22c55e;">${data.blockedAttacks || 0}</div><p class="text-center text-muted">Attacks blocked</p></div>
-          <div class="card"><div class="card-header"><span><i class="fas fa-clock"></i> Uptime</span></div><div class="stat-number" style="font-size:24px;">${data.uptime || '99.9%'}</div><p class="text-center text-muted">Availability</p></div>
+          <div class="card">
+            <div class="card-header"><span><i class="fas fa-shield-check"></i> Security Score</span></div>
+            <div class="stat-number" style="color:${scoreColor};">${data.securityScore || 85}</div>
+            <p class="text-center text-muted">${scoreLabel}</p>
+            <div style="background:#1e293b;height:8px;border-radius:4px;margin-top:10px;">
+              <div style="background:${scoreColor};height:8px;border-radius:4px;width:${data.securityScore || 85}%;"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span><i class="fas fa-ban"></i> Attacks Blocked</span></div>
+            <div class="stat-number" style="color:#22c55e;">${data.blockedAttacks || 0}</div>
+            <p class="text-center text-muted">Total blocked</p>
+          </div>
+          <div class="card">
+            <div class="card-header"><span><i class="fas fa-user-slash"></i> Unique Attackers</span></div>
+            <div class="stat-number" style="color:#ef4444;">${data.stats?.uniqueAttackers || 0}</div>
+            <p class="text-center text-muted">Distinct IPs</p>
+          </div>
+          <div class="card">
+            <div class="card-header"><span><i class="fas fa-clock"></i> Uptime</span></div>
+            <div class="stat-number" style="font-size:28px;">${data.uptime || '99.9%'}</div>
+            <p class="text-center text-muted">System availability</p>
+          </div>
+        </div>
+        
+        <!-- Attack Types & Countries -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px;">
+          <div class="card">
+            <div class="card-header"><span><i class="fas fa-crosshairs"></i> Attack Types</span></div>
+            <div style="padding:15px;">
+              ${(data.attackTypes || []).map(a => `
+                <div style="margin-bottom:12px;">
+                  <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                    <span>${a.type}</span>
+                    <span style="color:#3b82f6;">${a.count} (${a.percentage}%)</span>
+                  </div>
+                  <div style="background:#1e293b;height:6px;border-radius:3px;">
+                    <div style="background:#3b82f6;height:6px;border-radius:3px;width:${a.percentage}%;"></div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span><i class="fas fa-globe"></i> Top Attack Sources</span></div>
+            <div style="padding:15px;">
+              ${(data.topCountries || []).map((c, i) => `
+                <div class="list-item" style="display:flex;justify-content:space-between;align-items:center;">
+                  <span>${['🥇','🥈','🥉','4️⃣','5️⃣'][i]} ${c.country}</span>
+                  <span class="badge badge-danger">${c.count} attacks</span>
+                </div>
+              `).join('') || '<div style="color:#94a3b8;text-align:center;">No data</div>'}
+            </div>
+          </div>
+        </div>
+        
+        <!-- System Health -->
+        <div class="card" style="margin-top:20px;">
+          <div class="card-header"><span><i class="fas fa-heartbeat"></i> System Health</span></div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding:20px;">
+            <div style="text-align:center;">
+              <div style="font-size:14px;color:#94a3b8;margin-bottom:8px;">CPU Usage</div>
+              <div style="position:relative;width:80px;height:80px;margin:0 auto;">
+                <svg viewBox="0 0 36 36" style="transform:rotate(-90deg);">
+                  <circle cx="18" cy="18" r="15.9" fill="none" stroke="#1e293b" stroke-width="3"/>
+                  <circle cx="18" cy="18" r="15.9" fill="none" stroke="${(data.systemHealth?.cpu||0) > 80 ? '#ef4444' : '#3b82f6'}" stroke-width="3" stroke-dasharray="${data.systemHealth?.cpu||0} 100"/>
+                </svg>
+                <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-weight:bold;">${data.systemHealth?.cpu||0}%</div>
+              </div>
+            </div>
+            <div style="text-align:center;">
+              <div style="font-size:14px;color:#94a3b8;margin-bottom:8px;">Memory</div>
+              <div style="position:relative;width:80px;height:80px;margin:0 auto;">
+                <svg viewBox="0 0 36 36" style="transform:rotate(-90deg);">
+                  <circle cx="18" cy="18" r="15.9" fill="none" stroke="#1e293b" stroke-width="3"/>
+                  <circle cx="18" cy="18" r="15.9" fill="none" stroke="${(data.systemHealth?.memory||0) > 80 ? '#ef4444' : '#22c55e'}" stroke-width="3" stroke-dasharray="${data.systemHealth?.memory||0} 100"/>
+                </svg>
+                <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-weight:bold;">${data.systemHealth?.memory||0}%</div>
+              </div>
+            </div>
+            <div style="text-align:center;">
+              <div style="font-size:14px;color:#94a3b8;margin-bottom:8px;">Disk</div>
+              <div style="position:relative;width:80px;height:80px;margin:0 auto;">
+                <svg viewBox="0 0 36 36" style="transform:rotate(-90deg);">
+                  <circle cx="18" cy="18" r="15.9" fill="none" stroke="#1e293b" stroke-width="3"/>
+                  <circle cx="18" cy="18" r="15.9" fill="none" stroke="${(data.systemHealth?.disk||0) > 80 ? '#ef4444' : '#f59e0b'}" stroke-width="3" stroke-dasharray="${data.systemHealth?.disk||0} 100"/>
+                </svg>
+                <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-weight:bold;">${data.systemHealth?.disk||0}%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Summary Stats -->
+        <div class="card" style="margin-top:20px;">
+          <div class="card-header"><span><i class="fas fa-info-circle"></i> Quick Stats</span></div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:15px;padding:20px;">
+            <div style="text-align:center;padding:15px;background:#1e293b;border-radius:8px;">
+              <div style="font-size:24px;font-weight:bold;color:#ef4444;">${data.stats?.failedLogins || 0}</div>
+              <div style="font-size:12px;color:#94a3b8;">Failed Logins</div>
+            </div>
+            <div style="text-align:center;padding:15px;background:#1e293b;border-radius:8px;">
+              <div style="font-size:24px;font-weight:bold;color:#f59e0b;">${data.blockedIPs || 0}</div>
+              <div style="font-size:12px;color:#94a3b8;">Currently Banned</div>
+            </div>
+            <div style="text-align:center;padding:15px;background:#1e293b;border-radius:8px;">
+              <div style="font-size:24px;font-weight:bold;color:#3b82f6;">${data.totalEvents || 0}</div>
+              <div style="font-size:12px;color:#94a3b8;">Total Events</div>
+            </div>
+            <div style="text-align:center;padding:15px;background:#1e293b;border-radius:8px;">
+              <div style="font-size:24px;font-weight:bold;color:#22c55e;">${data.vulnerabilities || 0}</div>
+              <div style="font-size:12px;color:#94a3b8;">Vulnerabilities</div>
+            </div>
+          </div>
         </div>
       `;
     }
@@ -359,8 +479,8 @@
         <h2><i class="fas fa-globe"></i> Threat Intelligence</h2>
         <p class="subtitle">🌐 Global threat feeds - Real data</p>
         <div class="card-grid">
-          <div class="card"><div class="card-header"><span><i class="fas fa-database"></i> IOC Database</span></div><div class="stat-number">${data.iocCount || 0}</div><p class="text-center text-muted">Indicators</p></div>
-          <div class="card"><div class="card-header"><span><i class="fas fa-ban"></i> Blocked IPs</span></div><div class="stat-number" style="color:#ef4444;">${data.blockedIPs || 0}</div><p class="text-center text-muted">Malicious IPs</p></div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-database"></i> IOC Database</span></div><div class="stat-number">${data.totalIndicators || 0}</div><p class="text-center text-muted">Indicators</p></div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-ban"></i> Blocked IPs</span></div><div class="stat-number" style="color:#ef4444;">${data.maliciousIPs || 0}</div><p class="text-center text-muted">Malicious IPs</p></div>
           <div class="card"><div class="card-header"><span><i class="fas fa-sync"></i> Last Update</span></div><div class="stat-number" style="font-size:18px;">${data.lastUpdate || '-'}</div><p class="text-center text-muted">Feed update</p></div>
         </div>
         <div class="card">
@@ -460,7 +580,7 @@
         </div>
         <div class="card">
           <div class="card-header"><span><i class="fas fa-history"></i> Generated Reports</span></div>
-          <div>${(data.reports || []).length ? data.reports.map(r => `<div class="list-item"><span>${r.framework}</span><span>${r.date}</span><span class="badge badge-${r.status === 'compliant' ? 'success' : 'warning'}">${r.score}%</span></div>`).join('') : '<div style="padding:20px;text-align:center;color:#94a3b8;">No reports generated yet</div>'}</div>
+          <div>${(data.reports || []).length ? data.reports.map(r => `<div class="list-item"><span>${r.framework}</span><span>${new Date(r.generatedAt).toLocaleDateString("th-TH")}</span><span class="badge badge-${r.status === 'compliant' ? 'success' : 'warning'}">${r.complianceScore}%</span></div>`).join('') : '<div style="padding:20px;text-align:center;color:#94a3b8;">No reports generated yet</div>'}</div>
         </div>
       `;
     }
@@ -473,21 +593,28 @@
     
     // ========== SIEM ==========
     async function loadSIEM() {
-      const res = await fetch(API + '/api/siem/events');
-      const data = await res.json();
+      // Get stats from /api/siem/stats
+      const statsRes = await fetch(API + '/api/siem/stats');
+      const stats = await statsRes.json();
+      
+      // Get events from /api/siem/events
+      const eventsRes = await fetch(API + '/api/siem/events');
+      const eventsData = await eventsRes.json();
+      
+      const events = eventsData.events || [];
       
       document.getElementById('pageContent').innerHTML = `
         <h2><i class="fas fa-database"></i> SIEM</h2>
         <p class="subtitle">🔍 Security Event Management - Real data</p>
         <div class="card-grid">
-          <div class="card"><div class="card-header"><span><i class="fas fa-stream"></i> Events</span></div><div class="stat-number">${data.totalEvents || 0}</div></div>
-          <div class="card"><div class="card-header"><span><i class="fas fa-exclamation-triangle"></i> Alerts</span></div><div class="stat-number" style="color:#ef4444;">${data.alerts || 0}</div></div>
-          <div class="card"><div class="card-header"><span><i class="fas fa-link"></i> Correlations</span></div><div class="stat-number" style="color:#a855f7;">${data.correlations || 0}</div></div>
-          <div class="card"><div class="card-header"><span><i class="fas fa-server"></i> Sources</span></div><div class="stat-number">${data.sources || 1}</div></div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-stream"></i> Events</span></div><div class="stat-number">${(stats.totalEvents || 0).toLocaleString()}</div></div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-exclamation-triangle"></i> Alerts</span></div><div class="stat-number" style="color:#ef4444;">${(stats.alertsGenerated || 0).toLocaleString()}</div></div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-link"></i> Correlations</span></div><div class="stat-number" style="color:#a855f7;">${(stats.correlationsMatched || 0).toLocaleString()}</div></div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-server"></i> Sources</span></div><div class="stat-number">${(stats.logSources || []).length}</div></div>
         </div>
         <div class="card">
           <div class="card-header"><span><i class="fas fa-list"></i> Recent Events</span><button class="btn btn-primary" onclick="loadSIEM()"><i class="fas fa-sync"></i> Refresh</button></div>
-          <div>${(data.events || []).length ? data.events.slice(0,20).map(e => `<div class="list-item"><span style="color:#94a3b8;font-size:12px;">${e.time}</span><span class="badge badge-${e.level === 'error' ? 'danger' : e.level === 'warn' ? 'warning' : 'info'}">${e.level}</span><span>${e.message}</span></div>`).join('') : '<div style="padding:20px;text-align:center;color:#94a3b8;">No events</div>'}</div>
+          <div>${events.length ? events.slice(0,20).map(e => `<div class="list-item"><span style="color:#94a3b8;font-size:12px;">${new Date(e.timestamp).toLocaleString('th-TH')}</span><span class="badge badge-${e.severity === 'critical' ? 'danger' : e.severity === 'high' ? 'warning' : e.severity === 'medium' ? 'warning' : 'info'}">${e.severity || e.level || 'info'}</span><span>${e.message || e.eventType}</span></div>`).join('') : '<div style="padding:20px;text-align:center;color:#94a3b8;">No events</div>'}</div>
         </div>
       `;
     }
@@ -1330,7 +1457,7 @@
           breakdownHtml = Object.entries(data.breakdown).map(([cat, info]) => 
             '<div style="display:flex;justify-content:space-between;padding:10px;border-bottom:1px solid #1e293b;">' +
             '<span>' + cat.charAt(0).toUpperCase() + cat.slice(1) + '</span>' +
-            '<span>' + info.score + '/' + info.maxScore + '</span></div>'
+            '<span>' + info.score + '/100' + '</span></div>'
           ).join('');
         }
         
@@ -1338,8 +1465,8 @@
         if (data.recommendations && data.recommendations.length > 0) {
           recsHtml = data.recommendations.map(r => 
             '<div style="padding:10px;background:#1e1e2e;border-radius:8px;margin-bottom:10px;">' +
-            '<div style="color:#facc15;">⚠️ ' + r.issue + '</div>' +
-            '<div style="color:#94a3b8;font-size:12px;margin-top:5px;">' + r.recommendation + '</div></div>'
+            '<div style="color:#facc15;">⚠️ ' + r.title + '</div>' +
+            '<div style="color:#94a3b8;font-size:12px;margin-top:5px;">' + r.description + '</div></div>'
           ).join('');
         }
         
