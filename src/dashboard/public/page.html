@@ -119,6 +119,44 @@
   <script>
     const API = '';
     
+    // Page descriptions for info boxes (Thai)
+    const pageDescriptions = {
+      ai: { title: '🤖 AI Security Insights คืออะไร?', desc: 'ระบบ AI วิเคราะห์ความปลอดภัยอัตโนมัติ โดยเรียนรู้พฤติกรรมปกติของระบบ (Baseline) และตรวจจับความผิดปกติ (Anomaly)', tips: ['Anomaly Score สูง = มีพฤติกรรมผิดปกติ', 'Baseline ต้องเรียนรู้ครบ 100 samples ก่อนจะแม่นยำ'] },
+      fim: { title: '🔒 File Integrity Monitor คืออะไร?', desc: 'ตรวจสอบความสมบูรณ์ของไฟล์ระบบสำคัญ หากมีการแก้ไขโดยไม่ได้รับอนุญาต จะแจ้งเตือนทันที', tips: ['Files Monitored = จำนวนไฟล์ที่เฝ้าระวัง', 'Changes = ไฟล์ที่ถูกแก้ไข'] },
+      siem: { title: '📊 SIEM Dashboard คืออะไร?', desc: 'Security Information & Event Management - รวบรวม log จากทุกแหล่ง แสดงเป็น events เพื่อวิเคราะห์ภัยคุกคาม', tips: ['Total Events = log ทั้งหมด', 'Events สีแดง = ตรวจสอบด่วน'] },
+      intel: { title: '🔍 Threat Intelligence คืออะไร?', desc: 'ฐานข้อมูลภัยคุกคาม - รวบรวม IP อันตรายจาก Feeds ต่างๆ', tips: ['Check IP เพื่อตรวจสอบว่าอันตรายหรือไม่', 'Update Feeds เพื่ออัพเดทฐานข้อมูล'] },
+      score: { title: '🏆 Security Score คืออะไร?', desc: 'คะแนนความปลอดภัยของระบบ (0-100) คำนวณจากหลายปัจจัย', tips: ['A (90-100) = ยอดเยี่ยม', 'B (70-89) = ดี', 'C (50-69) = ต้องแก้ไข'] },
+      vuln: { title: '⚠️ Vulnerability Scanner คืออะไร?', desc: 'สแกนหาช่องโหว่ในระบบ เช่น software ล้าสมัย, ports ที่เปิดไม่จำเป็น', tips: ['Critical = แก้ไขทันที', 'High = แก้ใน 24-48 ชม.'] },
+      honeypot: { title: '🍯 Honeypot คืออะไร?', desc: 'กับดักสำหรับแฮกเกอร์ - เปิด fake services เพื่อดักจับและบันทึกวิธีโจมตี', tips: ['Connections = จำนวนครั้งที่โจมตี', 'Credentials = รหัสที่แฮกเกอร์ใช้'] },
+      rootkit: { title: '🔬 Rootkit Scanner คืออะไร?', desc: 'สแกนหา rootkit/malware ที่ซ่อนตัว เช่น hidden processes, backdoors', tips: ['Hidden = process ที่ซ่อนตัว', 'กด Scan เพื่อสแกนเต็มรูปแบบ'] },
+      container: { title: '🐳 Container Security คืออะไร?', desc: 'ตรวจสอบความปลอดภัย Docker containers', tips: ['Privileged = containers ที่มีสิทธิ์สูง (อันตราย)', 'ตรวจสอบ ports ไม่ expose 0.0.0.0'] },
+      agents: { title: '🖥️ Remote Agents คืออะไร?', desc: 'ตัว agent ติดตั้งบน servers อื่นเพื่อส่งข้อมูล security กลับมา', tips: ['Online = ทำงานปกติ', 'Offline = ตรวจสอบ!'] },
+      mitre: { title: '🎯 MITRE ATT&CK คืออะไร?', desc: 'Framework มาตรฐานสากลอธิบายเทคนิคการโจมตี', tips: ['Coverage = % ที่ป้องกันได้', 'Tactics = หมวดหมู่การโจมตี'] },
+      playbooks: { title: '📋 Security Playbooks คืออะไร?', desc: 'ชุดคำสั่งอัตโนมัติที่ทำงานเมื่อเกิด events', tips: ['เช่น brute force → block IP อัตโนมัติ'] },
+      isolation: { title: '🔒 Endpoint Isolation คืออะไร?', desc: 'แยก endpoint ออกจาก network เมื่อตรวจพบภัยคุกคามร้ายแรง', tips: ['Isolated = ถูกตัดการเชื่อมต่อ', 'Restore = คืนค่าปกติ'] },
+      behavioral: { title: '🧠 Behavioral Analysis คืออะไร?', desc: 'วิเคราะห์พฤติกรรมผิดปกติ เช่น login เวลาแปลก, traffic ผิดปกติ', tips: ['Alerts = พฤติกรรมที่ผิดจาก baseline'] },
+      hunt: { title: '🎯 Threat Hunting คืออะไร?', desc: 'ค้นหาภัยคุกคามเชิงรุกด้วย queries และ IOCs', tips: ['Hunt เมื่อสงสัยว่าถูกโจมตี'] },
+      compliance: { title: '📜 Compliance Reports คืออะไร?', desc: 'รายงานการปฏิบัติตามมาตรฐาน PCI-DSS, HIPAA, SOC2, ISO27001', tips: ['เลือก framework แล้วกด Generate'] },
+      analytics: { title: '📈 Analytics คืออะไร?', desc: 'สถิติและกราฟแสดงแนวโน้มความปลอดภัยของระบบ', tips: ['ดูแนวโน้ม threats เพื่อวางแผนป้องกัน'] },
+      forensics: { title: '🔍 Digital Forensics คืออะไร?', desc: 'เก็บหลักฐานดิจิทัลเมื่อถูกโจมตี เช่น memory dump, logs', tips: ['Collect เพื่อเก็บหลักฐาน'] },
+      autoresponse: { title: '⚡ Auto Response คืออะไร?', desc: 'ตั้งค่าการตอบสนองอัตโนมัติเมื่อเกิด events', tips: ['เช่น block IP เมื่อ failed login > 5 ครั้ง'] },
+      predictor: { title: '🔮 Threat Predictor คืออะไร?', desc: 'AI ทำนายภัยคุกคามที่อาจเกิดขึ้นในอนาคต', tips: ['Probability = โอกาสที่จะถูกโจมตี'] },
+      notifications: { title: '🔔 Notifications คืออะไร?', desc: 'ตั้งค่าการแจ้งเตือนผ่าน LINE, Telegram, Email', tips: ['เลือก severity ที่ต้องการรับแจ้งเตือน'] },
+      servers: { title: '🖥️ Server Management คืออะไร?', desc: 'จัดการและตรวจสอบ servers หลายเครื่อง', tips: ['เพิ่ม server เพื่อ monitor จากที่เดียว'] },
+      updates: { title: '🔄 System Updates คืออะไร?', desc: 'ตรวจสอบและติดตั้ง security updates', tips: ['อัพเดทเสมอเพื่อป้องกันช่องโหว่'] },
+      threatfeed: { title: '📡 Threat Feed คืออะไร?', desc: 'Feeds ข้อมูลภัยคุกคามจากแหล่งต่างๆ', tips: ['เปิดใช้ feeds เพื่อรับข้อมูลล่าสุด'] },
+      emailconfig: { title: '📧 Email Config คืออะไร?', desc: 'ตั้งค่า SMTP สำหรับส่ง email alerts', tips: ['ใส่ SMTP server และ credentials'] },
+      ssl: { title: '🔐 SSL Monitor คืออะไร?', desc: 'ตรวจสอบ SSL certificates ว่าหมดอายุหรือไม่', tips: ['เพิ่ม domains เพื่อ monitor'] },
+      simulation: { title: '🎭 Attack Simulation คืออะไร?', desc: 'จำลองการโจมตีเพื่อทดสอบระบบป้องกัน', tips: ['Run เพื่อทดสอบว่าตรวจจับได้หรือไม่'] },
+      memory: { title: '💾 Memory Scanner คืออะไร?', desc: 'สแกน memory หา malware และ suspicious patterns', tips: ['ใช้เมื่อสงสัยว่ามี malware'] },
+      deception: { title: '🎭 Deception Technology คืออะไร?', desc: 'สร้าง decoys/canaries เพื่อดักจับผู้โจมตี', tips: ['Triggered = มีคนเข้าถึง decoy'] }
+    };
+    
+    function getInfoBox(page) {
+      const info = pageDescriptions[page];
+      if (!info) return '';
+      return '<div style="background:linear-gradient(135deg,rgba(59,130,246,0.1),rgba(139,92,246,0.1));border:1px solid rgba(59,130,246,0.3);border-radius:12px;padding:16px;margin-bottom:20px;"><div style="font-weight:600;color:#60a5fa;margin-bottom:8px;">' + info.title + '</div><div style="color:#94a3b8;font-size:14px;margin-bottom:10px;">' + info.desc + '</div><div style="font-size:13px;color:#64748b;">' + (info.tips || []).map(t => '• ' + t).join('<br>') + '</div></div>';
+    }
     // Get page from URL
     const urlParams = new URLSearchParams(window.location.search);
     const pageName = urlParams.get('page') || 'reports';
@@ -262,12 +300,19 @@
           default:
             document.getElementById('pageContent').innerHTML = '<div class="loading"><i class="fas fa-exclamation-triangle fa-2x" style="color:#ef4444;"></i><p>Page not found</p></div>';
         }
+      // Add info box after page loads
+      setTimeout(() => {
+        const content = document.getElementById("pageContent");
+        const subtitle = content?.querySelector(".subtitle");
+        if (subtitle && pageDescriptions[page]) {
+          subtitle.insertAdjacentHTML("afterend", getInfoBox(page));
+        }
+      }, 100);
       } catch(e) {
         console.error(e);
         document.getElementById('pageContent').innerHTML = '<div class="loading"><i class="fas fa-exclamation-triangle fa-2x" style="color:#ef4444;"></i><p>Error loading page</p></div>';
       }
     }
-    
     // ========== REPORTS ==========
     async function loadReports() {
       const res = await fetch(API + '/api/scan');
@@ -303,6 +348,7 @@
       document.getElementById('pageContent').innerHTML = `
         <h2><i class="fas fa-brain"></i> AI Security Insights</h2>
         <p class="subtitle">🤖 AI-powered threat analysis - Real data</p>
+        ${getInfoBox("ai")}
         <div class="card-grid">
           <div class="card"><div class="card-header"><span><i class="fas fa-chart-line"></i> Anomaly Score</span><span class="badge badge-info">AI</span></div><div class="stat-number">${data.anomalyScore || 0}</div><p class="text-center text-muted">Overall anomaly (0-100)</p></div>
           <div class="card"><div class="card-header"><span><i class="fas fa-database"></i> Baseline</span><span class="badge badge-success">${data.baselineStatus || 'Learning'}</span></div><div class="stat-number">${data.baselineSamples || 0}/100</div><p class="text-center text-muted">Samples learned</p></div>
@@ -1480,6 +1526,14 @@
           '<div style="text-align:center;margin-bottom:20px;"><span style="padding:8px 20px;background:' + gradeColor + '22;color:' + gradeColor + ';border-radius:20px;">' + data.status + '</span></div></div>' +
           '<div class="card"><h3><i class="fas fa-chart-bar"></i> Score Breakdown</h3>' + (breakdownHtml || '<p>No breakdown available</p>') + '</div>' +
           '<div class="card"><h3><i class="fas fa-lightbulb"></i> Recommendations</h3>' + (recsHtml || '<p style="color:#22c55e;">✅ All checks passed</p>') + '</div>';
+      // Add info box after page loads
+      setTimeout(() => {
+        const content = document.getElementById("pageContent");
+        const subtitle = content?.querySelector(".subtitle");
+        if (subtitle && pageDescriptions[page]) {
+          subtitle.insertAdjacentHTML("afterend", getInfoBox(page));
+        }
+      }, 100);
       } catch(e) {
         document.getElementById('pageContent').innerHTML = '<div class="loading"><i class="fas fa-exclamation-triangle fa-2x" style="color:#ef4444;"></i><p>Error: ' + e.message + '</p></div>';
       }
@@ -1509,6 +1563,14 @@
           '<div class="stat-box"><div class="stat-value">' + (stats.uniqueIPs || 0) + '</div><div class="stat-label">Unique IPs</div></div>' +
           '<div class="stat-box"><div class="stat-value">' + (stats.countries || 0) + '</div><div class="stat-label">Countries</div></div></div></div>' +
           '<div class="card"><h3><i class="fas fa-flag"></i> Top Attack Sources</h3>' + (countriesHtml || '<p>No data yet</p>') + '</div>';
+      // Add info box after page loads
+      setTimeout(() => {
+        const content = document.getElementById("pageContent");
+        const subtitle = content?.querySelector(".subtitle");
+        if (subtitle && pageDescriptions[page]) {
+          subtitle.insertAdjacentHTML("afterend", getInfoBox(page));
+        }
+      }, 100);
       } catch(e) {
         document.getElementById('pageContent').innerHTML = '<div class="loading"><i class="fas fa-exclamation-triangle fa-2x" style="color:#ef4444;"></i><p>Error: ' + e.message + '</p></div>';
       }
@@ -1525,6 +1587,14 @@
           '<div class="stats-grid"><div class="stat-box"><div class="stat-value">' + (stats.totalEvents || 0) + '</div><div class="stat-label">Total Events</div></div>' +
           '<div class="stat-box"><div class="stat-value">' + (stats.last24Hours || 0) + '</div><div class="stat-label">Last 24h</div></div>' +
           '<div class="stat-box"><div class="stat-value">' + (stats.last7Days || 0) + '</div><div class="stat-label">Last 7 Days</div></div></div></div>';
+      // Add info box after page loads
+      setTimeout(() => {
+        const content = document.getElementById("pageContent");
+        const subtitle = content?.querySelector(".subtitle");
+        if (subtitle && pageDescriptions[page]) {
+          subtitle.insertAdjacentHTML("afterend", getInfoBox(page));
+        }
+      }, 100);
       } catch(e) {
         document.getElementById('pageContent').innerHTML = '<div class="loading"><i class="fas fa-exclamation-triangle fa-2x" style="color:#ef4444;"></i><p>Error: ' + e.message + '</p></div>';
       }
@@ -1545,6 +1615,14 @@
             '<div style="background:#1e1e2e;padding:15px;border-radius:8px;"><div>Chat IDs: ' + (status.chatCount || 0) + '</div><div>Min Severity: ' + (status.minSeverity || 'high') + '</div></div>' : 
             '<p style="color:#94a3b8;">Configure Telegram bot to receive alerts.</p>'
           ) + '</div></div>';
+      // Add info box after page loads
+      setTimeout(() => {
+        const content = document.getElementById("pageContent");
+        const subtitle = content?.querySelector(".subtitle");
+        if (subtitle && pageDescriptions[page]) {
+          subtitle.insertAdjacentHTML("afterend", getInfoBox(page));
+        }
+      }, 100);
       } catch(e) {
         document.getElementById('pageContent').innerHTML = '<div class="loading"><i class="fas fa-exclamation-triangle fa-2x" style="color:#ef4444;"></i><p>Error: ' + e.message + '</p></div>';
       }
@@ -1565,6 +1643,14 @@
           '<div class="card"><h3><i class="fas fa-plus"></i> Add Domain</h3>' +
           '<div style="display:flex;gap:10px;"><input type="text" id="newDomain" placeholder="example.com" style="flex:1;padding:10px;background:#1e1e2e;border:1px solid #334155;border-radius:8px;color:white;">' +
           '<button onclick="addSSLDomain()" style="background:#22c55e;color:white;border:none;padding:10px 20px;border-radius:8px;cursor:pointer;">Add</button></div></div>';
+      // Add info box after page loads
+      setTimeout(() => {
+        const content = document.getElementById("pageContent");
+        const subtitle = content?.querySelector(".subtitle");
+        if (subtitle && pageDescriptions[page]) {
+          subtitle.insertAdjacentHTML("afterend", getInfoBox(page));
+        }
+      }, 100);
       } catch(e) {
         document.getElementById('pageContent').innerHTML = '<div class="loading"><i class="fas fa-exclamation-triangle fa-2x" style="color:#ef4444;"></i><p>Error: ' + e.message + '</p></div>';
       }
@@ -1596,6 +1682,14 @@
           '<div class="stat-box"><div class="stat-value" style="color:#ef4444;">' + (stats.missed || 0) + '</div><div class="stat-label">Missed</div></div></div>' +
           '<button onclick="runAllSimulations()" style="width:100%;margin-top:20px;background:#dc2626;color:white;border:none;padding:12px;border-radius:8px;cursor:pointer;font-size:16px;"><i class="fas fa-bolt"></i> Run All Tests</button></div>' +
           '<div class="card"><h3><i class="fas fa-list"></i> Available Tests</h3>' + testsHtml + '</div>';
+      // Add info box after page loads
+      setTimeout(() => {
+        const content = document.getElementById("pageContent");
+        const subtitle = content?.querySelector(".subtitle");
+        if (subtitle && pageDescriptions[page]) {
+          subtitle.insertAdjacentHTML("afterend", getInfoBox(page));
+        }
+      }, 100);
       } catch(e) {
         document.getElementById('pageContent').innerHTML = '<div class="loading"><i class="fas fa-exclamation-triangle fa-2x" style="color:#ef4444;"></i><p>Error: ' + e.message + '</p></div>';
       }
@@ -1614,6 +1708,14 @@
         const result = await resp.json();
         alert(result.success ? 'Domain added!' : 'Failed');
         location.reload();
+      // Add info box after page loads
+      setTimeout(() => {
+        const content = document.getElementById("pageContent");
+        const subtitle = content?.querySelector(".subtitle");
+        if (subtitle && pageDescriptions[page]) {
+          subtitle.insertAdjacentHTML("afterend", getInfoBox(page));
+        }
+      }, 100);
       } catch(e) { alert('Error: ' + e.message); }
     }
     
@@ -1628,6 +1730,14 @@
         const result = await resp.json();
         alert('Result: ' + (result.detected ? 'DETECTED ✓' : 'NOT DETECTED ✗'));
         location.reload();
+      // Add info box after page loads
+      setTimeout(() => {
+        const content = document.getElementById("pageContent");
+        const subtitle = content?.querySelector(".subtitle");
+        if (subtitle && pageDescriptions[page]) {
+          subtitle.insertAdjacentHTML("afterend", getInfoBox(page));
+        }
+      }, 100);
       } catch(e) { alert('Error: ' + e.message); }
     }
     
@@ -1638,6 +1748,14 @@
         const result = await resp.json();
         alert('Completed! Detected: ' + result.detected + '/' + result.total);
         location.reload();
+      // Add info box after page loads
+      setTimeout(() => {
+        const content = document.getElementById("pageContent");
+        const subtitle = content?.querySelector(".subtitle");
+        if (subtitle && pageDescriptions[page]) {
+          subtitle.insertAdjacentHTML("afterend", getInfoBox(page));
+        }
+      }, 100);
       } catch(e) { alert('Error: ' + e.message); }
     }
     // ========== v5.2.0 - MITRE ATT&CK ==========
@@ -1690,6 +1808,14 @@
             </div>
           </div>
         `;
+      // Add info box after page loads
+      setTimeout(() => {
+        const content = document.getElementById("pageContent");
+        const subtitle = content?.querySelector(".subtitle");
+        if (subtitle && pageDescriptions[page]) {
+          subtitle.insertAdjacentHTML("afterend", getInfoBox(page));
+        }
+      }, 100);
       } catch(e) {
         document.getElementById('pageContent').innerHTML = '<p style="color:#ef4444;">Error loading MITRE data</p>';
       }
@@ -1761,6 +1887,14 @@
             </div>
           </div>
         `;
+      // Add info box after page loads
+      setTimeout(() => {
+        const content = document.getElementById("pageContent");
+        const subtitle = content?.querySelector(".subtitle");
+        if (subtitle && pageDescriptions[page]) {
+          subtitle.insertAdjacentHTML("afterend", getInfoBox(page));
+        }
+      }, 100);
       } catch(e) {
         document.getElementById('pageContent').innerHTML = '<p style="color:#ef4444;">Error loading health data</p>';
       }
@@ -1826,6 +1960,14 @@
             </div>
           </div>
         `;
+      // Add info box after page loads
+      setTimeout(() => {
+        const content = document.getElementById("pageContent");
+        const subtitle = content?.querySelector(".subtitle");
+        if (subtitle && pageDescriptions[page]) {
+          subtitle.insertAdjacentHTML("afterend", getInfoBox(page));
+        }
+      }, 100);
       } catch(e) {
         document.getElementById('pageContent').innerHTML = '<p style="color:#ef4444;">Error loading playbooks</p>';
       }

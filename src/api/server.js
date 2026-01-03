@@ -2166,3 +2166,68 @@ app.post('/api/threatfeed/sync', (req, res) => {
 });
 
 console.log('[API] ✅ Additional missing page APIs added');
+
+// ===========================================
+// Security News Feed API
+// ===========================================
+const SecurityNewsFeed = require('../ai/SecurityNewsFeed');
+const newsFeed = new SecurityNewsFeed();
+
+// Get all security news
+app.get('/api/news', async (req, res) => {
+  try {
+    const forceRefresh = req.query.refresh === 'true';
+    const news = await newsFeed.fetchAllNews(forceRefresh);
+    res.json(news);
+  } catch (e) {
+    console.error('News API error:', e.message);
+    res.status(500).json({ error: 'Failed to fetch news', message: e.message });
+  }
+});
+
+// Get headlines summary
+app.get('/api/news/headlines', async (req, res) => {
+  try {
+    const limit = parseInt(req.query.limit) || 10;
+    const headlines = await newsFeed.getHeadlines(limit);
+    res.json(headlines);
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+// Get critical alerts only
+app.get('/api/news/critical', async (req, res) => {
+  try {
+    const alerts = await newsFeed.getCriticalAlerts();
+    res.json(alerts);
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+// Search news
+app.get('/api/news/search', async (req, res) => {
+  try {
+    const keyword = req.query.q || req.query.keyword || '';
+    if (!keyword) {
+      return res.status(400).json({ error: 'Missing keyword parameter' });
+    }
+    const results = await newsFeed.searchNews(keyword);
+    res.json(results);
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+// Get CVE news only
+app.get('/api/news/cve', async (req, res) => {
+  try {
+    const cves = await newsFeed.getByCategory('cve');
+    res.json({ cves, count: cves.length });
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+console.log('[API] ✅ Security News Feed API loaded');

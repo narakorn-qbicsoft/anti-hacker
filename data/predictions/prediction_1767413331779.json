@@ -1,0 +1,29 @@
+{
+  "timestamp": "2026-01-03T04:08:51.713Z",
+  "timeframe": "24-72 hours",
+  "predictions": [
+    {
+      "type": "anomaly",
+      "metric": "connections",
+      "description": "Abnormally high connection count: 36 (baseline: 10)",
+      "probability": 0.7,
+      "severity": "high",
+      "timeframe": "immediate",
+      "possibleCause": "DDoS preparation or active attack"
+    }
+  ],
+  "riskScore": 77,
+  "insights": [
+    {
+      "type": "critical",
+      "message": "HIGH RISK: Multiple threat indicators suggest active targeting"
+    }
+  ],
+  "recommendations": [
+    {
+      "priority": "high",
+      "action": "Increase log verbosity and monitoring frequency"
+    }
+  ],
+  "duration": 66
+}

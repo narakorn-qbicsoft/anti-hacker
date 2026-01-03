@@ -1,0 +1,734 @@
+{
+  "timestamp": "2026-01-03T04:06:47.456Z",
+  "duration": 1865,
+  "threatLevel": "high",
+  "summary": {
+    "critical": 0,
+    "high": 64,
+    "medium": 1,
+    "low": 0,
+    "byType": {
+      "hidden_port": 63,
+      "memory_injection": 1,
+      "suspicious_sysctl": 1
+    }
+  },
+  "findings": [
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 35596",
+      "details": {
+        "port": 35596
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "152fd25fbdae330b",
+      "timestamp": "2026-01-03T04:06:47.315Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 46152",
+      "details": {
+        "port": 46152
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "b05e9b6cdb767f18",
+      "timestamp": "2026-01-03T04:06:47.315Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 46028",
+      "details": {
+        "port": 46028
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "f9f07961f01e1f99",
+      "timestamp": "2026-01-03T04:06:47.316Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 46092",
+      "details": {
+        "port": 46092
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "1dace33564da01e8",
+      "timestamp": "2026-01-03T04:06:47.316Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 46128",
+      "details": {
+        "port": 46128
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "6c4955c22f83519c",
+      "timestamp": "2026-01-03T04:06:47.316Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 46144",
+      "details": {
+        "port": 46144
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "a3899e4b83a0ea9c",
+      "timestamp": "2026-01-03T04:06:47.316Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 45950",
+      "details": {
+        "port": 45950
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "40f11ef03e203988",
+      "timestamp": "2026-01-03T04:06:47.316Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 45878",
+      "details": {
+        "port": 45878
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "e7111bab71fe77b7",
+      "timestamp": "2026-01-03T04:06:47.316Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 35582",
+      "details": {
+        "port": 35582
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "b8c690e891984fd8",
+      "timestamp": "2026-01-03T04:06:47.316Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 45912",
+      "details": {
+        "port": 45912
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "44866b93370230e9",
+      "timestamp": "2026-01-03T04:06:47.316Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 46050",
+      "details": {
+        "port": 46050
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "b07eaa2c50917229",
+      "timestamp": "2026-01-03T04:06:47.316Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 45892",
+      "details": {
+        "port": 45892
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "a9dc192cf0d87cb2",
+      "timestamp": "2026-01-03T04:06:47.316Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 35572",
+      "details": {
+        "port": 35572
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "9bac9ab6771b46cd",
+      "timestamp": "2026-01-03T04:06:47.316Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 35642",
+      "details": {
+        "port": 35642
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "9ef4479204ba92c1",
+      "timestamp": "2026-01-03T04:06:47.316Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 46022",
+      "details": {
+        "port": 46022
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "45e842be607d3995",
+      "timestamp": "2026-01-03T04:06:47.316Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 35644",
+      "details": {
+        "port": 35644
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "b3cda88831eef22f",
+      "timestamp": "2026-01-03T04:06:47.316Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 35528",
+      "details": {
+        "port": 35528
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "73ae5dd89d3a7052",
+      "timestamp": "2026-01-03T04:06:47.316Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 46066",
+      "details": {
+        "port": 46066
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "22ea6724eee8c958",
+      "timestamp": "2026-01-03T04:06:47.316Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 35570",
+      "details": {
+        "port": 35570
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "116dc86be385b3e0",
+      "timestamp": "2026-01-03T04:06:47.317Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 35522",
+      "details": {
+        "port": 35522
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "f304f35148ee4827",
+      "timestamp": "2026-01-03T04:06:47.317Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 45988",
+      "details": {
+        "port": 45988
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "62ce6ca319b7b1a8",
+      "timestamp": "2026-01-03T04:06:47.317Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 39804",
+      "details": {
+        "port": 39804
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "3d8df4eb42894c8e",
+      "timestamp": "2026-01-03T04:06:47.317Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 45930",
+      "details": {
+        "port": 45930
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "498b1e61e7252a42",
+      "timestamp": "2026-01-03T04:06:47.317Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 39422",
+      "details": {
+        "port": 39422
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "4bad4ad5a70f164f",
+      "timestamp": "2026-01-03T04:06:47.317Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 35492",
+      "details": {
+        "port": 35492
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "935274ff3fe77496",
+      "timestamp": "2026-01-03T04:06:47.317Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 45982",
+      "details": {
+        "port": 45982
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "d7715b46e879493a",
+      "timestamp": "2026-01-03T04:06:47.317Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 35564",
+      "details": {
+        "port": 35564
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "e192ceed65e8d041",
+      "timestamp": "2026-01-03T04:06:47.317Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 46038",
+      "details": {
+        "port": 46038
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "8c3eb050bc76f29e",
+      "timestamp": "2026-01-03T04:06:47.317Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 35540",
+      "details": {
+        "port": 35540
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "901101e8bc62029c",
+      "timestamp": "2026-01-03T04:06:47.317Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 35580",
+      "details": {
+        "port": 35580
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "3cb92e2ff4d4903f",
+      "timestamp": "2026-01-03T04:06:47.317Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 35488",
+      "details": {
+        "port": 35488
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "cf4a83b5b4d88c15",
+      "timestamp": "2026-01-03T04:06:47.317Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 46158",
+      "details": {
+        "port": 46158
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "4609ecdd677633a2",
+      "timestamp": "2026-01-03T04:06:47.317Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 35616",
+      "details": {
+        "port": 35616
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "e7e35693742a72b7",
+      "timestamp": "2026-01-03T04:06:47.317Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 45938",
+      "details": {
+        "port": 45938
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "d521696c6efe46ba",
+      "timestamp": "2026-01-03T04:06:47.317Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 45990",
+      "details": {
+        "port": 45990
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "50aada18e386a1f8",
+      "timestamp": "2026-01-03T04:06:47.317Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 46082",
+      "details": {
+        "port": 46082
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "df0099e24103bf39",
+      "timestamp": "2026-01-03T04:06:47.318Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 37800",
+      "details": {
+        "port": 37800
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "7bf6f707240c0d6e",
+      "timestamp": "2026-01-03T04:06:47.318Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 45920",
+      "details": {
+        "port": 45920
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "ae257ece23c4e514",
+      "timestamp": "2026-01-03T04:06:47.318Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 35652",
+      "details": {
+        "port": 35652
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "c342ae1615642acb",
+      "timestamp": "2026-01-03T04:06:47.318Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 37560",
+      "details": {
+        "port": 37560
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "6d344eaf1e9c1bc8",
+      "timestamp": "2026-01-03T04:06:47.318Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 35640",
+      "details": {
+        "port": 35640
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "a39bc747a0391c6e",
+      "timestamp": "2026-01-03T04:06:47.318Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 46100",
+      "details": {
+        "port": 46100
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "4d30f774d85950f6",
+      "timestamp": "2026-01-03T04:06:47.318Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 35598",
+      "details": {
+        "port": 35598
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "0659fb1d14378a72",
+      "timestamp": "2026-01-03T04:06:47.318Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 45890",
+      "details": {
+        "port": 45890
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "e0e2cb817abe0cb5",
+      "timestamp": "2026-01-03T04:06:47.318Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 44120",
+      "details": {
+        "port": 44120
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "61eaf0c1189bff6b",
+      "timestamp": "2026-01-03T04:06:47.318Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 38590",
+      "details": {
+        "port": 38590
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "5156521e7310dac2",
+      "timestamp": "2026-01-03T04:06:47.318Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 46006",
+      "details": {
+        "port": 46006
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "4e2e8a9fa71cbf1b",
+      "timestamp": "2026-01-03T04:06:47.318Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 35506",
+      "details": {
+        "port": 35506
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "e1a82088c52db31f",
+      "timestamp": "2026-01-03T04:06:47.318Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 35626",
+      "details": {
+        "port": 35626
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "44f075c945a43960",
+      "timestamp": "2026-01-03T04:06:47.318Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 38490",
+      "details": {
+        "port": 38490
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "d69bc494fd3b073b",
+      "timestamp": "2026-01-03T04:06:47.318Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 46116",
+      "details": {
+        "port": 46116
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "56585e131cd36426",
+      "timestamp": "2026-01-03T04:06:47.318Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 44114",
+      "details": {
+        "port": 44114
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "f624e02d704d3ef1",
+      "timestamp": "2026-01-03T04:06:47.318Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 35554",
+      "details": {
+        "port": 35554
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "98dc57ca73814b4d",
+      "timestamp": "2026-01-03T04:06:47.318Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 37576",
+      "details": {
+        "port": 37576
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "28d0cbdaba87b11a",
+      "timestamp": "2026-01-03T04:06:47.318Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 33876",
+      "details": {
+        "port": 33876
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "14cae99344ed1911",
+      "timestamp": "2026-01-03T04:06:47.319Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 35588",
+      "details": {
+        "port": 35588
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "e4cba3274ddc2de5",
+      "timestamp": "2026-01-03T04:06:47.319Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 45956",
+      "details": {
+        "port": 45956
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "f571ee88589f9c22",
+      "timestamp": "2026-01-03T04:06:47.319Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 35592",
+      "details": {
+        "port": 35592
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "1a3d3152df8ad80b",
+      "timestamp": "2026-01-03T04:06:47.319Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 35608",
+      "details": {
+        "port": 35608
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "b6090268f28c69a4",
+      "timestamp": "2026-01-03T04:06:47.319Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 45898",
+      "details": {
+        "port": 45898
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "d8e49f17652f48e1",
+      "timestamp": "2026-01-03T04:06:47.319Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 37578",
+      "details": {
+        "port": 37578
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "0ced0fd9bd32d67e",
+      "timestamp": "2026-01-03T04:06:47.319Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 46136",
+      "details": {
+        "port": 46136
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "af515a30ce40dba9",
+      "timestamp": "2026-01-03T04:06:47.319Z"
+    },
+    {
+      "type": "hidden_port",
+      "severity": "high",
+      "description": "Hidden port detected: 46016",
+      "details": {
+        "port": 46016
+      },
+      "recommendation": "A process may be hiding its network activity",
+      "id": "45e51de5a4f9e448",
+      "timestamp": "2026-01-03T04:06:47.319Z"
+    },
+    {
+      "type": "memory_injection",
+      "severity": "medium",
+      "description": "Possible memory injection in process: unattended-upgr (PID 1107)",
+      "details": {
+        "pid": "1107",
+        "comm": "unattended-upgr"
+      },
+      "id": "7f9663e2978c59b7",
+      "timestamp": "2026-01-03T04:06:47.346Z"
+    },
+    {
+      "type": "suspicious_sysctl",
+      "severity": "high",
+      "description": "Suspicious sysctl settings found",
+      "details": {
+        "settings": [
+          "net.netfilter.nf_hooks_lwtunnel = 0"
+        ]
+      },
+      "id": "479f364377a361e7",
+      "timestamp": "2026-01-03T04:06:47.454Z"
+    }
+  ]
+}

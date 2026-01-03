@@ -1892,7 +1892,7 @@ div[style*="grid-template-columns"] {
       <div class="grid-3">
         <div class="card">
           <div class="card-header">
-            <h3><i class="fas fa-skull-crossbones"></i> Recent Threats</h3>
+            <h3><i class="fas fa-skull-crossbones"></i> Recent Threats <span title="รายการภัยคุกคามที่ตรวจพบล่าสุด - กดปุ่ม Kill เพื่อหยุด process หรือ Block เพื่อบล็อก IP" style="cursor:help;font-size:12px;color:var(--text-dim);">ℹ️</span></h3>
             <button class="header-btn" onclick="showPage('threats')">View All</button>
           </div>
           <div class="card-body no-padding">
@@ -1914,7 +1914,7 @@ div[style*="grid-template-columns"] {
         
         <div class="card">
           <div class="card-header">
-            <h3><i class="fas fa-clock"></i> Activity Timeline</h3>
+            <h3><i class="fas fa-clock"></i> Activity Timeline <span title="ลำดับเหตุการณ์ security ที่เกิดขึ้น - แสดง IP ที่ถูก ban, การเปลี่ยนแปลงไฟล์, threats ที่ตรวจพบ" style="cursor:help;font-size:12px;color:var(--text-dim);">ℹ️</span></h3>
           </div>
           <div class="card-body no-padding">
             <div class="timeline" id="timeline">
@@ -1928,7 +1928,7 @@ div[style*="grid-template-columns"] {
       <div class="grid-2">
         <div class="card">
           <div class="card-header">
-            <h3><i class="fas fa-heartbeat"></i> System Health</h3>
+            <h3><i class="fas fa-heartbeat"></i> System Health <span title="แสดงสถานะทรัพยากรระบบ: CPU, Memory, Disk, Uptime - หากสูงเกินไปอาจส่งผลต่อประสิทธิภาพและความปลอดภัย" style="cursor:help;font-size:12px;color:var(--text-dim);">ℹ️</span></h3>
           </div>
           <div class="card-body">
             <div class="system-grid">
@@ -1989,7 +1989,7 @@ div[style*="grid-template-columns"] {
         </div>
       <div class="card">
         <div class="card-header">
-          <h3><i class="fas fa-shield-halved"></i> Fail2ban Protection</h3>
+          <h3><i class="fas fa-shield-halved"></i> Fail2ban Protection <span title="Fail2ban ป้องกัน brute force attack โดยบล็อก IP ที่พยายาม login ผิดหลายครั้ง - Currently Banned = IP ที่ถูกบล็อกอยู่ตอนนี้" style="cursor:help;font-size:12px;color:var(--text-dim);">ℹ️</span></h3>
           <span class="severity low" id="f2bStatus">Active</span>
         </div>
         <div class="card-body">
@@ -2060,7 +2060,7 @@ div[style*="grid-template-columns"] {
         </div>
       </div>
       <div class="card" style="margin-top:24px;">
-        <div class="card-header"><h3><i class="fas fa-chart-bar"></i> Threat Statistics</h3></div>
+        <div class="card-header"><h3><i class="fas fa-chart-bar"></i> Threat Statistics <span title="สถิติภัยคุกคามแยกตามประเภท - ใช้วางแผนการป้องกันตามประเภทที่พบบ่อย" style="cursor:help;font-size:12px;color:var(--text-dim);">ℹ️</span></h3></div>
         <div class="card-body">
           <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; text-align: center;">
             <div><div style="font-size: 48px; font-weight: 700; color: var(--danger);" id="statCritical">0</div><div style="color: var(--text-dim);">Critical</div></div>
@@ -3075,6 +3075,22 @@ div[style*="grid-template-columns"] {
       }
     }
     
+
+    async function startRootkitScan() {
+      showToast('🔍 เริ่มสแกน Rootkit...', 'info');
+      try {
+        const res = await fetch('/api/rootkit/scan', { method: 'POST' });
+        const data = await res.json();
+        if (data.error) {
+          showToast('❌ ' + data.error, 'error');
+        } else {
+          showToast('✅ Rootkit scan เสร็จสิ้น - พบ ' + (data.findings?.length || 0) + ' รายการ', data.findings?.length > 0 ? 'warning' : 'success');
+          loadAll();
+        }
+      } catch (e) {
+        showToast('❌ สแกนล้มเหลว: ' + e.message, 'error');
+      }
+    }
     async function killProc(pid) {
       if (confirm('Kill process ' + pid + '?')) {
         await fetch('/api/response', {
