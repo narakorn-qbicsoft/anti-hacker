@@ -341,13 +341,10 @@ app.get('/api/analytics/summary', async (req, res) => {
     const os = require('os');
     const { execSync } = require('child_process');
     
-    // Get system health
-    const cpus = os.cpus();
-    const cpuUsage = Math.round(cpus.reduce((acc, cpu) => {
-      const total = Object.values(cpu.times).reduce((a, b) => a + b, 0);
-      const idle = cpu.times.idle;
-      return acc + ((total - idle) / total * 100);
-    }, 0) / cpus.length);
+    // Get system health - use load average for accurate CPU reading
+    const loadAvg = os.loadavg()[0]; // 1-minute load average
+    const numCpus = os.cpus().length;
+    const cpuUsage = Math.min(100, Math.round((loadAvg / numCpus) * 100));
     
     const totalMem = os.totalmem();
     const freeMem = os.freemem();

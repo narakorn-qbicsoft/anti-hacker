@@ -1972,18 +1972,21 @@ div[style*="grid-template-columns"] {
         <div class="card">
           <div class="card-header">
             <h3><i class="fas fa-globe"></i> Attack Origins</h3>
+            <button class="header-btn" onclick="refreshAttackOrigins()" title="รีเฟรช"><i class="fas fa-sync-alt"></i></button>
           </div>
           <div class="card-body">
             <div class="world-map" id="attackMap"></div>
             <div style="margin-top: 16px; display: flex; justify-content: space-between; font-size: 13px; color: var(--text-dim);">
-              <span><i class="fas fa-circle" style="color: var(--danger); font-size: 8px;"></i> Active attacks</span>
-              <span id="attackerCount">0 attackers blocked</span>
+              <span><i class="fas fa-circle" style="color: var(--danger); font-size: 8px;"></i> IP ที่พยายามโจมตี</span>
+              <span id="attackerCount">0 IPs ถูกตรวจจับ</span>
+            </div>
+            <div style="margin-top:12px;padding:10px;background:rgba(59,130,246,0.1);border-radius:8px;font-size:12px;color:var(--text-dim);">
+              <strong style="color:var(--accent);">ℹ️ Attack Origins คืออะไร?</strong><br>
+              แสดง IP ที่พยายามโจมตี (brute force, port scan) ถูกบล็อกโดย Fail2ban<br>
+              <span style="color:var(--warning);">💡 หาก IP มาก ควรพิจารณา GeoIP blocking</span>
             </div>
           </div>
         </div>
-      </div>
-      
-      <!-- Fail2ban Status -->
       <div class="card">
         <div class="card-header">
           <h3><i class="fas fa-shield-halved"></i> Fail2ban Protection</h3>
@@ -2011,6 +2014,21 @@ div[style*="grid-template-columns"] {
           <div style="margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--border);">
             <div style="font-size: 13px; color: var(--text-dim); margin-bottom: 8px;">Banned IPs:</div>
             <div id="bannedIPsList" style="display: flex; flex-wrap: wrap; gap: 8px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- AI Recommendations -->
+    <div class="card" style="margin-top: 24px;">
+      <div class="card-header">
+        <h3><i class="fas fa-robot"></i> AI Recommendations</h3>
+        <button class="header-btn" onclick="loadRecommendations()"><i class="fas fa-sync-alt"></i></button>
+      </div>
+      <div class="card-body">
+        <div id="recommendationsList">
+          <div style="text-align:center;padding:20px;color:var(--text-dim);">
+            <div class="loading"></div> กำลังวิเคราะห์...
           </div>
         </div>
       </div>
@@ -2813,7 +2831,94 @@ div[style*="grid-template-columns"] {
       if (f2b) updateFail2ban(f2b);
       document.getElementById('lastUpdate').textContent = new Date().toLocaleString('th-TH');
     }
+      loadRecommendations();
+      refreshAttackOrigins();
     
+    
+    // AI Recommendations
+    async function loadRecommendations() {
+      const container = document.getElementById('recommendationsList');
+      if (!container) return;
+      
+      try {
+        const [status, f2b, score] = await Promise.all([
+          api('status'),
+          api('fail2ban'),
+          api('score')
+        ]);
+        
+        const recommendations = [];
+        
+        if (status?.system) {
+          const cpu = status.system.loadAvg?.[0] || 0;
+          const mem = status.system.memory;
+          if (cpu > 2) recommendations.push({ icon: '⚡', text: 'CPU Load สูง (' + cpu.toFixed(1) + ') - ตรวจสอบ processes', type: 'warning' });
+          if (mem?.usedPercent > 80) recommendations.push({ icon: '💾', text: 'Memory ใช้งาน ' + mem.usedPercent + '% - พิจารณาเพิ่ม RAM', type: 'warning' });
+        }
+        
+        if (f2b?.totalBanned > 100) {
+          recommendations.push({ icon: '🛡️', text: 'มี ' + f2b.totalBanned + ' IPs ถูกบล็อก - พิจารณา GeoIP blocking', type: 'info' });
+        }
+        
+        if (score?.score < 70) {
+          recommendations.push({ icon: '🔒', text: 'Security Score ต่ำ (' + score.score + ') - ตรวจสอบ Security Score page', type: 'danger' });
+        }
+        
+        if (recommendations.length === 0) {
+          recommendations.push({ icon: '✅', text: 'ระบบปลอดภัย - ไม่พบปัญหาที่ต้องแก้ไขเร่งด่วน', type: 'success' });
+          recommendations.push({ icon: '📋', text: 'ตรวจสอบ Audit Logs เป็นประจำเพื่อติดตามกิจกรรม', type: 'info' });
+          recommendations.push({ icon: '🔄', text: 'อัพเดทระบบและ packages เป็นประจำ', type: 'info' });
+        }
+        
+        container.innerHTML = recommendations.map(r => 
+          '<div style="padding:12px;background:rgba(' + (r.type === 'danger' ? '239,68,68' : r.type === 'warning' ? '245,158,11' : r.type === 'success' ? '34,197,94' : '59,130,246') + ',0.1);border-radius:8px;margin-bottom:8px;display:flex;align-items:center;gap:12px;"><span style="font-size:20px;">' + r.icon + '</span><span style="color:var(--text);">' + r.text + '</span></div>'
+        ).join('');
+        
+      } catch (e) {
+        container.innerHTML = '<div style="color:var(--text-dim);text-align:center;">ไม่สามารถโหลดคำแนะนำได้</div>';
+      }
+    }
+    
+    // Attack Origins
+    async function refreshAttackOrigins() {
+      const attackMap = document.getElementById('attackMap');
+      const countEl = document.getElementById('attackerCount');
+      if (!attackMap) return;
+      
+      attackMap.innerHTML = '<div style="text-align:center;padding:30px;"><div class="loading"></div></div>';
+      
+      try {
+        const f2b = await api('fail2ban');
+        const ips = f2b?.bannedIPs || [];
+        
+        if (countEl) countEl.textContent = ips.length + ' IPs ถูกตรวจจับ';
+        
+        if (ips.length === 0) {
+          attackMap.innerHTML = '<div style="text-align:center;padding:30px;color:var(--success);"><i class="fas fa-shield-check" style="font-size:32px;"></i><div style="margin-top:8px;">ไม่พบการโจมตี</div></div>';
+          return;
+        }
+        
+        const dots = ips.slice(0, 30).map((ip, i) => {
+          const ipStr = typeof ip === 'string' ? ip : ip.ip;
+          const hash = ipStr.split('.').reduce((a, b) => a + parseInt(b), 0);
+          const x = 5 + (hash % 90);
+          const y = 10 + ((hash * 7) % 80);
+          return '<div class="map-dot" style="left:' + x + '%;top:' + y + '%;animation-delay:' + (i * 0.1) + 's;" title="' + ipStr + '"></div>';
+        }).join('');
+        
+        attackMap.innerHTML = dots;
+        
+        if (!document.getElementById('mapDotStyle')) {
+          const style = document.createElement('style');
+          style.id = 'mapDotStyle';
+          style.textContent = '.map-dot{animation:pulse 2s infinite;cursor:pointer;} @keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.5;transform:scale(1.5);}}';
+          document.head.appendChild(style);
+        }
+      } catch (e) {
+        attackMap.innerHTML = '<div style="text-align:center;padding:30px;color:var(--warning);"><i class="fas fa-exclamation-triangle"></i> Error</div>';
+      }
+    }
+
     async function runScan() {
       document.getElementById('riskTitle').textContent = 'Scanning...';
       document.getElementById('riskDesc').textContent = 'Running comprehensive security scan...';

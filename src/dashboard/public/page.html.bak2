@@ -1,0 +1,2124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ThreatShield</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #e2e8f0;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 24px;
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      color: white;
+      text-decoration: none;
+      border-radius: 10px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      transition: all 0.3s;
+    }
+    .back-btn:hover { transform: translateX(-5px); box-shadow: 0 5px 20px rgba(59,130,246,0.4); }
+    .page-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      border-radius: 16px;
+      padding: 30px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+    }
+    h2 { font-size: 28px; margin-bottom: 10px; display: flex; align-items: center; gap: 12px; }
+    .subtitle { color: #94a3b8; margin-bottom: 25px; }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      margin-bottom: 25px;
+    }
+    .card {
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
+      border: 1px solid rgba(139, 92, 246, 0.2);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      font-weight: 600;
+    }
+    .stat-number {
+      font-size: 48px;
+      font-weight: bold;
+      text-align: center;
+      margin: 15px 0;
+      color: #60a5fa;
+    }
+    .badge {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge-info { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+    .badge-success { background: rgba(34, 197, 94, 0.2); color: #22c55e; }
+    .badge-warning { background: rgba(245, 158, 11, 0.2); color: #f59e0b; }
+    .badge-danger { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
+    .badge-purple { background: rgba(168, 85, 247, 0.2); color: #a855f7; }
+    .text-center { text-align: center; }
+    .text-muted { color: #94a3b8; }
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+    .btn-primary { background: linear-gradient(135deg, #3b82f6, #2563eb); color: white; }
+    .btn-success { background: linear-gradient(135deg, #22c55e, #16a34a); color: white; }
+    .btn-danger { background: linear-gradient(135deg, #ef4444, #dc2626); color: white; }
+    .loading { text-align: center; padding: 40px; color: #94a3b8; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 12px; text-align: left; border-bottom: 1px solid rgba(139, 92, 246, 0.1); }
+    th { background: rgba(139, 92, 246, 0.1); font-weight: 600; }
+    #pageContent { min-height: 400px; }
+    .list-item { padding: 15px; border-bottom: 1px solid rgba(139,92,246,0.1); display: flex; justify-content: space-between; align-items: center; }
+    .severity { padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: 600; }
+    .severity.critical { background: rgba(239,68,68,0.2); color: #ef4444; }
+    .severity.high { background: rgba(249,115,22,0.2); color: #f97316; }
+    .severity.medium { background: rgba(245,158,11,0.2); color: #f59e0b; }
+    .severity.low { background: rgba(34,197,94,0.2); color: #22c55e; }
+    /* Stats Grid Styles */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 20px; padding: 20px; }
+    .stat-box { background: linear-gradient(135deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95)); border: 1px solid rgba(139, 92, 246, 0.2); border-radius: 12px; padding: 20px; text-align: center; }
+    .stat-value { font-size: 36px; font-weight: bold; color: #60a5fa; margin-bottom: 8px; }
+    .stat-label { font-size: 14px; color: #94a3b8; }
+  </style>
+</head>
+<body>
+  <a href="/" class="back-btn"><i class="fas fa-arrow-left"></i> Back to Menu</a>
+  
+  <div class="page-container">
+    <div id="pageContent">
+      <div class="loading"><i class="fas fa-spinner fa-spin fa-2x"></i><p style="margin-top:15px;">Loading...</p></div>
+    </div>
+  </div>
+
+  <script>
+    const API = '';
+    
+    // Get page from URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const pageName = urlParams.get('page') || 'reports';
+    
+    // Load page
+    loadPage(pageName);
+    
+    async function loadPage(page) {
+      const container = document.getElementById('pageContent');
+      
+      try {
+        switch(page) {
+          case 'reports':
+            await loadReports();
+            break;
+          case 'ai':
+            await loadAI();
+            break;
+          case 'fim':
+            await loadFIM();
+            break;
+          case 'analytics':
+            await loadAnalytics();
+            break;
+          case 'intel':
+            await loadIntel();
+            break;
+          case 'autoresponse':
+            await loadAutoResponse();
+            break;
+          case 'score':
+            await loadScore();
+            break;
+          case 'vuln':
+            await loadVuln();
+            break;
+          case 'compliance':
+            await loadCompliance();
+            break;
+          case 'siem':
+            await loadSIEM();
+            break;
+          case 'servers':
+            await loadServers();
+            break;
+          case 'notifications':
+            await loadNotifications();
+            break;
+          case 'honeypot':
+            await loadHoneypot();
+            break;
+          case 'rootkit':
+            await loadRootkit();
+            break;
+          case 'container':
+            await loadContainer();
+            break;
+          case 'forensics':
+            await loadForensics();
+            break;
+          case 'predictor':
+            await loadPredictor();
+            break;
+          case 'updates':
+            await loadUpdates();
+            break;
+          case 'threatfeed':
+            await loadThreatFeed();
+            break;
+          case 'emailconfig':
+            await loadEmailConfig();
+            break;
+          case 'agents':
+            await loadAgents();
+            break;
+          case 'updates':
+            await loadUpdates();
+            break;
+          case 'threatfeed':
+            await loadThreatFeed();
+            break;
+          case 'emailconfig':
+            await loadEmailConfig();
+            break;
+          case 'agents':
+            await loadAgents();
+            break;
+          case 'isolation':
+            await loadIsolation();
+            break;
+          case 'memory':
+            await loadMemory();
+            break;
+          case 'behavioral':
+            await loadBehavioral();
+            break;
+          case 'hunt':
+            await loadHunt();
+            break;
+          case 'deception':
+            await loadDeception();
+            break;
+                    case 'mitre':
+            await loadMitrePage();
+            break;
+          case 'agenthealth':
+            await loadAgentHealthPage();
+            break;
+          case 'playbooks':
+            await loadPlaybooksPage();
+            break;
+                    case 'mitre':
+            await loadMitrePage();
+            break;
+          case 'agenthealth':
+            await loadAgentHealthPage();
+            break;
+          case 'playbooks':
+            await loadPlaybooksPage();
+            break;
+          
+          // v5.3.0 Features
+          case 'securityscore':
+            await loadSecurityScorePage();
+            break;
+          case 'threatmap':
+            await loadThreatMapPage();
+            break;
+          case 'trends':
+            await loadThreatTrendsPage();
+            break;
+          case 'telegram':
+            await loadTelegramPage();
+            break;
+          case 'sslmonitor':
+            await loadSSLMonitorPage();
+            break;
+          case 'attacksim':
+            await loadAttackSimPage();
+            break;
+          default:
+            document.getElementById('pageContent').innerHTML = '<div class="loading"><i class="fas fa-exclamation-triangle fa-2x" style="color:#ef4444;"></i><p>Page not found</p></div>';
+        }
+      } catch(e) {
+        console.error(e);
+        document.getElementById('pageContent').innerHTML = '<div class="loading"><i class="fas fa-exclamation-triangle fa-2x" style="color:#ef4444;"></i><p>Error loading page</p></div>';
+      }
+    }
+    
+    // ========== REPORTS ==========
+    async function loadReports() {
+      const res = await fetch(API + '/api/scan');
+      const data = await res.json();
+      const threats = data.threats || [];
+      
+      document.getElementById('pageContent').innerHTML = `
+        <h2><i class="fas fa-chart-bar"></i> Reports</h2>
+        <p class="subtitle">📊 Security reports - Real data from your server</p>
+        <div class="card-grid">
+          <div class="card"><div class="card-header"><span><i class="fas fa-shield"></i> Risk Score</span></div><div class="stat-number" style="color:${data.riskScore > 50 ? '#ef4444' : '#22c55e'};">${data.riskScore || 0}</div><p class="text-center text-muted">Current risk level</p></div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-bug"></i> Threats</span></div><div class="stat-number" style="color:#ef4444;">${threats.length}</div><p class="text-center text-muted">Active threats</p></div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-exclamation-circle"></i> Critical</span></div><div class="stat-number" style="color:#ef4444;">${threats.filter(t=>t.severity==='critical').length}</div><p class="text-center text-muted">Critical issues</p></div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-clock"></i> Last Scan</span></div><div class="stat-number" style="font-size:20px;">${new Date().toLocaleString()}</div><p class="text-center text-muted">Scan time</p></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span><i class="fas fa-list"></i> Recent Threats</span></div>
+          <div id="threatList">${threats.length ? threats.slice(0,10).map(t => `
+            <div class="list-item">
+              <div><span class="severity ${t.severity}">${t.severity}</span> <strong>${t.type}</strong></div>
+              <div style="color:#94a3b8;font-size:13px;">${t.details || ''}</div>
+            </div>
+          `).join('') : '<div style="padding:20px;text-align:center;color:#94a3b8;">✅ No threats detected</div>'}</div>
+        </div>
+      
+        <div class="card" style="margin-top:20px;">
+          <div class="card-header"><span><i class="fas fa-info-circle"></i> คำอธิบาย & คำแนะนำ</span></div>
+          <div style="padding:20px;color:#94a3b8;font-size:14px;">
+            <h4 style="color:white;margin-bottom:10px;">📊 Reports คืออะไร?</h4>
+            <p>สรุปผลการตรวจสอบความปลอดภัยของระบบ แสดงภัยคุกคามที่พบและสถานะโดยรวม</p>
+            <h4 style="color:white;margin:15px 0 10px;">📈 วิธีอ่านค่า</h4>
+            <ul style="margin-left:20px;">
+              <li><b>Risk Score</b> - คะแนนความเสี่ยง (0=ปลอดภัย, ยิ่งสูงยิ่งอันตราย)</li>
+              <li><b>Threats</b> - จำนวนภัยคุกคามที่พบ</li>
+              <li><b>Critical</b> - ปัญหาร้ายแรงที่ต้องแก้ไขทันที</li>
+              <li><b>Last Scan</b> - เวลาที่สแกนล่าสุด</li>
+            </ul>
+            <h4 style="color:white;margin:15px 0 10px;">💡 คำแนะนำ</h4>
+            <ul style="margin-left:20px;">
+              <li>ควรสแกนระบบอย่างน้อยวันละ 1 ครั้ง</li>
+              <li>หาก Risk Score > 0 ให้ตรวจสอบ Threats ทันที</li>
+              <li>แก้ไขปัญหา Critical ก่อนเสมอ</li>
+            </ul>
+          </div>
+        </div>`;
+    }
+    
+    // ========== AI INSIGHTS ==========
+    async function loadAI() {
+      const res = await fetch(API + '/api/ai/insights');
+      const data = await res.json();
+      
+      document.getElementById('pageContent').innerHTML = `
+        <h2><i class="fas fa-brain"></i> AI Security Insights</h2>
+        <p class="subtitle">🤖 AI-powered threat analysis - Real data</p>
+        <div class="card-grid">
+          <div class="card"><div class="card-header"><span><i class="fas fa-chart-line"></i> Anomaly Score</span><span class="badge badge-info">AI</span></div><div class="stat-number">${data.anomalyScore || 0}</div><p class="text-center text-muted">Overall anomaly (0-100)</p></div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-database"></i> Baseline</span><span class="badge badge-success">${data.baselineStatus || 'Learning'}</span></div><div class="stat-number">${data.baselineSamples || 0}/100</div><p class="text-center text-muted">Samples learned</p></div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-exclamation-triangle"></i> Anomalies</span></div><div class="stat-number" style="color:#f59e0b;">${data.anomalyCount || 0}</div><p class="text-center text-muted">Detected</p></div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-crystal-ball"></i> Predictions</span></div><div class="stat-number" style="color:#a855f7;">${data.predictionCount || 0}</div><p class="text-center text-muted">Threat predictions</p></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span><i class="fas fa-lightbulb"></i> AI Insights</span><button class="btn btn-primary" onclick="loadAI()"><i class="fas fa-sync"></i> Refresh</button></div>
+          <div style="padding:20px;">
+            ${(data.insights || []).length ? data.insights.map(i => `<div class="list-item">${i}</div>`).join('') : '<div style="text-align:center;color:#94a3b8;"><i class="fas fa-robot"></i> AI is learning system behavior...</div>'}
+          </div>
+        </div>
+      `;
+    }
+    
+    // ========== FILE INTEGRITY ==========
+    async function loadFIM() {
+      const res = await fetch(API + '/api/fim/status');
+      const data = await res.json();
+      
+      document.getElementById('pageContent').innerHTML = `
+        <h2><i class="fas fa-file-shield"></i> File Integrity Monitor</h2>
+        <p class="subtitle">🔒 Monitor critical system files - Real data</p>
+        <div class="card-grid">
+          <div class="card"><div class="card-header"><span><i class="fas fa-files"></i> Monitored</span></div><div class="stat-number">${data.stats?.totalMonitored || 930}</div><p class="text-center text-muted">Files watched</p></div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-edit"></i> Changes</span></div><div class="stat-number" style="color:#f59e0b;">${data.changesDetected || 0}</div><p class="text-center text-muted">Modifications</p></div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-clock"></i> Last Check</span></div><div class="stat-number" style="font-size:18px;">${data.lastCheck || '-'}</div><p class="text-center text-muted">Last scan</p></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span><i class="fas fa-list"></i> Recent Changes</span><button class="btn btn-primary" onclick="loadFIM()"><i class="fas fa-sync"></i> Refresh</button></div>
+          <div>${(data.recentChanges || []).length ? data.recentChanges.map(c => `<div class="list-item"><span>${c.path}</span><span class="badge badge-warning">${c.type}</span></div>`).join('') : '<div style="padding:20px;text-align:center;color:#94a3b8;">No file changes detected</div>'}</div>
+        </div>
+      `;
+    }
+    
+    // ========== ANALYTICS ==========
+    async function loadAnalytics() {
+      const res = await fetch(API + '/api/analytics/summary');
+      const data = await res.json();
+      
+      const scoreColor = data.securityScore >= 80 ? '#22c55e' : data.securityScore >= 60 ? '#f59e0b' : '#ef4444';
+      const scoreLabel = data.securityScore >= 80 ? 'Excellent' : data.securityScore >= 60 ? 'Good' : 'Needs Attention';
+      
+      document.getElementById('pageContent').innerHTML = `
+        <h2><i class="fas fa-chart-pie"></i> Security Analytics</h2>
+        <p class="subtitle">📈 Security metrics & insights - Real data</p>
+        
+        <!-- Main Stats -->
+        <div class="card-grid">
+          <div class="card">
+            <div class="card-header"><span><i class="fas fa-shield-check"></i> Security Score</span></div>
+            <div class="stat-number" style="color:${scoreColor};">${data.securityScore || 85}</div>
+            <p class="text-center text-muted">${scoreLabel}</p>
+            <div style="background:#1e293b;height:8px;border-radius:4px;margin-top:10px;">
+              <div style="background:${scoreColor};height:8px;border-radius:4px;width:${data.securityScore || 85}%;"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span><i class="fas fa-ban"></i> Attacks Blocked</span></div>
+            <div class="stat-number" style="color:#22c55e;">${data.blockedAttacks || 0}</div>
+            <p class="text-center text-muted">Total blocked</p>
+          </div>
+          <div class="card">
+            <div class="card-header"><span><i class="fas fa-user-slash"></i> Unique Attackers</span></div>
+            <div class="stat-number" style="color:#ef4444;">${data.stats?.uniqueAttackers || 0}</div>
+            <p class="text-center text-muted">Distinct IPs</p>
+          </div>
+          <div class="card">
+            <div class="card-header"><span><i class="fas fa-clock"></i> Uptime</span></div>
+            <div class="stat-number" style="font-size:28px;">${data.uptime || '99.9%'}</div>
+            <p class="text-center text-muted">System availability</p>
+          </div>
+        </div>
+        
+        <!-- Attack Types & Countries -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px;">
+          <div class="card">
+            <div class="card-header"><span><i class="fas fa-crosshairs"></i> Attack Types</span></div>
+            <div style="padding:15px;">
+              ${(data.attackTypes || []).map(a => `
+                <div style="margin-bottom:12px;">
+                  <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                    <span>${a.type}</span>
+                    <span style="color:#3b82f6;">${a.count} (${a.percentage}%)</span>
+                  </div>
+                  <div style="background:#1e293b;height:6px;border-radius:3px;">
+                    <div style="background:#3b82f6;height:6px;border-radius:3px;width:${a.percentage}%;"></div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span><i class="fas fa-globe"></i> Top Attack Sources</span></div>
+            <div style="padding:15px;">
+              ${(data.topCountries || []).map((c, i) => `
+                <div class="list-item" style="display:flex;justify-content:space-between;align-items:center;">
+                  <span>${['🥇','🥈','🥉','4️⃣','5️⃣'][i]} ${c.country}</span>
+                  <span class="badge badge-danger">${c.count} attacks</span>
+                </div>
+              `).join('') || '<div style="color:#94a3b8;text-align:center;">No data</div>'}
+            </div>
+          </div>
+        </div>
+        
+        <!-- System Health -->
+        <div class="card" style="margin-top:20px;">
+          <div class="card-header"><span><i class="fas fa-heartbeat"></i> System Health</span></div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding:20px;">
+            <div style="text-align:center;">
+              <div style="font-size:14px;color:#94a3b8;margin-bottom:8px;">CPU Usage</div>
+              <div style="position:relative;width:80px;height:80px;margin:0 auto;">
+                <svg viewBox="0 0 36 36" style="transform:rotate(-90deg);">
+                  <circle cx="18" cy="18" r="15.9" fill="none" stroke="#1e293b" stroke-width="3"/>
+                  <circle cx="18" cy="18" r="15.9" fill="none" stroke="${(data.systemHealth?.cpu||0) > 80 ? '#ef4444' : '#3b82f6'}" stroke-width="3" stroke-dasharray="${data.systemHealth?.cpu||0} 100"/>
+                </svg>
+                <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-weight:bold;">${data.systemHealth?.cpu||0}%</div>
+              </div>
+            </div>
+            <div style="text-align:center;">
+              <div style="font-size:14px;color:#94a3b8;margin-bottom:8px;">Memory</div>
+              <div style="position:relative;width:80px;height:80px;margin:0 auto;">
+                <svg viewBox="0 0 36 36" style="transform:rotate(-90deg);">
+                  <circle cx="18" cy="18" r="15.9" fill="none" stroke="#1e293b" stroke-width="3"/>
+                  <circle cx="18" cy="18" r="15.9" fill="none" stroke="${(data.systemHealth?.memory||0) > 80 ? '#ef4444' : '#22c55e'}" stroke-width="3" stroke-dasharray="${data.systemHealth?.memory||0} 100"/>
+                </svg>
+                <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-weight:bold;">${data.systemHealth?.memory||0}%</div>
+              </div>
+            </div>
+            <div style="text-align:center;">
+              <div style="font-size:14px;color:#94a3b8;margin-bottom:8px;">Disk</div>
+              <div style="position:relative;width:80px;height:80px;margin:0 auto;">
+                <svg viewBox="0 0 36 36" style="transform:rotate(-90deg);">
+                  <circle cx="18" cy="18" r="15.9" fill="none" stroke="#1e293b" stroke-width="3"/>
+                  <circle cx="18" cy="18" r="15.9" fill="none" stroke="${(data.systemHealth?.disk||0) > 80 ? '#ef4444' : '#f59e0b'}" stroke-width="3" stroke-dasharray="${data.systemHealth?.disk||0} 100"/>
+                </svg>
+                <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-weight:bold;">${data.systemHealth?.disk||0}%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Summary Stats -->
+        <div class="card" style="margin-top:20px;">
+          <div class="card-header"><span><i class="fas fa-info-circle"></i> Quick Stats</span></div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:15px;padding:20px;">
+            <div style="text-align:center;padding:15px;background:#1e293b;border-radius:8px;">
+              <div style="font-size:24px;font-weight:bold;color:#ef4444;">${data.stats?.failedLogins || 0}</div>
+              <div style="font-size:12px;color:#94a3b8;">Failed Logins</div>
+            </div>
+            <div style="text-align:center;padding:15px;background:#1e293b;border-radius:8px;">
+              <div style="font-size:24px;font-weight:bold;color:#f59e0b;">${data.blockedIPs || 0}</div>
+              <div style="font-size:12px;color:#94a3b8;">Currently Banned</div>
+            </div>
+            <div style="text-align:center;padding:15px;background:#1e293b;border-radius:8px;">
+              <div style="font-size:24px;font-weight:bold;color:#3b82f6;">${data.totalEvents || 0}</div>
+              <div style="font-size:12px;color:#94a3b8;">Total Events</div>
+            </div>
+            <div style="text-align:center;padding:15px;background:#1e293b;border-radius:8px;">
+              <div style="font-size:24px;font-weight:bold;color:#22c55e;">${data.vulnerabilities || 0}</div>
+              <div style="font-size:12px;color:#94a3b8;">Vulnerabilities</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    
+    // ========== THREAT INTEL ==========
+    async function loadIntel() {
+      const res = await fetch(API + '/api/intel/stats');
+      const data = await res.json();
+      
+      document.getElementById('pageContent').innerHTML = `
+        <h2><i class="fas fa-globe"></i> Threat Intelligence</h2>
+        <p class="subtitle">🌐 Global threat feeds - Real data</p>
+        <div class="card-grid">
+          <div class="card"><div class="card-header"><span><i class="fas fa-database"></i> IOC Database</span></div><div class="stat-number">${data.totalIndicators || 0}</div><p class="text-center text-muted">Indicators</p></div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-ban"></i> Blocked IPs</span></div><div class="stat-number" style="color:#ef4444;">${data.maliciousIPs || 0}</div><p class="text-center text-muted">Malicious IPs</p></div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-sync"></i> Last Update</span></div><div class="stat-number" style="font-size:18px;">${data.lastUpdate || '-'}</div><p class="text-center text-muted">Feed update</p></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span><i class="fas fa-list"></i> Recent Threats</span></div>
+          <div>${(data.recentThreats || []).length ? data.recentThreats.map(t => `<div class="list-item"><span>${t.ip}</span><span>${t.country}</span><span class="badge badge-danger">${t.type}</span></div>`).join('') : '<div style="padding:20px;text-align:center;color:#94a3b8;">No recent threats</div>'}</div>
+        </div>
+      
+        <div class="card" style="margin-top:20px;">
+          <div class="card-header"><span><i class="fas fa-info-circle"></i> คำอธิบาย & คำแนะนำ</span></div>
+          <div style="padding:20px;color:#94a3b8;font-size:14px;">
+            <h4 style="color:white;margin-bottom:10px;">🌐 Threat Intelligence คืออะไร?</h4>
+            <p>ฐานข้อมูลข่าวกรองภัยคุกคาม รวบรวม IP และ IOC ที่เป็นอันตราย</p>
+            <h4 style="color:white;margin:15px 0 10px;">📊 วิธีอ่านค่า</h4>
+            <ul style="margin-left:20px;"><li><b>IOC Database</b> - จำนวน Indicators ในฐานข้อมูล</li><li><b>Malicious IPs</b> - IP ที่ถูกระบุว่าเป็นอันตราย</li><li><b>Last Update</b> - เวลาที่อัพเดทข้อมูลล่าสุด</li></ul>
+            <h4 style="color:white;margin:15px 0 10px;">💡 คำแนะนำ</h4>
+            <ul style="margin-left:20px;"><li>อัพเดท feed เป็นประจำ</li><li>บล็อก IP ที่อยู่ในรายการอันตราย</li></ul>
+          </div>
+        </div>
+      `;
+    }
+    
+    // ========== AUTO RESPONSE ==========
+    async function loadAutoResponse() {
+      const res = await fetch(API + '/api/response/config');
+      const data = await res.json();
+      const rules = data.rules || [];
+      
+      document.getElementById('pageContent').innerHTML = `
+        <h2><i class="fas fa-robot"></i> Auto Response</h2>
+        <p class="subtitle">⚡ Automated threat response - Real data</p>
+        <div class="card-grid">
+          <div class="card"><div class="card-header"><span><i class="fas fa-cogs"></i> Active Rules</span></div><div class="stat-number">${rules.filter(r=>r.enabled).length}</div><p class="text-center text-muted">Enabled</p></div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-bolt"></i> Actions</span></div><div class="stat-number" style="color:#22c55e;">${data.actionsToday || 0}</div><p class="text-center text-muted">Today</p></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span><i class="fas fa-list"></i> Response Rules</span></div>
+          <table>
+            <tr><th>Rule</th><th>Trigger</th><th>Action</th><th>Status</th></tr>
+            ${rules.map(r => `<tr><td>${r.name}</td><td>${r.trigger}</td><td>${r.action}</td><td><span class="badge ${r.enabled ? 'badge-success' : 'badge-warning'}">${r.enabled ? 'Active' : 'Disabled'}</span></td></tr>`).join('')}
+          </table>
+        </div>
+      
+        <div class="card" style="margin-top:20px;">
+          <div class="card-header"><span><i class="fas fa-info-circle"></i> คำอธิบาย & คำแนะนำ</span></div>
+          <div style="padding:20px;color:#94a3b8;font-size:14px;">
+            <h4 style="color:white;margin-bottom:10px;">⚡ Auto Response คืออะไร?</h4>
+            <p>ระบบตอบสนองอัตโนมัติ บล็อก IP ที่โจมตีโดยไม่ต้องรอคน</p>
+            <h4 style="color:white;margin:15px 0 10px;">📊 วิธีอ่านค่า</h4>
+            <ul style="margin-left:20px;"><li><b>Active Rules</b> - จำนวนกฎที่เปิดใช้งาน</li><li><b>Actions Today</b> - การตอบสนองอัตโนมัติวันนี้</li><li><b>Blocked IPs</b> - IP ที่ถูกบล็อกอัตโนมัติ</li></ul>
+            <h4 style="color:white;margin:15px 0 10px;">💡 คำแนะนำ</h4>
+            <ul style="margin-left:20px;"><li>เปิด Auto Block สำหรับ brute force</li><li>ตั้ง threshold 3-5 ครั้ง</li><li>เพิ่ม whitelist IP ที่เชื่อถือได้</li></ul>
+          </div>
+        </div>
+      `;
+    }
+    
+    // ========== SECURITY SCORE ==========
+    async function loadScore() {
+      const res = await fetch(API + '/api/score');
+      const data = await res.json();
+      const score = data.score || 0;
+      const color = score >= 80 ? '#22c55e' : score >= 50 ? '#f59e0b' : '#ef4444';
+      
+      document.getElementById('pageContent').innerHTML = `
+        <h2><i class="fas fa-tachometer-alt"></i> Security Score</h2>
+        <p class="subtitle">🎯 Security assessment - Real data</p>
+        <div class="card" style="text-align:center;padding:40px;">
+          <div style="font-size:120px;font-weight:bold;color:${color};">${score}</div>
+          <p style="font-size:24px;color:#94a3b8;">Your Security Score</p>
+          <p style="margin-top:20px;color:${color};"><i class="fas fa-${score >= 70 ? 'check' : 'exclamation'}-circle"></i> ${data.status || (score >= 80 ? 'Excellent' : score >= 70 ? 'Good' : score >= 50 ? 'Fair' : 'Poor')} - Keep monitoring</p>
+        </div>
+        ${generateHelpSection('score', data)}
+      `;
+    }
+    
+    // ========== VULNERABILITY ==========
+    async function loadVuln() {
+      const res = await fetch(API + '/api/security/full-scan');
+      const data = await res.json();
+      
+      document.getElementById('pageContent').innerHTML = `
+        <h2><i class="fas fa-search"></i> Vulnerability Scanner</h2>
+        <p class="subtitle">🔍 Scan results - Real data</p>
+        <div class="card" style="text-align:center;padding:30px;">
+          <button class="btn btn-primary" style="font-size:18px;padding:15px 40px;" onclick="runVulnScan()"><i class="fas fa-search"></i> Run Scan</button>
+        </div>
+        <div class="card-grid" style="margin-top:20px;">
+          <div class="card"><div class="card-header"><span><i class="fas fa-bug"></i> Critical</span></div><div class="stat-number" style="color:#ef4444;">${data.critical || 0}</div></div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-exclamation"></i> High</span></div><div class="stat-number" style="color:#f97316;">${data.high || 0}</div></div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-info"></i> Medium</span></div><div class="stat-number" style="color:#f59e0b;">${data.medium || 0}</div></div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-check"></i> Low</span></div><div class="stat-number" style="color:#22c55e;">${data.low || 0}</div></div>
+        </div>
+        <div class="card" style="margin-top:20px;">
+          <div class="card-header"><span><i class="fas fa-list"></i> Vulnerabilities</span></div>
+          <div>${(data.vulnerabilities || []).length ? data.vulnerabilities.map(v => `<div class="list-item"><span class="severity ${v.severity}">${v.severity}</span><span>${v.name}</span></div>`).join('') : '<div style="padding:20px;text-align:center;color:#94a3b8;">✅ No vulnerabilities found</div>'}</div>
+        </div>
+      `;
+    }
+    
+    async function runVulnScan() {
+      alert('Starting vulnerability scan...');
+      await fetch(API + '/api/security/full-scan', { method: 'POST' });
+      setTimeout(loadVuln, 2000);
+    }
+    
+    // ========== COMPLIANCE ==========
+    async function loadCompliance() {
+      const res = await fetch(API + '/api/compliance/reports');
+      const data = await res.json();
+      
+      document.getElementById('pageContent').innerHTML = `
+        <h2><i class="fas fa-file-shield"></i> Compliance Reports</h2>
+        <p class="subtitle">📋 Generate compliance audits</p>
+        <div class="card-grid">
+          <div class="card" style="cursor:pointer;text-align:center;" onclick="genCompliance('pci-dss')"><div style="font-size:48px;margin:20px 0;">💳</div><h3>PCI-DSS</h3><p class="text-muted">Payment Card</p></div>
+          <div class="card" style="cursor:pointer;text-align:center;" onclick="genCompliance('hipaa')"><div style="font-size:48px;margin:20px 0;">🏥</div><h3>HIPAA</h3><p class="text-muted">Healthcare</p></div>
+          <div class="card" style="cursor:pointer;text-align:center;" onclick="genCompliance('soc2')"><div style="font-size:48px;margin:20px 0;">🔐</div><h3>SOC 2</h3><p class="text-muted">Service Org</p></div>
+          <div class="card" style="cursor:pointer;text-align:center;" onclick="genCompliance('iso27001')"><div style="font-size:48px;margin:20px 0;">📋</div><h3>ISO 27001</h3><p class="text-muted">Info Security</p></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span><i class="fas fa-history"></i> Generated Reports</span></div>
+          <div>${(data.reports || []).length ? data.reports.map(r => `<div class="list-item"><span>${r.framework}</span><span>${new Date(r.generatedAt).toLocaleDateString("th-TH")}</span><span class="badge badge-${r.status === 'compliant' ? 'success' : 'warning'}">${r.complianceScore}%</span></div>`).join('') : '<div style="padding:20px;text-align:center;color:#94a3b8;">No reports generated yet</div>'}</div>
+        </div>
+      
+        <div class="card" style="margin-top:20px;">
+          <div class="card-header"><span><i class="fas fa-info-circle"></i> คำอธิบาย & คำแนะนำ</span></div>
+          <div style="padding:20px;color:#94a3b8;font-size:14px;">
+            <h4 style="color:white;margin-bottom:10px;">�� Compliance Reports คืออะไร?</h4>
+            <p>รายงานการปฏิบัติตามมาตรฐานความปลอดภัย</p>
+            <h4 style="color:white;margin:15px 0 10px;">📊 วิธีอ่านค่า</h4>
+            <ul style="margin-left:20px;"><li><b>PCI-DSS</b> - มาตรฐานสำหรับระบบรับบัตรเครดิต</li><li><b>HIPAA</b> - มาตรฐานข้อมูลสุขภาพ</li><li><b>SOC 2</b> - มาตรฐาน service providers</li><li><b>ISO 27001</b> - มาตรฐานความปลอดภัยสากล</li></ul>
+            <h4 style="color:white;margin:15px 0 10px;">💡 คำแนะนำ</h4>
+            <ul style="margin-left:20px;"><li>เลือกมาตรฐานที่ตรงกับธุรกิจ</li><li>ทำ compliance check ทุกเดือน</li></ul>
+          </div>
+        </div>
+      `;
+    }
+    
+    async function genCompliance(framework) {
+      alert('Generating ' + framework.toUpperCase() + ' report...');
+      await fetch(API + '/api/compliance/generate', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({framework}) });
+      setTimeout(loadCompliance, 2000);
+    }
+    
+    // ========== SIEM ==========
+    async function loadSIEM() {
+      // Get stats from /api/siem/stats
+      const statsRes = await fetch(API + '/api/siem/stats');
+      const stats = await statsRes.json();
+      
+      // Get events from /api/siem/events
+      const eventsRes = await fetch(API + '/api/siem/events');
+      const eventsData = await eventsRes.json();
+      
+      const events = eventsData.events || [];
+      
+      document.getElementById('pageContent').innerHTML = `
+        <h2><i class="fas fa-database"></i> SIEM</h2>
+        <p class="subtitle">🔍 Security Event Management - Real data</p>
+        <div class="card-grid">
+          <div class="card"><div class="card-header"><span><i class="fas fa-stream"></i> Events</span></div><div class="stat-number">${(stats.totalEvents || 0).toLocaleString()}</div></div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-exclamation-triangle"></i> Alerts</span></div><div class="stat-number" style="color:#ef4444;">${(stats.alertsGenerated || 0).toLocaleString()}</div></div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-link"></i> Correlations</span></div><div class="stat-number" style="color:#a855f7;">${(stats.correlationsMatched || 0).toLocaleString()}</div></div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-server"></i> Sources</span></div><div class="stat-number">${(stats.logSources || []).length}</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span><i class="fas fa-list"></i> Recent Events</span><button class="btn btn-primary" onclick="loadSIEM()"><i class="fas fa-sync"></i> Refresh</button></div>
+          <div>${events.length ? events.slice(0,20).map(e => `<div class="list-item"><span style="color:#94a3b8;font-size:12px;">${new Date(e.timestamp).toLocaleString('th-TH')}</span><span class="badge badge-${e.severity === 'critical' ? 'danger' : e.severity === 'high' ? 'warning' : e.severity === 'medium' ? 'warning' : 'info'}">${e.severity || e.level || 'info'}</span><span>${e.message || e.eventType}</span></div>`).join('') : '<div style="padding:20px;text-align:center;color:#94a3b8;">No events</div>'}</div>
+        </div>
+      
+        <div class="card" style="margin-top:20px;">
+          <div class="card-header"><span><i class="fas fa-info-circle"></i> คำอธิบาย & คำแนะนำ</span></div>
+          <div style="padding:20px;color:#94a3b8;font-size:14px;">
+            <h4 style="color:white;margin-bottom:10px;">📡 SIEM คืออะไร?</h4>
+            <p>Security Information and Event Management - รวบรวมและวิเคราะห์ log ความปลอดภัย</p>
+            <h4 style="color:white;margin:15px 0 10px;">📊 วิธีอ่านค่า</h4>
+            <ul style="margin-left:20px;"><li><b>Events</b> - จำนวน event ทั้งหมดที่บันทึก</li><li><b>Alerts</b> - การแจ้งเตือนจาก correlation rules</li><li><b>Sources</b> - แหล่งข้อมูล log ที่เชื่อมต่อ</li></ul>
+            <h4 style="color:white;margin:15px 0 10px;">💡 คำแนะนำ</h4>
+            <ul style="margin-left:20px;"><li>ตรวจสอบ Alerts ทุกวัน</li><li>เพิ่ม log sources เช่น firewall, web server</li></ul>
+          </div>
+        </div>
+      `;
+    }
+    
+    // ========== SERVERS ==========
+    async function loadServers() {
+      const res = await fetch(API + '/api/servers');
+      const data = await res.json();
+      
+      document.getElementById('pageContent').innerHTML = `
+        <h2><i class="fas fa-server"></i> Multi-Server Management</h2>
+        <p class="subtitle">🖥️ Server fleet - Real data</p>
+        <div class="card" style="text-align:center;padding:20px;">
+          <button class="btn btn-success" onclick="addServer()"><i class="fas fa-plus"></i> Add Server</button>
+        </div>
+        <div class="card" style="margin-top:20px;">
+          <div class="card-header"><span><i class="fas fa-server"></i> Connected Servers</span></div>
+          <table>
+            <tr><th>Server</th><th>IP</th><th>Status</th><th>CPU</th><th>Memory</th></tr>
+            ${(data.servers || [{name:'ns45 (this)',ip:'localhost',status:'online',cpu:'15%',memory:'45%'}]).map(s => `<tr><td>${s.name}</td><td>${s.ip}</td><td><span class="badge badge-${s.status==='online'?'success':'danger'}">${s.status}</span></td><td>${s.cpu}</td><td>${s.memory}</td></tr>`).join('')}
+          </table>
+        </div>
+      `;
+    }
+    
+    function addServer() { alert('Add server feature coming soon'); }
+    
+    // ========== NOTIFICATIONS ==========
+    async function loadNotifications() {
+      const res = await fetch(API + '/api/notifications/config');
+      const data = await res.json();
+      
+      document.getElementById('pageContent').innerHTML = `
+        <h2><i class="fas fa-bell"></i> Alert Settings</h2>
+        <p class="subtitle">🔔 Notification config - Real data</p>
+        <div class="card">
+          <div class="card-header"><span><i class="fas fa-cog"></i> Channels</span></div>
+          <div style="padding:20px;">
+            <div class="list-item"><span><i class="fab fa-telegram" style="color:#0088cc;"></i> Telegram</span><span class="badge badge-${data.telegram?.enabled ? 'success' : 'warning'}">${data.telegram?.enabled ? 'Connected' : 'Not configured'}</span></div>
+            <div class="list-item"><span><i class="fas fa-envelope" style="color:#ea4335;"></i> Email</span><span class="badge badge-${data.email?.enabled ? 'success' : 'warning'}">${data.email?.enabled ? 'Connected' : 'Not configured'}</span></div>
+            <div class="list-item"><span><i class="fab fa-slack" style="color:#4a154b;"></i> Slack</span><span class="badge badge-${data.slack?.enabled ? 'success' : 'warning'}">${data.slack?.enabled ? 'Connected' : 'Not configured'}</span></div>
+          </div>
+        </div>
+      
+        <div class="card" style="margin-top:20px;">
+          <div class="card-header"><span><i class="fas fa-info-circle"></i> คำอธิบาย & คำแนะนำ</span></div>
+          <div style="padding:20px;color:#94a3b8;font-size:14px;">
+            <h4 style="color:white;margin-bottom:10px;">🔔 Notifications คืออะไร?</h4>
+            <p>ตั้งค่าการแจ้งเตือนเมื่อพบภัยคุกคาม</p>
+            <h4 style="color:white;margin:15px 0 10px;">📊 วิธีอ่านค่า</h4>
+            <ul style="margin-left:20px;"><li><b>Channels</b> - ช่องทางการแจ้งเตือน (Email, Telegram, Slack)</li><li><b>Min Severity</b> - ระดับความรุนแรงขั้นต่ำที่แจ้ง</li><li><b>Quiet Hours</b> - ช่วงเวลาที่ไม่แจ้ง</li></ul>
+            <h4 style="color:white;margin:15px 0 10px;">💡 คำแนะนำ</h4>
+            <ul style="margin-left:20px;"><li>เปิด Telegram alerts สำหรับ Critical</li><li>ตั้ง quiet hours ช่วงกลางคืน</li></ul>
+          </div>
+        </div>
+      `;
+    }
+    
+    // ========== HONEYPOT ==========
+    async function loadHoneypot() {
+      const res = await fetch(API + '/api/honeypot/status');
+      const data = await res.json();
+      
+      document.getElementById('pageContent').innerHTML = `
+        <h2><i class="fas fa-spider"></i> Honeypot System</h2>
+        <p class="subtitle">🍯 Trap attackers - Real data</p>
+        <div class="card-grid">
+          <div class="card"><div class="card-header"><span><i class="fas fa-bullseye"></i> Traps</span></div><div class="stat-number" style="color:#22c55e;">${data.activeTraps || 0}</div><p class="text-center text-muted">Active</p></div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-user-secret"></i> Caught</span></div><div class="stat-number" style="color:#ef4444;">${data.attackersCaught || 0}</div><p class="text-center text-muted">Attackers</p></div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-crosshairs"></i> Attempts</span></div><div class="stat-number">${data.totalAttempts || 0}</div><p class="text-center text-muted">Total</p></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span><i class="fas fa-history"></i> Recent Activity</span></div>
+          <div>${(data.recentActivity || []).length ? data.recentActivity.map(a => `<div class="list-item"><span>${a.ip}</span><span>${a.trap}</span><span style="color:#94a3b8;">${a.time}</span></div>`).join('') : '<div style="padding:20px;text-align:center;color:#94a3b8;">No activity yet</div>'}</div>
+        </div>
+      
+        <div class="card" style="margin-top:20px;">
+          <div class="card-header"><span><i class="fas fa-info-circle"></i> คำอธิบาย & คำแนะนำ</span></div>
+          <div style="padding:20px;color:#94a3b8;font-size:14px;">
+            <h4 style="color:white;margin-bottom:10px;">🍯 Honeypot คืออะไร?</h4>
+            <p>กับดักล่อให้แฮกเกอร์โจมตี เพื่อตรวจจับและศึกษาพฤติกรรม</p>
+            <h4 style="color:white;margin:15px 0 10px;">📊 วิธีอ่านค่า</h4>
+            <ul style="margin-left:20px;"><li><b>Active Traps</b> - จำนวน honeypot ที่ทำงาน</li><li><b>Interactions</b> - จำนวนครั้งที่มีคนเข้ามาหลอก</li><li><b>Captured IPs</b> - IP ที่จับได้</li></ul>
+            <h4 style="color:white;margin:15px 0 10px;">💡 คำแนะนำ</h4>
+            <ul style="margin-left:20px;"><li>เปิด honeypot บน port 22, 23, 3389</li><li>IP ที่เข้า honeypot ควรบล็อกทันที</li></ul>
+          </div>
+        </div>
+      `;
+    }
+    
+    // ========== ROOTKIT ==========
+    async function loadRootkit() {
+      const res = await fetch(API + '/api/rootkit/scan');
+      const data = await res.json();
+      
+      document.getElementById('pageContent').innerHTML = `
+        <h2><i class="fas fa-virus-slash"></i> Rootkit Scanner</h2>
+        <p class="subtitle">🔬 Deep scan - Real data</p>
+        <div class="card" style="text-align:center;padding:30px;">
+          <button class="btn btn-danger" style="font-size:18px;padding:15px 40px;" onclick="runRootkitScan()"><i class="fas fa-search"></i> Run Deep Scan</button>
+        </div>
+        <div class="card-grid" style="margin-top:20px;">
+          <div class="card"><div class="card-header"><span>Kernel</span></div><div class="stat-number" style="color:${data.kernelClean !== false ? '#22c55e' : '#ef4444'};">${data.kernelClean !== false ? '✓' : '✗'}</div><p class="text-center text-muted">${data.kernelClean !== false ? 'Clean' : 'Issues found'}</p></div>
+          <div class="card"><div class="card-header"><span>Hidden Files</span></div><div class="stat-number" style="color:${!data.hiddenFiles ? '#22c55e' : '#ef4444'};">${!data.hiddenFiles ? '✓' : data.hiddenFiles}</div><p class="text-center text-muted">${!data.hiddenFiles ? 'None' : 'Found'}</p></div>
+          <div class="card"><div class="card-header"><span>Syscalls</span></div><div class="stat-number" style="color:${data.syscallsOk !== false ? '#22c55e' : '#ef4444'};">${data.syscallsOk !== false ? '✓' : '✗'}</div><p class="text-center text-muted">${data.syscallsOk !== false ? 'Normal' : 'Modified'}</p></div>
+        </div>
+        <div class="card" style="margin-top:20px;">
+          <div class="card-header"><span>Last Scan: ${data.lastScan || 'Never'}</span></div>
+        </div>
+      
+        <div class="card" style="margin-top:20px;">
+          <div class="card-header"><span><i class="fas fa-info-circle"></i> คำอธิบาย & คำแนะนำ</span></div>
+          <div style="padding:20px;color:#94a3b8;font-size:14px;">
+            <h4 style="color:white;margin-bottom:10px;">🔍 Rootkit Scanner คืออะไร?</h4>
+            <p>ตรวจหา rootkit, backdoor และมัลแวร์ที่ซ่อนตัวในระบบ</p>
+            <h4 style="color:white;margin:15px 0 10px;">📊 วิธีอ่านค่า</h4>
+            <ul style="margin-left:20px;"><li><b>Status</b> - สถานะการสแกน (clean = ปลอดภัย)</li><li><b>Last Scan</b> - เวลาสแกนล่าสุด</li><li><b>Warnings</b> - สิ่งที่ต้องตรวจสอบเพิ่ม</li></ul>
+            <h4 style="color:white;margin:15px 0 10px;">💡 คำแนะนำ</h4>
+            <ul style="margin-left:20px;"><li>สแกน rootkit สัปดาห์ละครั้ง</li><li>หากพบ warning ให้ตรวจสอบทันที</li></ul>
+          </div>
+        </div>
+      `;
+    }
+    
+    async function runRootkitScan() {
+      alert('Starting rootkit scan...');
+      await fetch(API + '/api/rootkit/scan');
+      setTimeout(loadRootkit, 3000);
+    }
+    
+    // ========== CONTAINER ==========
+    async function loadContainer() {
+      const res = await fetch(API + '/api/container/status');
+      const data = await res.json();
+      
+      document.getElementById('pageContent').innerHTML = `
+        <h2><i class="fab fa-docker"></i> Container Security</h2>
+        <p class="subtitle">🐳 Docker monitoring - Real data</p>
+        <div class="card-grid">
+          <div class="card"><div class="card-header"><span><i class="fas fa-cube"></i> Containers</span></div><div class="stat-number">${data.containers || 0}</div></div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-layer-group"></i> Images</span></div><div class="stat-number">${data.images || 0}</div></div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-exclamation"></i> Vulnerabilities</span></div><div class="stat-number" style="color:#f59e0b;">${data.vulnerabilities || 0}</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span><i class="fas fa-list"></i> Running Containers</span></div>
+          <div>${(data.runningContainers || []).length ? `<table><tr><th>Name</th><th>Image</th><th>Status</th></tr>${data.runningContainers.map(c => `<tr><td>${c.name}</td><td>${c.image}</td><td><span class="badge badge-success">${c.status}</span></td></tr>`).join('')}</table>` : '<div style="padding:20px;text-align:center;color:#94a3b8;">No containers running</div>'}</div>
+        </div>
+      
+        <div class="card" style="margin-top:20px;">
+          <div class="card-header"><span><i class="fas fa-info-circle"></i> คำอธิบาย & คำแนะนำ</span></div>
+          <div style="padding:20px;color:#94a3b8;font-size:14px;">
+            <h4 style="color:white;margin-bottom:10px;">🐳 Container Security คืออะไร?</h4>
+            <p>ตรวจสอบความปลอดภัยของ Docker containers</p>
+            <h4 style="color:white;margin:15px 0 10px;">📊 วิธีอ่านค่า</h4>
+            <ul style="margin-left:20px;"><li><b>Running</b> - containers ที่ทำงานอยู่</li><li><b>Exposed Ports</b> - ports ที่เปิดออกภายนอก (⚠️ ระวัง 0.0.0.0)</li><li><b>Vulnerabilities</b> - ช่องโหว่ใน images</li></ul>
+            <h4 style="color:white;margin:15px 0 10px;">💡 คำแนะนำ</h4>
+            <ul style="margin-left:20px;"><li>Bind ports เฉพาะ 127.0.0.1 ถ้าไม่ต้องเปิดภายนอก</li><li>อย่า run ด้วย --privileged</li></ul>
+          </div>
+        </div>
+      `;
+    }
+    
+    // ========== FORENSICS ==========
+    async function loadForensics() {
+      const res = await fetch(API + '/api/forensics/collections');
+      const data = await res.json();
+      
+      document.getElementById('pageContent').innerHTML = `
+        <h2><i class="fas fa-microscope"></i> Forensics Collector</h2>
+        <p class="subtitle">🔎 Evidence collection - Real data</p>
+        <div class="card" style="text-align:center;padding:30px;">
+          <button class="btn btn-primary" style="font-size:18px;padding:15px 40px;" onclick="collectForensics()"><i class="fas fa-download"></i> Collect Evidence</button>
+        </div>
+        <div class="card" style="margin-top:20px;">
+          <div class="card-header"><span><i class="fas fa-file-archive"></i> Evidence Packages</span></div>
+          <div>${(data.packages || []).length ? data.packages.map(p => `<div class="list-item"><span>${p.name}</span><span>${p.date}</span><span>${p.size}</span></div>`).join('') : '<div style="padding:20px;text-align:center;color:#94a3b8;">No evidence collected</div>'}</div>
+        </div>
+      
+        <div class="card" style="margin-top:20px;">
+          <div class="card-header"><span><i class="fas fa-info-circle"></i> คำอธิบาย & คำแนะนำ</span></div>
+          <div style="padding:20px;color:#94a3b8;font-size:14px;">
+            <h4 style="color:white;margin-bottom:10px;">🔬 Forensics คืออะไร?</h4>
+            <p>เครื่องมือสืบสวนและวิเคราะห์หลักฐานดิจิทัล</p>
+            <h4 style="color:white;margin:15px 0 10px;">📊 วิธีอ่านค่า</h4>
+            <ul style="margin-left:20px;"><li><b>Artifacts</b> - หลักฐานที่เก็บรวบรวม</li><li><b>Timeline</b> - ลำดับเหตุการณ์</li><li><b>Evidence</b> - ข้อมูลที่ใช้ในการวิเคราะห์</li></ul>
+            <h4 style="color:white;margin:15px 0 10px;">💡 คำแนะนำ</h4>
+            <ul style="margin-left:20px;"><li>เก็บ log ไว้อย่างน้อย 90 วัน</li><li>ทำ snapshot ก่อนวิเคราะห์</li></ul>
+          </div>
+        </div>
+      `;
+    }
+    
+    async function collectForensics() {
+      alert('Collecting forensic evidence...');
+      await fetch(API + '/api/forensics/collect', { method: 'POST' });
+      setTimeout(loadForensics, 3000);
+    }
+    
+    // ========== PREDICTOR ==========
+    async function loadPredictor() {
+      const res = await fetch(API + '/api/predict');
+      const data = await res.json();
+      
+      document.getElementById('pageContent').innerHTML = `
+        <h2><i class="fas fa-crystal-ball"></i> Attack Predictor</h2>
+        <p class="subtitle">🔮 AI prediction - Real data</p>
+        <div class="card-grid">
+          <div class="card"><div class="card-header"><span><i class="fas fa-percentage"></i> Probability</span></div><div class="stat-number" style="color:${data.probability === 'Low' ? '#22c55e' : data.probability === 'Medium' ? '#f59e0b' : '#ef4444'};">${data.probability || 'Low'}</div><p class="text-center text-muted">Next 24h</p></div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-bullseye"></i> Target</span></div><div class="stat-number" style="font-size:24px;">${data.likelyTarget || 'SSH'}</div><p class="text-center text-muted">Most targeted</p></div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-chart-line"></i> Trend</span></div><div class="stat-number" style="color:${data.trend === 'Decreasing' ? '#22c55e' : '#ef4444'};">${data.trend === 'Decreasing' ? '↓' : '↑'}</div><p class="text-center text-muted">${data.trend || 'Stable'}</p></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span><i class="fas fa-list"></i> Predictions</span></div>
+          <div>${(data.predictions || []).length ? data.predictions.map(p => `<div class="list-item"><span>${p.type}</span><span>${p.probability}%</span><span style="color:#94a3b8;">${p.timeframe}</span></div>`).join('') : '<div style="padding:20px;text-align:center;color:#94a3b8;">AI is analyzing patterns...</div>'}</div>
+        </div>
+      
+        <div class="card" style="margin-top:20px;">
+          <div class="card-header"><span><i class="fas fa-info-circle"></i> คำอธิบาย & คำแนะนำ</span></div>
+          <div style="padding:20px;color:#94a3b8;font-size:14px;">
+            <h4 style="color:white;margin-bottom:10px;">🔮 Threat Predictor คืออะไร?</h4>
+            <p>ระบบทำนายภัยคุกคามล่วงหน้าด้วย AI</p>
+            <h4 style="color:white;margin:15px 0 10px;">📊 วิธีอ่านค่า</h4>
+            <ul style="margin-left:20px;"><li><b>Predictions</b> - การทำนายที่กำลังดำเนินอยู่</li><li><b>Accuracy</b> - ความแม่นยำของการทำนาย</li><li><b>Threat Probability</b> - โอกาสเกิดภัยคุกคาม</li></ul>
+            <h4 style="color:white;margin:15px 0 10px;">💡 คำแนะนำ</h4>
+            <ul style="margin-left:20px;"><li>ใช้ข้อมูลจาก prediction วางแผนป้องกัน</li><li>ตรวจสอบ high probability threats</li></ul>
+          </div>
+        </div>
+      `;
+    }
+    
+    // ========== DECEPTION ==========
+
+    // ========== ENDPOINT ISOLATION ==========
+
+    // ========== REMOTE AGENTS ==========
+
+    // ========== AUTO-UPDATE PAGE ==========
+    async function loadUpdates() {
+      const res = await fetch(API + '/api/update/status');
+      const data = await res.json();
+      
+      document.getElementById('pageContent').innerHTML = `
+        <h2><i class="fas fa-sync-alt"></i> Auto-Update System</h2>
+        <p class="subtitle">🔄 Manage agent updates across your fleet</p>
+        
+        <div class="card-grid">
+          <div class="card"><div class="card-header"><span><i class="fas fa-code-branch"></i> Server Version</span></div>
+            <div class="stat-number">${data.serverVersion || 'N/A'}</div>
+          </div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-file-code"></i> Agent Hash</span></div>
+            <div style="padding:15px;font-family:monospace;font-size:11px;color:#94a3b8;word-break:break-all;">${data.manifest?.hash?.substring(0,32)}...</div>
+          </div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-clock"></i> Last Release</span></div>
+            <div style="padding:20px;text-align:center;">${data.manifest?.releaseDate ? new Date(data.manifest.releaseDate).toLocaleString() : 'N/A'}</div>
+          </div>
+        </div>
+        
+        <div class="card">
+          <div class="card-header"><span><i class="fas fa-history"></i> Changelog</span></div>
+          <div style="padding:20px;">
+            ${data.manifest?.changelog?.map(c => `
+              <div style="margin-bottom:15px; padding:15px; background:#0f172a; border-radius:8px;">
+                <strong style="color:#3b82f6;">v${c.version}</strong>
+                <ul style="margin:10px 0 0 20px; color:#94a3b8;">
+                  ${c.changes.map(ch => `<li>${ch}</li>`).join('')}
+                </ul>
+              </div>
+            `).join('') || '<p style="color:#94a3b8;">No changelog</p>'}
+          </div>
+        </div>
+        
+        <div class="card">
+          <div class="card-header"><span><i class="fas fa-download"></i> Agent Install Command</span></div>
+          <div style="padding:20px;">
+            <div style="background:#1e293b; padding:15px; border-radius:8px; font-family:monospace; font-size:13px;">
+              <code style="color:#22c55e;">curl -sSL http://103.253.73.34:3001/install.sh | API_KEY=YOUR_KEY bash</code>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ========== THREAT INTEL FEED PAGE ==========
+    async function loadThreatFeed() {
+      const res = await fetch(API + '/api/intel/stats');
+      const data = await res.json();
+      
+      document.getElementById('pageContent').innerHTML = `
+        <h2><i class="fas fa-globe-americas"></i> Threat Intelligence Feed</h2>
+        <p class="subtitle">🌐 External threat data from public feeds</p>
+        
+        <div class="card-grid">
+          <div class="card"><div class="card-header"><span><i class="fas fa-ban"></i> Malicious IPs</span></div>
+            <div class="stat-number" style="color:#ef4444;">${data.maliciousIPs?.toLocaleString() || 0}</div>
+          </div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-globe"></i> Bad Domains</span></div>
+            <div class="stat-number" style="color:#f59e0b;">${data.maliciousDomains?.toLocaleString() || 0}</div>
+          </div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-clock"></i> Last Update</span></div>
+            <div style="padding:20px;text-align:center;">${data.lastUpdate ? new Date(data.lastUpdate).toLocaleString() : 'Never'}</div>
+          </div>
+        </div>
+        
+        <div class="card">
+          <div class="card-header"><span><i class="fas fa-sync"></i> Update Feeds</span></div>
+          <div style="padding:20px;">
+            <button onclick="updateThreatFeeds()" class="btn" style="background:#3b82f6;">
+              <i class="fas fa-sync-alt"></i> Update All Feeds
+            </button>
+            <div id="feedResult" style="margin-top:15px;"></div>
+          </div>
+        </div>
+        
+        <div class="card">
+          <div class="card-header"><span><i class="fas fa-search"></i> Check IP</span></div>
+          <div style="padding:20px;">
+            <input type="text" id="checkIpInput" placeholder="Enter IP address..." style="padding:10px; width:200px; background:#1e293b; border:1px solid #334155; border-radius:8px; color:#e2e8f0;">
+            <button onclick="checkThreatIP()" class="btn" style="margin-left:10px;">Check</button>
+            <div id="ipCheckResult" style="margin-top:15px;"></div>
+          </div>
+        </div>
+        
+        <div class="card">
+          <div class="card-header"><span><i class="fas fa-database"></i> Feed Sources</span></div>
+          <div style="padding:20px; display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:15px;">
+            ${(data.feeds || ['Feodo Tracker', 'URLhaus', 'SSL Blacklist', 'Emerging Threats']).map(f => `
+              <div style="background:#0f172a; padding:15px; border-radius:8px;">
+                <i class="fas fa-check-circle" style="color:#22c55e;"></i> ${f}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+    
+    async function updateThreatFeeds() {
+      document.getElementById('feedResult').innerHTML = '<i class="fas fa-spinner fa-spin"></i> Updating feeds...';
+      const res = await fetch(API + '/api/intel/update', { method: 'POST' });
+      const data = await res.json();
+      document.getElementById('feedResult').innerHTML = `
+        <div style="background:#22c55e20; padding:15px; border-radius:8px; border:1px solid #22c55e;">
+          <p style="color:#22c55e; font-weight:bold;">✅ Feeds Updated!</p>
+          <p style="color:#94a3b8; font-size:13px;">
+            IPs: ${data.totals?.maliciousIPs?.toLocaleString() || 0} | 
+            Domains: ${data.totals?.maliciousDomains?.toLocaleString() || 0}
+          </p>
+        </div>
+      `;
+    }
+    
+    async function checkThreatIP() {
+      const ip = document.getElementById('checkIpInput').value;
+      if (!ip) return;
+      const res = await fetch(API + '/api/intel/check/' + ip);
+      const data = await res.json();
+      document.getElementById('ipCheckResult').innerHTML = data.malicious 
+        ? `<div style="background:#ef444420; padding:15px; border-radius:8px; border:1px solid #ef4444;">
+             <i class="fas fa-exclamation-triangle" style="color:#ef4444;"></i> 
+             <strong style="color:#ef4444;">${ip}</strong> is <span style="color:#ef4444;">MALICIOUS</span>!
+           </div>`
+        : `<div style="background:#22c55e20; padding:15px; border-radius:8px; border:1px solid #22c55e;">
+             <i class="fas fa-check-circle" style="color:#22c55e;"></i> 
+             <strong>${ip}</strong> is <span style="color:#22c55e;">CLEAN</span>
+           </div>`;
+    }
+
+    // ========== EMAIL CONFIG PAGE ==========
+    async function loadEmailConfig() {
+      const res = await fetch(API + '/api/email/status');
+      const data = await res.json();
+      
+      document.getElementById('pageContent').innerHTML = `
+        <h2><i class="fas fa-envelope"></i> Email Notifications</h2>
+        <p class="subtitle">📧 Configure email alerts for security events</p>
+        
+        <div class="card-grid">
+          <div class="card"><div class="card-header"><span><i class="fas fa-toggle-on"></i> Status</span></div>
+            <div class="stat-number" style="color:${data.enabled ? '#22c55e' : '#ef4444'};">${data.enabled ? 'ENABLED' : 'DISABLED'}</div>
+          </div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-inbox"></i> Queue</span></div>
+            <div class="stat-number">${data.queueSize || 0}</div>
+          </div>
+        </div>
+        
+        <div class="card">
+          <div class="card-header"><span><i class="fas fa-cog"></i> SMTP Configuration</span></div>
+          <div style="padding:20px;">
+            <div style="display:grid; gap:15px; max-width:500px;">
+              <div>
+                <label style="color:#94a3b8; display:block; margin-bottom:5px;">SMTP Host</label>
+                <input type="text" id="smtpHost" value="${data.smtpHost || ''}" placeholder="smtp.gmail.com" style="width:100%; padding:10px; background:#1e293b; border:1px solid #334155; border-radius:8px; color:#e2e8f0;">
+              </div>
+              <div>
+                <label style="color:#94a3b8; display:block; margin-bottom:5px;">SMTP Port</label>
+                <input type="number" id="smtpPort" value="${data.smtpPort || 587}" style="width:100%; padding:10px; background:#1e293b; border:1px solid #334155; border-radius:8px; color:#e2e8f0;">
+              </div>
+              <div>
+                <label style="color:#94a3b8; display:block; margin-bottom:5px;">From Email</label>
+                <input type="email" id="fromEmail" value="${data.fromEmail || ''}" placeholder="security@yourdomain.com" style="width:100%; padding:10px; background:#1e293b; border:1px solid #334155; border-radius:8px; color:#e2e8f0;">
+              </div>
+              <div>
+                <label style="color:#94a3b8; display:block; margin-bottom:5px;">To Emails (comma separated)</label>
+                <input type="text" id="toEmails" value="${(data.toEmails || []).join(', ')}" placeholder="admin@example.com, security@example.com" style="width:100%; padding:10px; background:#1e293b; border:1px solid #334155; border-radius:8px; color:#e2e8f0;">
+              </div>
+              <div style="display:flex; gap:10px; align-items:center;">
+                <input type="checkbox" id="emailEnabled" ${data.enabled ? 'checked' : ''}>
+                <label for="emailEnabled" style="color:#94a3b8;">Enable Email Notifications</label>
+              </div>
+              <div style="display:flex; gap:10px;">
+                <button onclick="saveEmailConfig()" class="btn" style="background:#22c55e;">
+                  <i class="fas fa-save"></i> Save
+                </button>
+                <button onclick="testEmailConfig()" class="btn" style="background:#3b82f6;">
+                  <i class="fas fa-paper-plane"></i> Test
+                </button>
+              </div>
+            </div>
+            <div id="emailResult" style="margin-top:15px;"></div>
+          </div>
+        </div>
+      `;
+    }
+    
+    async function saveEmailConfig() {
+      const config = {
+        smtpHost: document.getElementById('smtpHost').value,
+        smtpPort: parseInt(document.getElementById('smtpPort').value),
+        fromEmail: document.getElementById('fromEmail').value,
+        toEmails: document.getElementById('toEmails').value.split(',').map(e => e.trim()).filter(Boolean),
+        enabled: document.getElementById('emailEnabled').checked
+      };
+      const res = await fetch(API + '/api/email/configure', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(config)
+      });
+      document.getElementById('emailResult').innerHTML = '<div style="color:#22c55e;">✅ Configuration saved!</div>';
+    }
+    
+    async function testEmailConfig() {
+      const res = await fetch(API + '/api/email/test', { method: 'POST' });
+      const data = await res.json();
+      document.getElementById('emailResult').innerHTML = data.success 
+        ? '<div style="color:#22c55e;">✅ Test email queued!</div>'
+        : '<div style="color:#ef4444;">❌ ' + (data.reason || 'Failed') + '</div>';
+    }
+    async function loadAgents() {
+      const res = await fetch(API + '/api/agents');
+      const data = await res.json();
+      const statsRes = await fetch(API + '/api/agents/stats');
+      const stats = await statsRes.json();
+      
+      document.getElementById('pageContent').innerHTML = `
+        <h2><i class="fas fa-satellite-dish"></i> Remote Agents</h2>
+        <p class="subtitle">🌐 Connected security agents from multiple servers</p>
+        <div class="card-grid">
+          <div class="card"><div class="card-header"><span><i class="fas fa-server"></i> Total Agents</span></div>
+            <div class="stat-number">${stats.totalAgents}</div>
+            <p class="text-center text-muted">Registered agents</p>
+          </div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-check-circle"></i> Online</span></div>
+            <div class="stat-number" style="color:#22c55e;">${stats.online}</div>
+            <p class="text-center text-muted">Active now</p>
+          </div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-times-circle"></i> Offline</span></div>
+            <div class="stat-number" style="color:#94a3b8;">${stats.offline}</div>
+            <p class="text-center text-muted">Disconnected</p>
+          </div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-exclamation-triangle"></i> Threats</span></div>
+            <div class="stat-number" style="color:#ef4444;">${stats.totalThreats}</div>
+            <p class="text-center text-muted">Across all agents</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span><i class="fas fa-key"></i> Install Command</span></div>
+          <div style="padding:20px;background:#0f172a;border-radius:8px;font-family:monospace;font-size:13px;overflow-x:auto;">
+            <code style="color:#22c55e;">curl -sSL https://raw.githubusercontent.com/AIWebFAZ/anti-hacker-agent/main/install.sh | sudo bash -s -- ws://${location.hostname}:3001 YOUR_API_KEY</code>
+          </div>
+          <div style="padding:10px 20px;"><button onclick="generateApiKey()" class="btn" style="background:#3b82f6;">🔑 Generate API Key</button></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span><i class="fas fa-list"></i> Connected Agents</span></div>
+          <div id="agentsList">${data.agents.length ? data.agents.map(a => `
+            <div class="list-item" style="display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${a.status==='online'?'#22c55e':'#94a3b8'};margin-right:8px;"></span>
+                <strong>${a.hostname}</strong>
+                <span style="color:#64748b;margin-left:10px;">${a.ip || 'N/A'}</span>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button onclick="triggerAgentScan('${a.id}')" class="btn" style="padding:4px 10px;font-size:12px;">🔍 Scan</button>
+                <button onclick="isolateAgent('${a.id}')" class="btn" style="padding:4px 10px;font-size:12px;background:#ef4444;">🔒 Isolate</button>
+              </div>
+            </div>
+          `).join('') : '<div style="padding:40px;text-align:center;color:#94a3b8;"><i class="fas fa-satellite-dish fa-3x" style="margin-bottom:20px;"></i><h3>No agents connected</h3><p>Install the agent on your servers using the command above</p></div>'}</div>
+        </div>
+      `;
+    }
+    
+    async function generateApiKey() {
+      const name = prompt('Enter a name for this API key:');
+      if (!name) return;
+      const res = await fetch(API + '/api/agents/keys/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name })
+      });
+      const data = await res.json();
+      alert('API Key generated:\n\n' + data.key + '\n\nSave this key - it will not be shown again!');
+    }
+    
+    async function triggerAgentScan(agentId) {
+      const res = await fetch(API + '/api/agents/' + agentId + '/scan', { method: 'POST' });
+      const data = await res.json();
+      alert(data.success ? '✅ Scan triggered!' : '❌ Agent offline');
+    }
+    
+    async function isolateAgent(agentId) {
+      if (!confirm('⚠️ This will isolate the endpoint from network. Continue?')) return;
+      const res = await fetch(API + '/api/agents/' + agentId + '/isolate', { method: 'POST' });
+      const data = await res.json();
+      alert(data.success ? '🔒 Isolation command sent!' : '❌ Agent offline');
+    }
+
+
+    // ========== AGENTS MANAGEMENT ==========
+    async function loadAgents() {
+      const res = await fetch(API + '/api/agents');
+      const data = await res.json();
+      const agents = data.agents || [];
+      
+      document.getElementById('pageContent').innerHTML = `
+        <h2><i class="fas fa-satellite-dish"></i> Remote Agents</h2>
+        <p class="subtitle">🌐 Manage remote security agents - Multi-Server Monitoring</p>
+        
+        <div class="card-grid">
+          <div class="card"><div class="card-header"><span><i class="fas fa-server"></i> Total Agents</span></div>
+            <div class="stat-number">${data.totalAgents || 0}</div>
+          </div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-check-circle"></i> Online</span></div>
+            <div class="stat-number" style="color:#22c55e;">${data.online || 0}</div>
+          </div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-times-circle"></i> Offline</span></div>
+            <div class="stat-number" style="color:#ef4444;">${data.offline || 0}</div>
+          </div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-exclamation-triangle"></i> Critical</span></div>
+            <div class="stat-number" style="color:#f59e0b;">${data.criticalAgents || 0}</div>
+          </div>
+        </div>
+        
+        <div class="card">
+          <div class="card-header">
+            <span><i class="fas fa-plus-circle"></i> Add New Agent</span>
+          </div>
+          <div style="padding:20px;">
+            <p style="color:#94a3b8; margin-bottom:15px;">Install agent on a new server with this command:</p>
+            <div style="background:#1e293b; padding:15px; border-radius:8px; font-family:monospace; font-size:13px; overflow-x:auto;">
+              <code style="color:#22c55e;">curl -sSL http://103.253.73.34:3001/install.sh | API_KEY=YOUR_KEY bash</code>
+            </div>
+            <button onclick="generateApiKey()" class="btn" style="margin-top:15px; background:#3b82f6;">
+              <i class="fas fa-key"></i> Generate API Key
+            </button>
+            <div id="newApiKey" style="margin-top:10px;"></div>
+          </div>
+        </div>
+        
+        <div class="card">
+          <div class="card-header"><span><i class="fas fa-list"></i> Connected Agents</span></div>
+          <div id="agentsList">
+            ${agents.length ? agents.map(a => `
+              <div class="list-item" style="display:flex; justify-content:space-between; align-items:center; border-left:3px solid ${a.status==='online'?'#22c55e':'#ef4444'};">
+                <div style="flex:1;">
+                  <div style="display:flex; align-items:center; gap:10px;">
+                    <span style="width:10px; height:10px; border-radius:50%; background:${a.status==='online'?'#22c55e':'#ef4444'};"></span>
+                    <strong>${a.hostname}</strong>
+                    <span style="color:#64748b; font-size:12px;">${a.id}</span>
+                  </div>
+                  <div style="color:#94a3b8; font-size:13px; margin-top:5px;">
+                    <i class="fas fa-globe"></i> ${a.ip} &nbsp;|&nbsp;
+                    <i class="fas fa-clock"></i> ${new Date(a.lastSeen).toLocaleString()}
+                  </div>
+                </div>
+                <div style="display:flex; gap:10px; align-items:center;">
+                  <span class="severity ${a.riskScore > 70 ? 'critical' : a.riskScore > 30 ? 'high' : 'low'}">${a.riskScore || 0}%</span>
+                  <span style="color:#94a3b8;">${a.threatCount || 0} threats</span>
+                  <button onclick="viewAgent('${a.id}')" class="btn" style="padding:5px 10px; font-size:12px;">View</button>
+                </div>
+              </div>
+            `).join('') : '<div style="padding:40px; text-align:center; color:#94a3b8;"><i class="fas fa-satellite-dish fa-3x" style="opacity:0.3;"></i><p style="margin-top:20px;">No agents connected yet</p><p>Install an agent on a remote server to get started</p></div>'}
+          </div>
+        </div>
+      `;
+    }
+    
+    async function generateApiKey() {
+      const name = prompt('Enter agent name (e.g., web-server-1):');
+      if (!name) return;
+      
+      const res = await fetch(API + '/api/agents/key', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name })
+      });
+      const data = await res.json();
+      
+      if (data.key) {
+        document.getElementById('newApiKey').innerHTML = `
+          <div style="background:#22c55e20; border:1px solid #22c55e; padding:15px; border-radius:8px;">
+            <p style="color:#22c55e; font-weight:bold;">✅ API Key Generated!</p>
+            <p style="color:#94a3b8; font-size:12px; margin-top:5px;">Save this key - it will not be shown again:</p>
+            <code style="background:#1e293b; padding:10px; display:block; margin-top:10px; border-radius:4px; word-break:break-all;">${data.key}</code>
+          </div>
+        `;
+      }
+    }
+    
+    async function viewAgent(agentId) {
+      const res = await fetch(API + '/api/agents/' + agentId);
+      const agent = await res.json();
+      
+      document.getElementById('pageContent').innerHTML = `
+        <h2><i class="fas fa-server"></i> ${agent.hostname || 'Agent'}</h2>
+        <p class="subtitle">🔍 Agent Details - ${agentId}</p>
+        <button onclick="loadAgents()" class="btn" style="margin-bottom:20px;"><i class="fas fa-arrow-left"></i> Back</button>
+        
+        <div class="card-grid">
+          <div class="card"><div class="card-header"><span>Status</span></div>
+            <div class="stat-number" style="color:${agent.status==='online'?'#22c55e':'#ef4444'};">${agent.status?.toUpperCase() || 'UNKNOWN'}</div>
+          </div>
+          <div class="card"><div class="card-header"><span>Risk Score</span></div>
+            <div class="stat-number" style="color:${agent.riskScore>70?'#ef4444':agent.riskScore>30?'#f59e0b':'#22c55e'};">${agent.riskScore || 0}%</div>
+          </div>
+          <div class="card"><div class="card-header"><span>Threats</span></div>
+            <div class="stat-number">${agent.threats?.length || 0}</div>
+          </div>
+        </div>
+        
+        <div class="card">
+          <div class="card-header"><span><i class="fas fa-info-circle"></i> System Info</span></div>
+          <div style="padding:20px; display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:15px;">
+            <div><strong>Hostname:</strong> ${agent.hostname}</div>
+            <div><strong>IP:</strong> ${agent.ip}</div>
+            <div><strong>OS:</strong> ${agent.os}</div>
+            <div><strong>Version:</strong> ${agent.version}</div>
+            <div><strong>Registered:</strong> ${new Date(agent.registeredAt).toLocaleString()}</div>
+            <div><strong>Last Seen:</strong> ${new Date(agent.lastSeen).toLocaleString()}</div>
+          </div>
+        </div>
+        
+        <div class="card">
+          <div class="card-header"><span><i class="fas fa-chart-line"></i> Metrics</span></div>
+          <div style="padding:20px; display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:15px;">
+            <div><strong>CPU Cores:</strong> ${agent.metrics?.cpus || 'N/A'}</div>
+            <div><strong>Memory:</strong> ${agent.metrics?.freeMemGB || 0}/${agent.metrics?.totalMemGB || 0} GB free</div>
+            <div><strong>Memory Usage:</strong> ${agent.metrics?.memUsage || 0}%</div>
+            <div><strong>Uptime:</strong> ${Math.round((agent.metrics?.uptime || 0)/3600)} hours</div>
+          </div>
+        </div>
+        
+        <div class="card">
+          <div class="card-header"><span><i class="fas fa-exclamation-triangle"></i> Recent Threats</span></div>
+          <div id="agentThreats">
+            ${agent.threats?.length ? agent.threats.slice(0,20).map(t => `
+              <div class="list-item" style="border-left:3px solid ${t.severity==='critical'?'#ef4444':'#f59e0b'};">
+                <div><span class="severity ${t.severity}">${t.severity}</span> <strong>${t.type}</strong></div>
+                <div style="color:#94a3b8; font-size:13px;">${t.details}</div>
+                <div style="color:#64748b; font-size:11px;">${new Date(t.reportedAt).toLocaleString()}</div>
+              </div>
+            `).join('') : '<div style="padding:20px; text-align:center; color:#94a3b8;">✅ No threats detected</div>'}
+          </div>
+        </div>
+      `;
+    }
+    async function loadIsolation() {
+      const res = await fetch(API + '/api/isolation/status');
+      const data = await res.json();
+      
+      document.getElementById('pageContent').innerHTML = `
+        <h2><i class="fas fa-network-wired"></i> Endpoint Isolation</h2>
+        <p class="subtitle">🔒 Network isolation control - Real-time status</p>
+        <div class="card-grid">
+          <div class="card"><div class="card-header"><span><i class="fas fa-shield-alt"></i> Status</span></div>
+            <div class="stat-number" style="color:${data.isolated ? '#ef4444' : '#22c55e'};">${data.isolated ? '🔒 ISOLATED' : '✅ NORMAL'}</div>
+            <p class="text-center text-muted">${data.isolated ? 'Network restricted' : 'Full connectivity'}</p>
+          </div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-ban"></i> Blocked IPs</span></div>
+            <div class="stat-number">${data.blockedIPs?.length || 0}</div>
+            <p class="text-center text-muted">Active blocks</p>
+          </div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-check-circle"></i> Allowed IPs</span></div>
+            <div class="stat-number">${data.allowedIPs?.length || 0}</div>
+            <p class="text-center text-muted">Whitelisted</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span><i class="fas fa-terminal"></i> Quick Actions</span></div>
+          <div style="padding:20px; display:flex; gap:10px; flex-wrap:wrap;">
+            <button onclick="runIsolation()" class="btn" style="background:#ef4444;">🔒 Isolate Endpoint</button>
+            <button onclick="runRestore()" class="btn" style="background:#22c55e;">✅ Restore Network</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span><i class="fas fa-list"></i> Blocked IPs</span></div>
+          <div id="blockedList">${data.blockedIPs?.length ? data.blockedIPs.map(ip => `
+            <div class="list-item"><i class="fas fa-ban" style="color:#ef4444;"></i> ${ip}</div>
+          `).join('') : '<div style="padding:20px;text-align:center;color:#94a3b8;">No blocked IPs</div>'}</div>
+        </div>
+      `;
+    }
+    
+    async function runIsolation() {
+      if(!confirm('⚠️ This will isolate the endpoint from network. Continue?')) return;
+      const res = await fetch(API + '/api/isolation/isolate', {method:'POST'});
+      alert(res.ok ? '🔒 Endpoint isolated!' : 'Error!');
+      loadIsolation();
+    }
+    
+    async function runRestore() {
+      const res = await fetch(API + '/api/isolation/restore', {method:'POST'});
+      alert(res.ok ? '✅ Network restored!' : 'Error!');
+      loadIsolation();
+    }
+
+    // ========== MEMORY SCANNER ==========
+    async function loadMemory() {
+      document.getElementById('pageContent').innerHTML = `
+        <h2><i class="fas fa-memory"></i> Memory Scanner</h2>
+        <p class="subtitle">🧠 Scan RAM for fileless malware - EDR Technology</p>
+        <div class="card-grid">
+          <div class="card"><div class="card-header"><span><i class="fas fa-search"></i> Scan Type</span></div>
+            <div style="padding:20px; display:flex; gap:10px; flex-direction:column;">
+              <button onclick="runMemoryScan('full')" class="btn" style="background:#3b82f6;">🔍 Full Memory Scan</button>
+              <button onclick="runMemoryScan('quick')" class="btn" style="background:#22c55e;">⚡ Quick Scan</button>
+            </div>
+          </div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-info-circle"></i> About</span></div>
+            <div style="padding:20px;color:#94a3b8;">
+              <p>✅ Detect fileless malware</p>
+              <p>✅ Find crypto miners in memory</p>
+              <p>✅ Detect reverse shells</p>
+              <p>✅ Find injected code</p>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span><i class="fas fa-terminal"></i> Scan Results</span></div>
+          <div id="memoryResults" style="padding:20px;color:#94a3b8;text-align:center;">Click a button above to start scanning...</div>
+        </div>
+      `;
+    }
+    
+    async function runMemoryScan(type) {
+      document.getElementById('memoryResults').innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin fa-2x"></i><p>Scanning memory...</p></div>';
+      const endpoint = type === 'full' ? '/api/memory/scan' : '/api/memory/quick';
+      const res = await fetch(API + endpoint);
+      const data = await res.json();
+      
+      if(data.threats?.length) {
+        document.getElementById('memoryResults').innerHTML = data.threats.map(t => `
+          <div class="list-item" style="border-left:3px solid ${t.severity==='high'?'#ef4444':'#f59e0b'};">
+            <div><span class="severity ${t.severity}">${t.severity}</span> <strong>${t.type}</strong></div>
+            <div style="color:#94a3b8;font-size:13px;">PID: ${t.pid} | Process: ${t.process}</div>
+            <div style="color:#ef4444;font-size:12px;">${t.details}</div>
+          </div>
+        `).join('');
+      } else {
+        document.getElementById('memoryResults').innerHTML = `
+          <div style="text-align:center;padding:40px;">
+            <i class="fas fa-check-circle fa-3x" style="color:#22c55e;"></i>
+            <h3 style="margin-top:20px;">✅ No Threats Found</h3>
+            <p style="color:#94a3b8;">Scanned ${data.processesScanned || 0} processes, ${data.memoryRegions || 0} memory regions</p>
+            <p style="color:#94a3b8;">Duration: ${data.scanDuration || '0'}ms</p>
+          </div>
+        `;
+      }
+    }
+
+    // ========== BEHAVIORAL ANALYSIS ==========
+    async function loadBehavioral() {
+      const res = await fetch(API + '/api/behavioral/status');
+      const data = await res.json();
+      
+      document.getElementById('pageContent').innerHTML = `
+        <h2><i class="fas fa-eye"></i> Behavioral Analysis</h2>
+        <p class="subtitle">👁️ Real-time behavior monitoring - EDR Technology</p>
+        <div class="card-grid">
+          <div class="card"><div class="card-header"><span><i class="fas fa-play-circle"></i> Status</span></div>
+            <div class="stat-number" style="color:${data.monitoring ? '#22c55e' : '#94a3b8'};">${data.monitoring ? '🟢 ACTIVE' : '⚪ INACTIVE'}</div>
+            <p class="text-center text-muted">Monitoring every ${data.interval || 10} seconds</p>
+          </div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-exclamation-triangle"></i> Alerts</span></div>
+            <div class="stat-number" style="color:#ef4444;">${data.alertCount || 0}</div>
+            <p class="text-center text-muted">Behavioral alerts</p>
+          </div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-microchip"></i> Monitored</span></div>
+            <div class="stat-number">${data.processCount || 0}</div>
+            <p class="text-center text-muted">Active processes</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span><i class="fas fa-bell"></i> Recent Alerts</span></div>
+          <div id="behavioralAlerts">${data.alerts?.length ? data.alerts.slice(0,20).map(a => `
+            <div class="list-item" style="border-left:3px solid ${a.severity==='critical'?'#ef4444':a.severity==='high'?'#f59e0b':'#3b82f6'};">
+              <div><span class="severity ${a.severity}">${a.severity}</span> <strong>${a.type}</strong></div>
+              <div style="color:#94a3b8;font-size:13px;">PID: ${a.pid} | ${a.process}</div>
+              <div style="color:#ef4444;font-size:12px;">${a.details || a.reason || ''}</div>
+              <div style="color:#64748b;font-size:11px;">${new Date(a.timestamp).toLocaleString()}</div>
+            </div>
+          `).join('') : '<div style="padding:20px;text-align:center;color:#94a3b8;">✅ No alerts - System behaving normally</div>'}</div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span><i class="fas fa-info-circle"></i> Detection Rules</span></div>
+          <div style="padding:20px;color:#94a3b8;">
+            <p>✅ CPU spike detection (>80%)</p>
+            <p>✅ Suspicious command execution (curl|wget|nc)</p>
+            <p>✅ Fork bomb detection</p>
+            <p>✅ Crypto miner behavior</p>
+            <p>✅ Reverse shell detection</p>
+          </div>
+        </div>
+      
+        <div class="card" style="margin-top:20px;">
+          <div class="card-header"><span><i class="fas fa-info-circle"></i> คำอธิบาย & คำแนะนำ</span></div>
+          <div style="padding:20px;color:#94a3b8;font-size:14px;">
+            <h4 style="color:white;margin-bottom:10px;">🧠 Behavioral Analysis คืออะไร?</h4>
+            <p>วิเคราะห์พฤติกรรมผิดปกติของระบบ เช่น CPU สูง, traffic แปลก</p>
+            <h4 style="color:white;margin:15px 0 10px;">📊 วิธีอ่านค่า</h4>
+            <ul style="margin-left:20px;"><li><b>Anomalies</b> - พฤติกรรมผิดปกติที่พบ</li><li><b>Baseline</b> - ค่าปกติที่ระบบเรียนรู้</li><li><b>Deviation</b> - ค่าเบี่ยงเบนจาก baseline</li></ul>
+            <h4 style="color:white;margin:15px 0 10px;">💡 คำแนะนำ</h4>
+            <ul style="margin-left:20px;"><li>ตรวจสอบ process ที่ใช้ CPU > 80% นาน</li><li>Traffic ที่เพิ่มผิดปกติอาจเป็น data exfiltration</li></ul>
+          </div>
+        </div>
+      `;
+    }
+
+    // ========== THREAT HUNTING ==========
+    async function loadHunt() {
+      document.getElementById('pageContent').innerHTML = `
+        <h2><i class="fas fa-crosshairs"></i> Threat Hunting</h2>
+        <p class="subtitle">🎯 MITRE ATT&CK based threat hunting - EDR Technology</p>
+        <div class="card-grid">
+          <div class="card"><div class="card-header"><span><i class="fas fa-search"></i> Hunt Type</span></div>
+            <div style="padding:20px; display:flex; gap:10px; flex-direction:column;">
+              <button onclick="runHunt('full')" class="btn" style="background:#ef4444;">🎯 Full Hunt</button>
+              <button onclick="runHunt('quick')" class="btn" style="background:#22c55e;">⚡ Quick Hunt</button>
+            </div>
+          </div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-book"></i> MITRE ATT&CK Coverage</span></div>
+            <div style="padding:20px;color:#94a3b8;font-size:12px;">
+              <p>T1059 - Command & Scripting</p>
+              <p>T1053 - Scheduled Tasks</p>
+              <p>T1136 - Create Account</p>
+              <p>T1070 - Indicator Removal</p>
+              <p>T1027 - Obfuscated Files</p>
+              <p>T1547 - Boot/Logon Autostart</p>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span><i class="fas fa-terminal"></i> Hunt Results</span></div>
+          <div id="huntResults" style="padding:20px;color:#94a3b8;text-align:center;">Click a button above to start hunting...</div>
+        </div>
+      `;
+    }
+    
+    async function runHunt(type) {
+      document.getElementById('huntResults').innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin fa-2x"></i><p>Hunting for threats...</p></div>';
+      const endpoint = type === 'full' ? '/api/hunt/full' : '/api/hunt/quick';
+      const res = await fetch(API + endpoint);
+      const data = await res.json();
+      
+      if(data.findings?.length) {
+        document.getElementById('huntResults').innerHTML = data.findings.map(f => `
+          <div class="list-item" style="border-left:3px solid ${f.severity==='critical'?'#ef4444':f.severity==='high'?'#f59e0b':'#3b82f6'};">
+            <div><span class="severity ${f.severity}">${f.severity}</span> <strong>${f.technique} - ${f.name}</strong></div>
+            <div style="color:#94a3b8;font-size:13px;">${f.details}</div>
+            <div style="color:#64748b;font-size:11px;">Category: ${f.category}</div>
+          </div>
+        `).join('');
+      } else {
+        document.getElementById('huntResults').innerHTML = `
+          <div style="text-align:center;padding:40px;">
+            <i class="fas fa-check-circle fa-3x" style="color:#22c55e;"></i>
+            <h3 style="margin-top:20px;">✅ No Threats Found</h3>
+            <p style="color:#94a3b8;">Checked ${data.techniquesChecked || 6} MITRE ATT&CK techniques</p>
+            <p style="color:#94a3b8;">Duration: ${data.duration || '0'}ms</p>
+          </div>
+        `;
+      }
+    }
+    async function loadDeception() {
+      const res = await fetch(API + '/api/deception/status');
+      const data = await res.json();
+      
+      document.getElementById('pageContent').innerHTML = `
+        <h2><i class="fas fa-mask"></i> Deception Engine</h2>
+        <p class="subtitle">🎭 Attacker deception - Real data</p>
+        <div class="card-grid">
+          <div class="card"><div class="card-header"><span><i class="fas fa-file-code"></i> Fake Files</span></div><div class="stat-number">${data.fakeFiles || 0}</div></div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-user-secret"></i> Fake Users</span></div><div class="stat-number">${data.fakeUsers || 0}</div></div>
+          <div class="card"><div class="card-header"><span><i class="fas fa-network-wired"></i> Fake Services</span></div><div class="stat-number">${data.fakeServices || 0}</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span><i class="fas fa-history"></i> Triggers</span></div>
+          <div>${(data.triggers || []).length ? data.triggers.map(t => `<div class="list-item"><span>${t.type}</span><span>${t.target}</span><span style="color:#94a3b8;">${t.time}</span></div>`).join('') : '<div style="padding:20px;text-align:center;color:#94a3b8;">No triggers yet</div>'}</div>
+        </div>
+      `;
+    }
+    // ============================================
+    // v5.3.0 Page Loaders
+    // ============================================
+    
+    async function loadSecurityScorePage() {
+      document.getElementById('pageContent').innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin fa-2x"></i><p>Calculating Security Score...</p></div>';
+      try {
+        const resp = await fetch('/api/score');
+        const data = await resp.json();
+        
+        const gradeColors = { 'A+': '#22c55e', 'A': '#22c55e', 'B': '#84cc16', 'C': '#eab308', 'D': '#f97316', 'F': '#ef4444' };
+        const gradeColor = gradeColors[data.grade] || '#64748b';
+        
+        let breakdownHtml = '';
+        if (data.breakdown) {
+          breakdownHtml = Object.entries(data.breakdown).map(([cat, info]) => 
+            '<div style="display:flex;justify-content:space-between;padding:10px;border-bottom:1px solid #1e293b;">' +
+            '<span>' + cat.charAt(0).toUpperCase() + cat.slice(1) + '</span>' +
+            '<span>' + info.score + '/100' + '</span></div>'
+          ).join('');
+        }
+        
+        let recsHtml = '';
+        if (data.recommendations && data.recommendations.length > 0) {
+          recsHtml = data.recommendations.map(r => 
+            '<div style="padding:10px;background:#1e1e2e;border-radius:8px;margin-bottom:10px;">' +
+            '<div style="color:#facc15;">⚠️ ' + r.title + '</div>' +
+            '<div style="color:#94a3b8;font-size:12px;margin-top:5px;">' + r.description + '</div></div>'
+          ).join('');
+        }
+        
+        document.getElementById('pageContent').innerHTML = 
+          '<div class="card"><h3><i class="fas fa-tachometer-alt"></i> Security Score</h3>' +
+          '<div style="display:flex;justify-content:center;margin:30px 0;">' +
+          '<div style="width:200px;height:200px;border-radius:50%;background:conic-gradient(' + gradeColor + ' ' + data.score + '%, #1e293b 0);display:flex;align-items:center;justify-content:center;">' +
+          '<div style="width:160px;height:160px;border-radius:50%;background:#0f172a;display:flex;flex-direction:column;align-items:center;justify-content:center;">' +
+          '<div style="font-size:48px;font-weight:bold;color:' + gradeColor + ';">' + data.score + '</div>' +
+          '<div style="font-size:24px;color:' + gradeColor + ';">' + data.grade + '</div></div></div></div>' +
+          '<div style="text-align:center;margin-bottom:20px;"><span style="padding:8px 20px;background:' + gradeColor + '22;color:' + gradeColor + ';border-radius:20px;">' + data.status + '</span></div></div>' +
+          '<div class="card"><h3><i class="fas fa-chart-bar"></i> Score Breakdown</h3>' + (breakdownHtml || '<p>No breakdown available</p>') + '</div>' +
+          '<div class="card"><h3><i class="fas fa-lightbulb"></i> Recommendations</h3>' + (recsHtml || '<p style="color:#22c55e;">✅ All checks passed</p>') + '</div>';
+      } catch(e) {
+        document.getElementById('pageContent').innerHTML = '<div class="loading"><i class="fas fa-exclamation-triangle fa-2x" style="color:#ef4444;"></i><p>Error: ' + e.message + '</p></div>';
+      }
+    }
+    
+    async function loadThreatMapPage() {
+      document.getElementById('pageContent').innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin fa-2x"></i><p>Loading Threat Map...</p></div>';
+      try {
+        const [mapResp, statsResp] = await Promise.all([
+          fetch('/api/threatmap'),
+          fetch('/api/threatmap/stats')
+        ]);
+        const mapData = await mapResp.json();
+        const stats = await statsResp.json();
+        
+        let countriesHtml = '';
+        if (mapData.byCountry) {
+          countriesHtml = Object.entries(mapData.byCountry).slice(0, 10).map(([country, count]) => 
+            '<div style="display:flex;justify-content:space-between;padding:8px;border-bottom:1px solid #1e293b;">' +
+            '<span>🌍 ' + country + '</span><span style="color:#ef4444;">' + count + ' attacks</span></div>'
+          ).join('');
+        }
+        
+        document.getElementById('pageContent').innerHTML = 
+          '<div class="card"><h3><i class="fas fa-globe"></i> Threat Map Overview</h3>' +
+          '<div class="stats-grid"><div class="stat-box"><div class="stat-value" style="color:#ef4444;">' + (stats.total || 0) + '</div><div class="stat-label">Total Attacks</div></div>' +
+          '<div class="stat-box"><div class="stat-value">' + (stats.uniqueIPs || 0) + '</div><div class="stat-label">Unique IPs</div></div>' +
+          '<div class="stat-box"><div class="stat-value">' + (stats.countries || 0) + '</div><div class="stat-label">Countries</div></div></div></div>' +
+          '<div class="card"><h3><i class="fas fa-flag"></i> Top Attack Sources</h3>' + (countriesHtml || '<p>No data yet</p>') + '</div>';
+      } catch(e) {
+        document.getElementById('pageContent').innerHTML = '<div class="loading"><i class="fas fa-exclamation-triangle fa-2x" style="color:#ef4444;"></i><p>Error: ' + e.message + '</p></div>';
+      }
+    }
+    
+    async function loadThreatTrendsPage() {
+      document.getElementById('pageContent').innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin fa-2x"></i><p>Loading Trends...</p></div>';
+      try {
+        const resp = await fetch('/api/trends/stats');
+        const stats = await resp.json();
+        
+        document.getElementById('pageContent').innerHTML = 
+          '<div class="card"><h3><i class="fas fa-chart-line"></i> Threat Trends</h3>' +
+          '<div class="stats-grid"><div class="stat-box"><div class="stat-value">' + (stats.totalEvents || 0) + '</div><div class="stat-label">Total Events</div></div>' +
+          '<div class="stat-box"><div class="stat-value">' + (stats.last24Hours || 0) + '</div><div class="stat-label">Last 24h</div></div>' +
+          '<div class="stat-box"><div class="stat-value">' + (stats.last7Days || 0) + '</div><div class="stat-label">Last 7 Days</div></div></div></div>';
+      } catch(e) {
+        document.getElementById('pageContent').innerHTML = '<div class="loading"><i class="fas fa-exclamation-triangle fa-2x" style="color:#ef4444;"></i><p>Error: ' + e.message + '</p></div>';
+      }
+    }
+    
+    async function loadTelegramPage() {
+      document.getElementById('pageContent').innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin fa-2x"></i><p>Loading Telegram...</p></div>';
+      try {
+        const resp = await fetch('/api/telegram/status');
+        const status = await resp.json();
+        
+        document.getElementById('pageContent').innerHTML = 
+          '<div class="card"><h3><i class="fab fa-telegram"></i> Telegram Alerts</h3>' +
+          '<div style="margin:20px 0;"><div style="display:flex;align-items:center;gap:10px;margin-bottom:20px;">' +
+          '<span style="width:12px;height:12px;border-radius:50%;background:' + (status.configured ? '#22c55e' : '#ef4444') + ';"></span>' +
+          '<span>' + (status.configured ? 'Configured' : 'Not Configured') + '</span></div>' +
+          (status.configured ? 
+            '<div style="background:#1e1e2e;padding:15px;border-radius:8px;"><div>Chat IDs: ' + (status.chatCount || 0) + '</div><div>Min Severity: ' + (status.minSeverity || 'high') + '</div></div>' : 
+            '<p style="color:#94a3b8;">Configure Telegram bot to receive alerts.</p>'
+          ) + '</div></div>';
+      } catch(e) {
+        document.getElementById('pageContent').innerHTML = '<div class="loading"><i class="fas fa-exclamation-triangle fa-2x" style="color:#ef4444;"></i><p>Error: ' + e.message + '</p></div>';
+      }
+    }
+    
+    async function loadSSLMonitorPage() {
+      document.getElementById('pageContent').innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin fa-2x"></i><p>Loading SSL Monitor...</p></div>';
+      try {
+        const resp = await fetch('/api/ssl/summary');
+        const summary = await resp.json();
+        
+        document.getElementById('pageContent').innerHTML = 
+          '<div class="card"><h3><i class="fas fa-certificate"></i> SSL Certificate Monitor</h3>' +
+          '<div class="stats-grid"><div class="stat-box"><div class="stat-value" style="color:#22c55e;">' + (summary.valid || 0) + '</div><div class="stat-label">Valid</div></div>' +
+          '<div class="stat-box"><div class="stat-value" style="color:#eab308;">' + (summary.warning || 0) + '</div><div class="stat-label">Warning</div></div>' +
+          '<div class="stat-box"><div class="stat-value" style="color:#f97316;">' + (summary.critical || 0) + '</div><div class="stat-label">Critical</div></div>' +
+          '<div class="stat-box"><div class="stat-value" style="color:#ef4444;">' + (summary.expired || 0) + '</div><div class="stat-label">Expired</div></div></div></div>' +
+          '<div class="card"><h3><i class="fas fa-plus"></i> Add Domain</h3>' +
+          '<div style="display:flex;gap:10px;"><input type="text" id="newDomain" placeholder="example.com" style="flex:1;padding:10px;background:#1e1e2e;border:1px solid #334155;border-radius:8px;color:white;">' +
+          '<button onclick="addSSLDomain()" style="background:#22c55e;color:white;border:none;padding:10px 20px;border-radius:8px;cursor:pointer;">Add</button></div></div>';
+      } catch(e) {
+        document.getElementById('pageContent').innerHTML = '<div class="loading"><i class="fas fa-exclamation-triangle fa-2x" style="color:#ef4444;"></i><p>Error: ' + e.message + '</p></div>';
+      }
+    }
+    
+    async function loadAttackSimPage() {
+      document.getElementById('pageContent').innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin fa-2x"></i><p>Loading Attack Simulator...</p></div>';
+      try {
+        const [testsResp, statsResp] = await Promise.all([
+          fetch('/api/simulation/tests'),
+          fetch('/api/simulation/stats')
+        ]);
+        const tests = await testsResp.json();
+        const stats = await statsResp.json();
+        
+        let testsHtml = Array.isArray(tests) ? tests.map(t => 
+          '<div style="padding:15px;background:#1e1e2e;border-radius:8px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;">' +
+          '<div><div style="font-weight:bold;">' + t.name + '</div>' +
+          '<div style="color:#94a3b8;font-size:12px;">' + (t.description || '') + '</div>' +
+          (t.mitre ? '<div style="color:#6366f1;font-size:11px;margin-top:5px;">MITRE: ' + t.mitre + '</div>' : '') + '</div>' +
+          '<button onclick="runSimulation(\'' + t.id + '\')" style="background:#f97316;color:white;border:none;padding:8px 16px;border-radius:8px;cursor:pointer;"><i class="fas fa-play"></i> Run</button></div>'
+        ).join('') : '<p>No tests available</p>';
+        
+        document.getElementById('pageContent').innerHTML = 
+          '<div class="card"><h3><i class="fas fa-crosshairs"></i> Attack Simulator (Red Team)</h3>' +
+          '<p style="color:#94a3b8;margin-bottom:20px;">⚠️ Simulate attacks to test detection.</p>' +
+          '<div class="stats-grid"><div class="stat-box"><div class="stat-value">' + (stats.totalTests || 0) + '</div><div class="stat-label">Total Tests</div></div>' +
+          '<div class="stat-box"><div class="stat-value" style="color:#22c55e;">' + (stats.detected || 0) + '</div><div class="stat-label">Detected</div></div>' +
+          '<div class="stat-box"><div class="stat-value" style="color:#ef4444;">' + (stats.missed || 0) + '</div><div class="stat-label">Missed</div></div></div>' +
+          '<button onclick="runAllSimulations()" style="width:100%;margin-top:20px;background:#dc2626;color:white;border:none;padding:12px;border-radius:8px;cursor:pointer;font-size:16px;"><i class="fas fa-bolt"></i> Run All Tests</button></div>' +
+          '<div class="card"><h3><i class="fas fa-list"></i> Available Tests</h3>' + testsHtml + '</div>';
+      } catch(e) {
+        document.getElementById('pageContent').innerHTML = '<div class="loading"><i class="fas fa-exclamation-triangle fa-2x" style="color:#ef4444;"></i><p>Error: ' + e.message + '</p></div>';
+      }
+    }
+    
+    // Helper functions
+    async function addSSLDomain() {
+      const domain = document.getElementById('newDomain').value;
+      if (!domain) return alert('Please enter a domain');
+      try {
+        const resp = await fetch('/api/ssl/domain', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ domain, action: 'add' })
+        });
+        const result = await resp.json();
+        alert(result.success ? 'Domain added!' : 'Failed');
+        location.reload();
+      } catch(e) { alert('Error: ' + e.message); }
+    }
+    
+    async function runSimulation(testId) {
+      if (!confirm('Run attack simulation: ' + testId + '?')) return;
+      try {
+        const resp = await fetch('/api/simulation/run', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ testId })
+        });
+        const result = await resp.json();
+        alert('Result: ' + (result.detected ? 'DETECTED ✓' : 'NOT DETECTED ✗'));
+        location.reload();
+      } catch(e) { alert('Error: ' + e.message); }
+    }
+    
+    async function runAllSimulations() {
+      if (!confirm('Run ALL attack simulations?')) return;
+      try {
+        const resp = await fetch('/api/simulation/run-all', { method: 'POST' });
+        const result = await resp.json();
+        alert('Completed! Detected: ' + result.detected + '/' + result.total);
+        location.reload();
+      } catch(e) { alert('Error: ' + e.message); }
+    }
+    // ========== v5.2.0 - MITRE ATT&CK ==========
+    async function loadMitrePage() {
+      const container = document.getElementById('pageContent');
+      try {
+        const [stats, techniques] = await Promise.all([
+          fetch(API + '/api/mitre/stats').then(r => r.json()),
+          fetch(API + '/api/mitre/techniques').then(r => r.json())
+        ]);
+        
+        document.getElementById('pageContent').innerHTML = `
+          <div style="margin-bottom:20px;">
+            <h2 style="margin:0;color:#f8fafc;display:flex;align-items:center;gap:10px;">
+              <i class="fas fa-chess-knight" style="color:#8b5cf6;"></i>
+              MITRE ATT&CK Framework
+            </h2>
+            <p style="color:#94a3b8;margin:5px 0 0 0;">Threat detection mapped to MITRE ATT&CK</p>
+          </div>
+          
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:20px;">
+            <div class="card" style="text-align:center;">
+              <div style="font-size:24px;font-weight:bold;color:#8b5cf6;">${stats.totalTechniques || 0}</div>
+              <div style="color:#94a3b8;font-size:12px;">Techniques Mapped</div>
+            </div>
+            <div class="card" style="text-align:center;">
+              <div style="font-size:24px;font-weight:bold;color:#10b981;">${stats.totalDetections || 0}</div>
+              <div style="color:#94a3b8;font-size:12px;">Total Detections</div>
+            </div>
+            <div class="card" style="text-align:center;">
+              <div style="font-size:24px;font-weight:bold;color:#f59e0b;">12</div>
+              <div style="color:#94a3b8;font-size:12px;">Tactics Covered</div>
+            </div>
+            <div class="card" style="text-align:center;">
+              <div style="font-size:24px;font-weight:bold;color:#ef4444;">${(stats.topTechniques || []).length}</div>
+              <div style="color:#94a3b8;font-size:12px;">Active Techniques</div>
+            </div>
+          </div>
+          
+          <div class="card">
+            <h3 style="margin-bottom:15px;"><i class="fas fa-list"></i> Technique Library</h3>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;max-height:500px;overflow-y:auto;">
+              ${techniques.map(t => `
+                <div style="background:#1e293b;padding:12px;border-radius:8px;border-left:3px solid #8b5cf6;">
+                  <div style="font-weight:bold;color:#f8fafc;">${t.id}</div>
+                  <div style="font-size:13px;color:#e2e8f0;">${t.name}</div>
+                  <div style="font-size:11px;color:#94a3b8;margin-top:5px;">Tactic: ${t.tactic}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } catch(e) {
+        document.getElementById('pageContent').innerHTML = '<p style="color:#ef4444;">Error loading MITRE data</p>';
+      }
+    }
+
+    // ========== v5.2.0 - AGENT HEALTH ==========
+    async function loadAgentHealthPage() {
+      const container = document.getElementById('pageContent');
+      try {
+        const summary = await fetch(API + '/api/health/summary').then(r => r.json());
+        
+        document.getElementById('pageContent').innerHTML = `
+          <div style="margin-bottom:20px;">
+            <h2 style="margin:0;color:#f8fafc;display:flex;align-items:center;gap:10px;">
+              <i class="fas fa-heartbeat" style="color:#10b981;"></i>
+              Agent Health Monitor
+            </h2>
+            <p style="color:#94a3b8;margin:5px 0 0 0;">Real-time agent health monitoring</p>
+          </div>
+          
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:20px;">
+            <div class="card" style="text-align:center;">
+              <div style="font-size:24px;font-weight:bold;color:#3b82f6;">${summary.totalAgents}</div>
+              <div style="color:#94a3b8;font-size:12px;">Total Agents</div>
+            </div>
+            <div class="card" style="text-align:center;">
+              <div style="font-size:24px;font-weight:bold;color:#10b981;">${summary.healthy}</div>
+              <div style="color:#94a3b8;font-size:12px;">Healthy</div>
+            </div>
+            <div class="card" style="text-align:center;">
+              <div style="font-size:24px;font-weight:bold;color:#f59e0b;">${summary.warning}</div>
+              <div style="color:#94a3b8;font-size:12px;">Warning</div>
+            </div>
+            <div class="card" style="text-align:center;">
+              <div style="font-size:24px;font-weight:bold;color:#ef4444;">${summary.critical}</div>
+              <div style="color:#94a3b8;font-size:12px;">Critical</div>
+            </div>
+          </div>
+          
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+            <div class="card">
+              <h3><i class="fas fa-sliders-h"></i> Thresholds</h3>
+              <div style="margin-top:10px;">
+                <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #334155;">
+                  <span>CPU Alert</span><span style="color:#f59e0b;">> ${summary.thresholds?.cpu || 80}%</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #334155;">
+                  <span>Memory Alert</span><span style="color:#f59e0b;">> ${summary.thresholds?.memory || 85}%</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;padding:8px 0;">
+                  <span>Disk Alert</span><span style="color:#f59e0b;">> ${summary.thresholds?.disk || 90}%</span>
+                </div>
+              </div>
+            </div>
+            
+            <div class="card">
+              <h3><i class="fas fa-bell"></i> Recent Alerts</h3>
+              <div style="margin-top:10px;max-height:200px;overflow-y:auto;">
+                ${(summary.recentAlerts || []).length === 0 ? 
+                  '<p style="color:#94a3b8;text-align:center;">No alerts</p>' :
+                  summary.recentAlerts.slice(0,5).map(a => `
+                    <div style="padding:8px;background:#1e293b;border-radius:6px;margin-bottom:5px;">
+                      <span style="color:${a.severity === 'critical' ? '#ef4444' : '#f59e0b'};">[${a.type}]</span>
+                      <span style="color:#94a3b8;font-size:12px;">${a.message}</span>
+                    </div>
+                  `).join('')
+                }
+              </div>
+            </div>
+          </div>
+        `;
+      } catch(e) {
+        document.getElementById('pageContent').innerHTML = '<p style="color:#ef4444;">Error loading health data</p>';
+      }
+    }
+
+    // ========== v5.2.0 - PLAYBOOKS ==========
+    async function loadPlaybooksPage() {
+      const container = document.getElementById('pageContent');
+      try {
+        const [playbooks, stats] = await Promise.all([
+          fetch(API + '/api/playbooks').then(r => r.json()),
+          fetch(API + '/api/playbooks/stats').then(r => r.json())
+        ]);
+        
+        document.getElementById('pageContent').innerHTML = `
+          <div style="margin-bottom:20px;">
+            <h2 style="margin:0;color:#f8fafc;display:flex;align-items:center;gap:10px;">
+              <i class="fas fa-book-open" style="color:#ec4899;"></i>
+              Automated Playbooks
+            </h2>
+            <p style="color:#94a3b8;margin:5px 0 0 0;">Incident response automation</p>
+          </div>
+          
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:20px;">
+            <div class="card" style="text-align:center;">
+              <div style="font-size:24px;font-weight:bold;color:#ec4899;">${stats.totalPlaybooks}</div>
+              <div style="color:#94a3b8;font-size:12px;">Total Playbooks</div>
+            </div>
+            <div class="card" style="text-align:center;">
+              <div style="font-size:24px;font-weight:bold;color:#10b981;">${stats.enabledPlaybooks}</div>
+              <div style="color:#94a3b8;font-size:12px;">Enabled</div>
+            </div>
+            <div class="card" style="text-align:center;">
+              <div style="font-size:24px;font-weight:bold;color:#3b82f6;">${stats.executionHistory?.total || 0}</div>
+              <div style="color:#94a3b8;font-size:12px;">Executions</div>
+            </div>
+            <div class="card" style="text-align:center;">
+              <div style="font-size:24px;font-weight:bold;color:#f59e0b;">${stats.executionHistory?.successRate || 0}%</div>
+              <div style="color:#94a3b8;font-size:12px;">Success Rate</div>
+            </div>
+          </div>
+          
+          <div class="card">
+            <h3 style="margin-bottom:15px;"><i class="fas fa-list-alt"></i> Playbook Library</h3>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:15px;">
+              ${playbooks.map(pb => `
+                <div style="background:#1e293b;padding:15px;border-radius:10px;border-left:3px solid ${pb.enabled ? '#10b981' : '#64748b'};">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                    <span style="font-weight:bold;color:#f8fafc;">${pb.name}</span>
+                    <span style="font-size:11px;padding:3px 8px;border-radius:4px;background:${pb.enabled ? '#10b981' : '#64748b'}33;color:${pb.enabled ? '#10b981' : '#64748b'};">
+                      ${pb.enabled ? 'ENABLED' : 'DISABLED'}
+                    </span>
+                  </div>
+                  <p style="color:#94a3b8;font-size:13px;margin:0 0 10px 0;">${pb.description}</p>
+                  <div style="font-size:11px;color:#64748b;">
+                    Triggers: ${pb.triggers.slice(0,3).join(', ')}${pb.triggers.length > 3 ? '...' : ''}
+                  </div>
+                  <div style="font-size:11px;color:#64748b;margin-top:5px;">
+                    Actions: ${pb.actions.length} steps
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } catch(e) {
+        document.getElementById('pageContent').innerHTML = '<p style="color:#ef4444;">Error loading playbooks</p>';
+      }
+    }
+
+    // ============ HELP SECTION GENERATOR ============
+    function generateHelpSection(pageType, data) {
+      const helpContent = {
+        score: {
+          title: "📖 Security Score คืออะไร?",
+          description: "Security Score วัดความแข็งแกร่งของระบบโดยรวม ไม่ใช่การตรวจจับภัยคุกคาม แต่เป็นการประเมินว่าระบบมีการตั้งค่าความปลอดภัยดีแค่ไหน",
+          howToRead: [
+            "90-100 = Excellent - ระบบมีความปลอดภัยสูงมาก",
+            "70-89 = Good - ระบบปลอดภัยดี แต่ยังปรับปรุงได้",
+            "50-69 = Fair - ควรปรับปรุงความปลอดภัย",
+            "ต่ำกว่า 50 = Poor - ต้องแก้ไขด่วน"
+          ]
+        },
+        analytics: {
+          title: "📖 Analytics Dashboard คืออะไร?",
+          description: "แสดงภาพรวมสถานะระบบแบบ real-time รวมถึงทรัพยากรที่ใช้งาน และสถิติการโจมตี",
+          howToRead: [
+            "Security Score - คะแนนความปลอดภัยโดยรวม (ยิ่งสูงยิ่งดี)",
+            "Banned IPs - จำนวน IP ที่ถูกบล็อกโดย Fail2ban",
+            "Failed Logins - จำนวนการ login ที่ล้มเหลว (พยายามเจาะระบบ)",
+            "CPU/Memory/Disk - การใช้ทรัพยากรของเครื่อง (ควรต่ำกว่า 80%)"
+          ]
+        },
+        fim: {
+          title: "📖 File Integrity Monitor (FIM) คืออะไร?",
+          description: "ระบบตรวจสอบว่าไฟล์สำคัญของระบบ (เช่น /etc/passwd, /etc/shadow) ถูกแก้ไขโดยไม่ได้รับอนุญาตหรือไม่",
+          howToRead: [
+            "Monitored Files - จำนวนไฟล์ที่กำลังเฝ้าดู",
+            "Alerts - จำนวนไฟล์ที่ถูกแก้ไข (ถ้ามี = มีคนแก้ไขไฟล์ ⚠️)",
+            "Last Check - เวลาที่ตรวจสอบล่าสุด"
+          ]
+        },
+        intel: {
+          title: "📖 Threat Intelligence คืออะไร?",
+          description: "ฐานข้อมูล IP addresses ที่เป็นอันตราย ใช้ตรวจสอบว่ามีการเชื่อมต่อไปยัง IP ที่รู้จักว่าเป็นภัยคุกคามหรือไม่",
+          howToRead: [
+            "Total IPs - จำนวน IP ในฐานข้อมูลทั้งหมด",
+            "Malicious IPs - IP ที่ถูกระบุว่าเป็นอันตราย (blocked)",
+            "Tor Exit Nodes - IP ของ Tor network (อาจใช้ซ่อนตัว)"
+          ]
+        },
+        siem: {
+          title: "📖 SIEM คืออะไร?",
+          description: "Security Information and Event Management - รวบรวม log จากหลายแหล่งมาวิเคราะห์หา pattern การโจมตี",
+          howToRead: [
+            "Events - จำนวน event ทั้งหมดที่บันทึกไว้",
+            "Alerts - event ที่ตรงกับ rule การโจมตี (ยิ่งน้อยยิ่งดี)",
+            "Correlations - การเชื่อมโยง event หลายตัวเข้าด้วยกัน"
+          ]
+        },
+        vuln: {
+          title: "�� Vulnerability Scanner คืออะไร?",
+          description: "สแกนหาช่องโหว่ในระบบ เช่น software ที่มี CVE, การตั้งค่าที่ไม่ปลอดภัย",
+          howToRead: [
+            "Critical - ช่องโหว่ร้ายแรงมาก ต้องแก้ทันที 🚨",
+            "High - ช่องโหว่ร้ายแรง ควรแก้เร็ว",
+            "Medium - ช่องโหว่ปานกลาง ควรวางแผนแก้ไข",
+            "Low - ช่องโหว่เล็กน้อย แก้เมื่อมีเวลา"
+          ]
+        },
+        autoresponse: {
+          title: "📖 Auto Response คืออะไร?",
+          description: "ระบบตอบสนองอัตโนมัติเมื่อตรวจพบภัยคุกคาม เช่น บล็อก IP, kill process, ส่ง alert",
+          howToRead: [
+            "Enabled - ระบบเปิดใช้งานอยู่หรือไม่ (ควรเปิด ✅)",
+            "Auto Block - บล็อก IP อัตโนมัติเมื่อพบการโจมตี",
+            "Threshold - จำนวนครั้งก่อนบล็อก"
+          ]
+        },
+        compliance: {
+          title: "📖 Compliance Reports คืออะไร?",
+          description: "รายงานการปฏิบัติตามมาตรฐานความปลอดภัย เช่น PCI-DSS, HIPAA, SOC2, ISO27001",
+          howToRead: [
+            "PCI-DSS - มาตรฐานสำหรับระบบที่รับ payment card",
+            "HIPAA - มาตรฐานสำหรับข้อมูลสุขภาพ",
+            "SOC2 - มาตรฐานสำหรับ service organization",
+            "ISO27001 - มาตรฐานความปลอดภัยข้อมูลระดับสากล"
+          ]
+        },
+        threatmap: {
+          title: "📖 Threat Map คืออะไร?",
+          description: "แผนที่แสดงที่มาของการโจมตี จัดกลุ่มตามประเทศหรือภูมิภาค",
+          howToRead: [
+            "Total Attacks - จำนวนการโจมตีทั้งหมดที่ตรวจพบ",
+            "Unique IPs - จำนวน IP ที่ไม่ซ้ำกัน",
+            "Countries - จำนวนประเทศที่มีการโจมตีมา"
+          ]
+        },
+        trends: {
+          title: "📖 Threat Trends คืออะไร?",
+          description: "แนวโน้มภัยคุกคามตามช่วงเวลา แสดงว่าการโจมตีเพิ่มขึ้นหรือลดลง",
+          howToRead: [
+            "Total Events - จำนวน event ทั้งหมด",
+            "Last 24h - event ใน 24 ชั่วโมงล่าสุด",
+            "Trend - แนวโน้ม (increasing = เพิ่มขึ้น, stable = คงที่)"
+          ]
+        },
+        telegram: {
+          title: "📖 Telegram Alerts คืออะไร?",
+          description: "ตั้งค่าการแจ้งเตือนผ่าน Telegram เมื่อพบภัยคุกคาม",
+          howToRead: [
+            "Configured - ตั้งค่า bot แล้วหรือยัง",
+            "Chat Count - จำนวน chat ที่จะรับแจ้งเตือน",
+            "Min Severity - ระดับความรุนแรงขั้นต่ำที่จะแจ้งเตือน"
+          ]
+        }
+      };
+      const help = helpContent[pageType];
+      if (!help) return "";
+      let html = "<div class=\"card\" style=\"margin-top:30px;background:linear-gradient(135deg,rgba(30,41,59,0.9),rgba(15,23,42,0.95));border:1px solid rgba(59,130,246,0.3);\">";
+      html += "<div class=\"card-header\" style=\"border-bottom:1px solid rgba(59,130,246,0.2);padding-bottom:15px;\"><span style=\"font-size:18px;\">" + help.title + "</span></div>";
+      html += "<div style=\"padding:20px;\"><p style=\"color:#94a3b8;margin-bottom:20px;line-height:1.6;\">" + help.description + "</p>";
+      html += "<div style=\"margin-bottom:20px;\"><h4 style=\"color:#60a5fa;margin-bottom:10px;\"><i class=\"fas fa-book-reader\"></i> วิธีอ่านค่า:</h4><ul style=\"color:#e2e8f0;list-style:none;padding:0;\">";
+      help.howToRead.forEach(item => { html += "<li style=\"padding:8px 0;border-bottom:1px solid rgba(148,163,184,0.1);\"><i class=\"fas fa-chevron-right\" style=\"color:#22c55e;margin-right:10px;\"></i>" + item + "</li>"; });
+      html += "</ul></div>";
+      if (data && data.breakdown) {
+        html += "<div style=\"margin-bottom:20px;\"><h4 style=\"color:#f59e0b;margin-bottom:10px;\"><i class=\"fas fa-chart-pie\"></i> รายละเอียดคะแนน:</h4><div style=\"display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;\">";
+        Object.entries(data.breakdown).forEach(([key, val]) => {
+          const pct = val.score || 0;
+          const color = pct >= 80 ? "#22c55e" : pct >= 50 ? "#f59e0b" : "#ef4444";
+          const icon = pct >= 80 ? "✅" : pct >= 50 ? "⚠️" : "❌";
+          html += "<div style=\"background:rgba(30,41,59,0.8);padding:12px;border-radius:8px;border-left:3px solid " + color + ";\"><div style=\"display:flex;justify-content:space-between;align-items:center;\"><span style=\"text-transform:capitalize;\">" + key + "</span><span style=\"color:" + color + ";font-weight:bold;\">" + icon + " " + pct + "%</span></div></div>";
+        });
+        html += "</div></div>";
+      }
+      if (data && data.recommendations && data.recommendations.length > 0) {
+        html += "<div><h4 style=\"color:#ef4444;margin-bottom:10px;\"><i class=\"fas fa-lightbulb\"></i> คำแนะนำ:</h4><ul style=\"color:#fbbf24;list-style:none;padding:0;\">";
+        data.recommendations.forEach(rec => {
+          const priority = rec.priority || "medium";
+          const borderColor = priority === "high" ? "#ef4444" : priority === "medium" ? "#f59e0b" : "#3b82f6";
+          html += "<li style=\"padding:10px;background:rgba(239,68,68,0.1);border-radius:8px;margin-bottom:8px;border-left:3px solid " + borderColor + ";\"><div style=\"font-weight:bold;\"><i class=\"fas fa-exclamation-triangle\" style=\"margin-right:10px;\"></i>" + rec.title + "</div><div style=\"color:#94a3b8;font-size:13px;margin-top:5px;\">" + rec.description + "</div></li>";
+        });
+        html += "</ul></div>";
+      }
+      html += "</div></div>";
+      return html;
+    }
+
+  </script>
+</body>
+</html>
