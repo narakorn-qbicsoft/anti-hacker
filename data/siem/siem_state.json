@@ -11658,22 +11658,22 @@
     }
   ],
   "stats": {
-    "totalEvents": 12652964,
+    "totalEvents": 12657003,
     "eventsBySource": {
-      "fail2ban": 1814949,
-      "nginx-access": 6586468,
-      "nginx-error": 3450481,
+      "fail2ban": 1815136,
+      "nginx-access": 6589851,
+      "nginx-error": 3450950,
       "dpkg": 801066
     },
     "eventsBySeverity": {
-      "critical": 29265,
-      "high": 1881977,
-      "medium": 3749847,
-      "low": 4666722,
-      "info": 2325153
+      "critical": 29367,
+      "high": 1882176,
+      "medium": 3750338,
+      "low": 4669806,
+      "info": 2325316
     },
     "alertsGenerated": 4071,
     "correlationsMatched": 4071
   },
-  "lastSaved": "2026-01-04T06:13:19.427Z"
+  "lastSaved": "2026-01-04T06:21:49.467Z"
 }
