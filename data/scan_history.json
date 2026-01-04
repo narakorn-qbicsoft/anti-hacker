@@ -1,5 +1,2288 @@
 [
   {
+    "timestamp": "2026-01-04T05:50:52.097Z",
+    "riskScore": 3,
+    "threatCount": 1,
+    "summary": {
+      "total": 1,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 1
+    },
+    "threats": [
+      {
+        "type": "SSH_LOGIN_SUCCESS",
+        "severity": "low",
+        "details": "พบการ login สำเร็จ 1 ครั้งใน log ล่าสุด (ตรวจ IP ว่าคุณเป็นคนทำหรือไม่)"
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-01-04T05:50:22.231Z",
+    "riskScore": 3,
+    "threatCount": 1,
+    "summary": {
+      "total": 1,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 1
+    },
+    "threats": [
+      {
+        "type": "SSH_LOGIN_SUCCESS",
+        "severity": "low",
+        "details": "พบการ login สำเร็จ 1 ครั้งใน log ล่าสุด (ตรวจ IP ว่าคุณเป็นคนทำหรือไม่)"
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-01-04T05:49:52.182Z",
+    "riskScore": 3,
+    "threatCount": 1,
+    "summary": {
+      "total": 1,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 1
+    },
+    "threats": [
+      {
+        "type": "SSH_LOGIN_SUCCESS",
+        "severity": "low",
+        "details": "พบการ login สำเร็จ 1 ครั้งใน log ล่าสุด (ตรวจ IP ว่าคุณเป็นคนทำหรือไม่)"
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-01-04T05:49:22.111Z",
+    "riskScore": 3,
+    "threatCount": 1,
+    "summary": {
+      "total": 1,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 1
+    },
+    "threats": [
+      {
+        "type": "SSH_LOGIN_SUCCESS",
+        "severity": "low",
+        "details": "พบการ login สำเร็จ 1 ครั้งใน log ล่าสุด (ตรวจ IP ว่าคุณเป็นคนทำหรือไม่)"
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-01-04T05:48:52.214Z",
+    "riskScore": 3,
+    "threatCount": 1,
+    "summary": {
+      "total": 1,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 1
+    },
+    "threats": [
+      {
+        "type": "SSH_LOGIN_SUCCESS",
+        "severity": "low",
+        "details": "พบการ login สำเร็จ 1 ครั้งใน log ล่าสุด (ตรวจ IP ว่าคุณเป็นคนทำหรือไม่)"
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-01-04T05:48:22.091Z",
+    "riskScore": 3,
+    "threatCount": 1,
+    "summary": {
+      "total": 1,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 1
+    },
+    "threats": [
+      {
+        "type": "SSH_LOGIN_SUCCESS",
+        "severity": "low",
+        "details": "พบการ login สำเร็จ 1 ครั้งใน log ล่าสุด (ตรวจ IP ว่าคุณเป็นคนทำหรือไม่)"
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-01-04T05:47:52.076Z",
+    "riskScore": 3,
+    "threatCount": 1,
+    "summary": {
+      "total": 1,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 1
+    },
+    "threats": [
+      {
+        "type": "SSH_LOGIN_SUCCESS",
+        "severity": "low",
+        "details": "พบการ login สำเร็จ 1 ครั้งใน log ล่าสุด (ตรวจ IP ว่าคุณเป็นคนทำหรือไม่)"
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-01-04T05:47:21.910Z",
+    "riskScore": 3,
+    "threatCount": 1,
+    "summary": {
+      "total": 1,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 1
+    },
+    "threats": [
+      {
+        "type": "SSH_LOGIN_SUCCESS",
+        "severity": "low",
+        "details": "พบการ login สำเร็จ 1 ครั้งใน log ล่าสุด (ตรวจ IP ว่าคุณเป็นคนทำหรือไม่)"
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-01-04T05:46:52.223Z",
+    "riskScore": 3,
+    "threatCount": 1,
+    "summary": {
+      "total": 1,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 1
+    },
+    "threats": [
+      {
+        "type": "SSH_LOGIN_SUCCESS",
+        "severity": "low",
+        "details": "พบการ login สำเร็จ 1 ครั้งใน log ล่าสุด (ตรวจ IP ว่าคุณเป็นคนทำหรือไม่)"
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-01-04T05:46:21.869Z",
+    "riskScore": 3,
+    "threatCount": 1,
+    "summary": {
+      "total": 1,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 1
+    },
+    "threats": [
+      {
+        "type": "SSH_LOGIN_SUCCESS",
+        "severity": "low",
+        "details": "พบการ login สำเร็จ 1 ครั้งใน log ล่าสุด (ตรวจ IP ว่าคุณเป็นคนทำหรือไม่)"
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-01-04T05:45:52.153Z",
+    "riskScore": 3,
+    "threatCount": 1,
+    "summary": {
+      "total": 1,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 1
+    },
+    "threats": [
+      {
+        "type": "SSH_LOGIN_SUCCESS",
+        "severity": "low",
+        "details": "พบการ login สำเร็จ 1 ครั้งใน log ล่าสุด (ตรวจ IP ว่าคุณเป็นคนทำหรือไม่)"
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-01-04T05:45:22.074Z",
+    "riskScore": 3,
+    "threatCount": 1,
+    "summary": {
+      "total": 1,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 1
+    },
+    "threats": [
+      {
+        "type": "SSH_LOGIN_SUCCESS",
+        "severity": "low",
+        "details": "พบการ login สำเร็จ 1 ครั้งใน log ล่าสุด (ตรวจ IP ว่าคุณเป็นคนทำหรือไม่)"
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-01-04T05:44:52.104Z",
+    "riskScore": 3,
+    "threatCount": 1,
+    "summary": {
+      "total": 1,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 1
+    },
+    "threats": [
+      {
+        "type": "SSH_LOGIN_SUCCESS",
+        "severity": "low",
+        "details": "พบการ login สำเร็จ 1 ครั้งใน log ล่าสุด (ตรวจ IP ว่าคุณเป็นคนทำหรือไม่)"
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-01-04T05:44:22.061Z",
+    "riskScore": 3,
+    "threatCount": 1,
+    "summary": {
+      "total": 1,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 1
+    },
+    "threats": [
+      {
+        "type": "SSH_LOGIN_SUCCESS",
+        "severity": "low",
+        "details": "พบการ login สำเร็จ 1 ครั้งใน log ล่าสุด (ตรวจ IP ว่าคุณเป็นคนทำหรือไม่)"
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-01-04T05:43:52.041Z",
+    "riskScore": 3,
+    "threatCount": 1,
+    "summary": {
+      "total": 1,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 1
+    },
+    "threats": [
+      {
+        "type": "SSH_LOGIN_SUCCESS",
+        "severity": "low",
+        "details": "พบการ login สำเร็จ 1 ครั้งใน log ล่าสุด (ตรวจ IP ว่าคุณเป็นคนทำหรือไม่)"
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-01-04T05:43:22.004Z",
+    "riskScore": 3,
+    "threatCount": 1,
+    "summary": {
+      "total": 1,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 1
+    },
+    "threats": [
+      {
+        "type": "SSH_LOGIN_SUCCESS",
+        "severity": "low",
+        "details": "พบการ login สำเร็จ 1 ครั้งใน log ล่าสุด (ตรวจ IP ว่าคุณเป็นคนทำหรือไม่)"
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-01-04T05:42:52.007Z",
+    "riskScore": 3,
+    "threatCount": 1,
+    "summary": {
+      "total": 1,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 1
+    },
+    "threats": [
+      {
+        "type": "SSH_LOGIN_SUCCESS",
+        "severity": "low",
+        "details": "พบการ login สำเร็จ 1 ครั้งใน log ล่าสุด (ตรวจ IP ว่าคุณเป็นคนทำหรือไม่)"
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-01-04T05:42:22.042Z",
+    "riskScore": 3,
+    "threatCount": 1,
+    "summary": {
+      "total": 1,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 1
+    },
+    "threats": [
+      {
+        "type": "SSH_LOGIN_SUCCESS",
+        "severity": "low",
+        "details": "พบการ login สำเร็จ 1 ครั้งใน log ล่าสุด (ตรวจ IP ว่าคุณเป็นคนทำหรือไม่)"
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-01-04T05:41:52.087Z",
+    "riskScore": 3,
+    "threatCount": 1,
+    "summary": {
+      "total": 1,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 1
+    },
+    "threats": [
+      {
+        "type": "SSH_LOGIN_SUCCESS",
+        "severity": "low",
+        "details": "พบการ login สำเร็จ 1 ครั้งใน log ล่าสุด (ตรวจ IP ว่าคุณเป็นคนทำหรือไม่)"
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-01-04T05:41:22.035Z",
+    "riskScore": 3,
+    "threatCount": 1,
+    "summary": {
+      "total": 1,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 1
+    },
+    "threats": [
+      {
+        "type": "SSH_LOGIN_SUCCESS",
+        "severity": "low",
+        "details": "พบการ login สำเร็จ 1 ครั้งใน log ล่าสุด (ตรวจ IP ว่าคุณเป็นคนทำหรือไม่)"
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-01-04T05:40:52.032Z",
+    "riskScore": 3,
+    "threatCount": 1,
+    "summary": {
+      "total": 1,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 1
+    },
+    "threats": [
+      {
+        "type": "SSH_LOGIN_SUCCESS",
+        "severity": "low",
+        "details": "พบการ login สำเร็จ 1 ครั้งใน log ล่าสุด (ตรวจ IP ว่าคุณเป็นคนทำหรือไม่)"
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-01-04T05:40:22.038Z",
+    "riskScore": 3,
+    "threatCount": 1,
+    "summary": {
+      "total": 1,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 1
+    },
+    "threats": [
+      {
+        "type": "SSH_LOGIN_SUCCESS",
+        "severity": "low",
+        "details": "พบการ login สำเร็จ 1 ครั้งใน log ล่าสุด (ตรวจ IP ว่าคุณเป็นคนทำหรือไม่)"
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-01-04T05:39:51.893Z",
+    "riskScore": 3,
+    "threatCount": 1,
+    "summary": {
+      "total": 1,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 1
+    },
+    "threats": [
+      {
+        "type": "SSH_LOGIN_SUCCESS",
+        "severity": "low",
+        "details": "พบการ login สำเร็จ 1 ครั้งใน log ล่าสุด (ตรวจ IP ว่าคุณเป็นคนทำหรือไม่)"
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-01-04T05:39:22.128Z",
+    "riskScore": 3,
+    "threatCount": 1,
+    "summary": {
+      "total": 1,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 1
+    },
+    "threats": [
+      {
+        "type": "SSH_LOGIN_SUCCESS",
+        "severity": "low",
+        "details": "พบการ login สำเร็จ 1 ครั้งใน log ล่าสุด (ตรวจ IP ว่าคุณเป็นคนทำหรือไม่)"
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-01-04T05:38:52.212Z",
+    "riskScore": 3,
+    "threatCount": 1,
+    "summary": {
+      "total": 1,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 1
+    },
+    "threats": [
+      {
+        "type": "SSH_LOGIN_SUCCESS",
+        "severity": "low",
+        "details": "พบการ login สำเร็จ 1 ครั้งใน log ล่าสุด (ตรวจ IP ว่าคุณเป็นคนทำหรือไม่)"
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-01-04T05:38:22.087Z",
+    "riskScore": 3,
+    "threatCount": 1,
+    "summary": {
+      "total": 1,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 1
+    },
+    "threats": [
+      {
+        "type": "SSH_LOGIN_SUCCESS",
+        "severity": "low",
+        "details": "พบการ login สำเร็จ 1 ครั้งใน log ล่าสุด (ตรวจ IP ว่าคุณเป็นคนทำหรือไม่)"
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-01-04T05:37:51.951Z",
+    "riskScore": 3,
+    "threatCount": 1,
+    "summary": {
+      "total": 1,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 1
+    },
+    "threats": [
+      {
+        "type": "SSH_LOGIN_SUCCESS",
+        "severity": "low",
+        "details": "พบการ login สำเร็จ 1 ครั้งใน log ล่าสุด (ตรวจ IP ว่าคุณเป็นคนทำหรือไม่)"
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-01-04T05:37:22.101Z",
+    "riskScore": 3,
+    "threatCount": 1,
+    "summary": {
+      "total": 1,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 1
+    },
+    "threats": [
+      {
+        "type": "SSH_LOGIN_SUCCESS",
+        "severity": "low",
+        "details": "พบการ login สำเร็จ 1 ครั้งใน log ล่าสุด (ตรวจ IP ว่าคุณเป็นคนทำหรือไม่)"
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-01-04T05:36:52.165Z",
+    "riskScore": 3,
+    "threatCount": 1,
+    "summary": {
+      "total": 1,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 1
+    },
+    "threats": [
+      {
+        "type": "SSH_LOGIN_SUCCESS",
+        "severity": "low",
+        "details": "พบการ login สำเร็จ 1 ครั้งใน log ล่าสุด (ตรวจ IP ว่าคุณเป็นคนทำหรือไม่)"
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-01-04T05:36:22.100Z",
+    "riskScore": 3,
+    "threatCount": 1,
+    "summary": {
+      "total": 1,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 1
+    },
+    "threats": [
+      {
+        "type": "SSH_LOGIN_SUCCESS",
+        "severity": "low",
+        "details": "พบการ login สำเร็จ 1 ครั้งใน log ล่าสุด (ตรวจ IP ว่าคุณเป็นคนทำหรือไม่)"
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-01-04T05:35:51.864Z",
+    "riskScore": 3,
+    "threatCount": 1,
+    "summary": {
+      "total": 1,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 1
+    },
+    "threats": [
+      {
+        "type": "SSH_LOGIN_SUCCESS",
+        "severity": "low",
+        "details": "พบการ login สำเร็จ 1 ครั้งใน log ล่าสุด (ตรวจ IP ว่าคุณเป็นคนทำหรือไม่)"
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-01-04T05:35:22.082Z",
+    "riskScore": 3,
+    "threatCount": 1,
+    "summary": {
+      "total": 1,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 1
+    },
+    "threats": [
+      {
+        "type": "SSH_LOGIN_SUCCESS",
+        "severity": "low",
+        "details": "พบการ login สำเร็จ 1 ครั้งใน log ล่าสุด (ตรวจ IP ว่าคุณเป็นคนทำหรือไม่)"
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-01-04T05:34:51.986Z",
+    "riskScore": 3,
+    "threatCount": 1,
+    "summary": {
+      "total": 1,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 1
+    },
+    "threats": [
+      {
+        "type": "SSH_LOGIN_SUCCESS",
+        "severity": "low",
+        "details": "พบการ login สำเร็จ 1 ครั้งใน log ล่าสุด (ตรวจ IP ว่าคุณเป็นคนทำหรือไม่)"
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-01-04T05:34:22.083Z",
+    "riskScore": 3,
+    "threatCount": 1,
+    "summary": {
+      "total": 1,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 1
+    },
+    "threats": [
+      {
+        "type": "SSH_LOGIN_SUCCESS",
+        "severity": "low",
+        "details": "พบการ login สำเร็จ 1 ครั้งใน log ล่าสุด (ตรวจ IP ว่าคุณเป็นคนทำหรือไม่)"
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-01-04T05:33:51.818Z",
+    "riskScore": 3,
+    "threatCount": 1,
+    "summary": {
+      "total": 1,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 1
+    },
+    "threats": [
+      {
+        "type": "SSH_LOGIN_SUCCESS",
+        "severity": "low",
+        "details": "พบการ login สำเร็จ 1 ครั้งใน log ล่าสุด (ตรวจ IP ว่าคุณเป็นคนทำหรือไม่)"
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-01-04T05:33:35.306Z",
+    "riskScore": 3,
+    "threatCount": 1,
+    "summary": {
+      "total": 1,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 1
+    },
+    "threats": [
+      {
+        "type": "SSH_LOGIN_SUCCESS",
+        "severity": "low",
+        "details": "พบการ login สำเร็จ 1 ครั้งใน log ล่าสุด (ตรวจ IP ว่าคุณเป็นคนทำหรือไม่)"
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-01-04T05:33:22.026Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:32:52.116Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:32:22.092Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:31:52.040Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:31:22.190Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:30:52.093Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:30:22.035Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:29:52.093Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:29:21.991Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:28:51.861Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:28:22.022Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:27:51.916Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:27:21.814Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:26:51.988Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:26:22.154Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:25:52.067Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:25:22.086Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:24:51.952Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:24:21.989Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:23:51.983Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:23:22.098Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:22:52.001Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:22:21.924Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:21:52.002Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:21:21.960Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:20:52.005Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:20:21.903Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:19:52.041Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:19:21.935Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:18:51.943Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:18:21.906Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:17:51.993Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:17:22.004Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:16:51.592Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:16:22.066Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:15:52.006Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:15:21.887Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:14:51.983Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:14:21.780Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:13:51.939Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:13:21.735Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:12:51.921Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:12:21.863Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:11:51.807Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:11:21.958Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:10:51.958Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:10:21.983Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:09:51.818Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:09:21.938Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:08:51.958Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:08:21.908Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:07:51.907Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:07:22.049Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:06:51.771Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:06:22.028Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:05:52.077Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:05:21.630Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:04:51.904Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:04:22.113Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:03:51.799Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:03:21.835Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:02:51.733Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:02:21.823Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:01:51.710Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:01:21.935Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:00:51.932Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T05:00:21.686Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:59:51.876Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:59:21.928Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:58:52.063Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:58:21.824Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:57:51.933Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:57:21.733Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:56:51.825Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:56:22.062Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:55:51.947Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:55:21.889Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:54:51.627Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:54:21.877Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:53:52.026Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:53:21.841Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:52:51.873Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:52:21.659Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:51:51.736Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:51:21.868Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:50:51.844Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:50:21.883Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:49:51.907Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:49:22.111Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:48:51.923Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:48:21.843Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:47:51.637Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:47:21.679Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:46:51.732Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:46:21.897Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:45:51.840Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:45:21.795Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:44:51.722Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:44:21.824Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:43:51.873Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:43:21.657Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:42:51.845Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:42:21.833Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:41:51.515Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:41:21.846Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:40:51.702Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:40:22.038Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:39:51.905Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:39:21.638Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:38:51.747Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:38:21.498Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:37:51.693Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:37:21.795Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:36:51.766Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:36:21.797Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:35:51.587Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:35:21.718Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:34:51.782Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:34:21.607Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:33:51.817Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:33:21.907Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:32:51.781Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
+    "timestamp": "2026-01-04T04:32:21.705Z",
+    "riskScore": 0,
+    "threatCount": 0,
+    "summary": {
+      "total": 0,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "threats": []
+  },
+  {
     "timestamp": "2026-01-04T04:31:51.790Z",
     "riskScore": 0,
     "threatCount": 0,
@@ -13835,2624 +16118,5 @@
         "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (64 ครั้งใน log ล่าสุด)"
       }
     ]
-  },
-  {
-    "timestamp": "2026-01-03T21:39:42.026Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (64 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:39:12.121Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (62 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:38:42.206Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (62 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:38:11.839Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (62 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:37:42.006Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (62 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:37:11.893Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (62 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:36:41.816Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (62 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:36:11.972Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (62 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:35:42.065Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (62 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:35:12.129Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (62 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:34:42.023Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (62 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:34:12.126Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (62 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:33:41.841Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (60 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:33:12.119Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (60 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:32:41.965Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (56 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:32:11.978Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (54 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:31:41.967Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (52 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:31:12.036Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (52 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:30:41.942Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:30:11.984Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:29:42.103Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:29:11.578Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:28:41.866Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:28:11.970Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:27:41.875Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:27:11.995Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:26:41.942Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:26:12.139Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:25:41.917Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:25:12.095Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:24:41.981Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:24:11.833Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:23:41.763Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:23:11.707Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:22:41.921Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:22:11.952Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:21:41.685Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:21:11.559Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:20:41.613Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:20:11.860Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T21:19:41.412Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T21:19:11.882Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T21:18:41.854Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:18:11.892Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:17:41.796Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:17:11.881Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:16:41.644Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:16:11.982Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:15:41.636Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:15:11.760Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:14:41.843Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:14:11.912Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:13:41.720Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:13:11.569Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:12:41.903Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:12:11.777Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:11:41.709Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:11:11.712Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:10:41.851Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:10:11.870Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:09:41.627Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:09:11.884Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:08:41.623Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:08:11.654Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:07:41.736Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:07:11.836Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:06:41.792Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:06:11.761Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:05:41.900Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:05:11.730Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:04:41.806Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:04:11.781Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:03:41.825Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:03:11.764Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:02:41.973Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:02:11.567Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:01:41.863Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:01:11.451Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:00:41.956Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T21:00:11.831Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T20:59:41.569Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T20:59:11.495Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T20:58:41.756Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T20:58:11.710Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T20:57:41.789Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T20:57:11.428Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T20:56:41.689Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T20:56:11.286Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T20:55:41.605Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T20:55:11.449Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T20:54:41.657Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T20:54:11.685Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T20:53:41.663Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T20:53:11.649Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T20:52:41.584Z",
-    "riskScore": 8,
-    "threatCount": 1,
-    "summary": {
-      "total": 1,
-      "critical": 0,
-      "high": 0,
-      "medium": 1,
-      "low": 0
-    },
-    "threats": [
-      {
-        "type": "SSH_BRUTE_FORCE_SPIKE",
-        "severity": "medium",
-        "details": "พบความพยายาม login ผิดพลาดจำนวนมาก (50 ครั้งใน log ล่าสุด)"
-      }
-    ]
-  },
-  {
-    "timestamp": "2026-01-03T20:52:11.524Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:51:41.560Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:51:11.659Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:50:41.769Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:50:11.622Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:49:41.524Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:49:11.581Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:48:41.623Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:48:11.721Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:47:41.659Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:47:11.712Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:46:41.744Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:46:11.344Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:45:41.694Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:45:11.523Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:44:41.378Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:44:11.594Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:43:41.623Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:43:11.529Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:42:41.350Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:42:11.571Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:41:41.613Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:41:11.585Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:40:41.451Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:40:11.695Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:39:41.390Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:39:11.792Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:38:41.525Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:38:11.694Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:37:41.514Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:37:11.649Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:36:41.815Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:36:11.710Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:35:41.746Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:35:11.636Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:34:41.638Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:34:11.620Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:33:41.785Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:33:11.471Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:32:41.849Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:32:11.492Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:31:41.618Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:31:11.571Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:30:41.471Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:30:11.651Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:29:41.478Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:29:11.310Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:28:41.018Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:28:11.591Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:27:41.461Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:27:11.120Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:26:41.507Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:26:11.287Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:25:41.577Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:25:11.545Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:24:41.354Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:24:11.418Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:23:41.511Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:23:11.609Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:22:41.536Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:22:11.682Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:21:41.646Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:21:11.629Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
-  },
-  {
-    "timestamp": "2026-01-03T20:20:41.532Z",
-    "riskScore": 0,
-    "threatCount": 0,
-    "summary": {
-      "total": 0,
-      "critical": 0,
-      "high": 0,
-      "medium": 0,
-      "low": 0
-    },
-    "threats": []
   }
 ]

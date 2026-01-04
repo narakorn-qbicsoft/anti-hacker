@@ -1,0 +1,28 @@
+{
+  "timestamp": "2026-01-04T05:30:46.230Z",
+  "patrolNumber": 1,
+  "status": "ALERT",
+  "findings": [
+    {
+      "type": "Suspicious Process",
+      "alert": true,
+      "message": "🦠 พบ process น่าสงสัย!",
+      "details": {
+        "zombieCount": 2,
+        "suspicious": "root         134  0.0  0.0      0     0 ?        I<    2025   0:00 [kworker/R-crypt]\nroot         144  0.0  0.0      0     0 ?        I<    2025   0:00 [kworker/R-charg]\nroot         568  0.0  0.0      0     0 ?        I     2025   0:34 [kworker/u8:1-ext4-rsv-conversion]\nroot        1083  0.0  0.0      0     0 ?        I<    2025   0:00 [kworker/R-cfg80]\nroot      169623  0.0  0.0      0     0 ?        I    Jan02   0:00 [kworker/u8:0-ext4-rsv-conversion]"
+      },
+      "suggestion": "ตรวจสอบและ kill process ที่น่าสงสัย"
+    },
+    {
+      "type": "Network",
+      "alert": true,
+      "message": "🎯 พบ connection ไปยัง port น่าสงสัย (mining?)",
+      "details": {
+        "connectionCount": 74,
+        "suspiciousPorts": "CLOSE-WAIT 205    0      [::ffff:210.1.58.138]:3000    [::ffff:44.212.61.251]:44444"
+      }
+    }
+  ],
+  "actions": [],
+  "summary": "⚠️ พบ 2 รายการที่ต้องตรวจสอบ"
+}
