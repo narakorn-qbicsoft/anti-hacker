@@ -2936,7 +2936,7 @@ div[style*="grid-template-columns"] {
       // System health
       const cpuCores = sys.cpus || 1;
       const cpuLoad = sys.loadAvg?.[0] || 0;
-      const cpuPct = parseFloat(sys.cpu) || Math.min(100, (cpuLoad / cpuCores) * 100);
+      const cpuPct = parseFloat(sys.cpu) || 0;  // Fixed: Use actual CPU% from system, not load average
       document.getElementById('cpuValue').textContent = (typeof cpuPct === 'number' ? cpuPct.toFixed(0) : cpuPct) + '%';
       document.getElementById('cpuBar').style.width = cpuPct + '%';
       document.getElementById('cpuBar').className = 'progress-fill ' + (cpuPct > 80 ? 'high' : cpuPct > 50 ? 'medium' : 'low');

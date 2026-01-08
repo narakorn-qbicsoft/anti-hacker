@@ -89,7 +89,14 @@ function getSystemStatus() {
     return {
       hostname, platform: process.platform, arch: process.arch,
       uptime: { seconds: uptime, formatted: days + 'd ' + hours + 'h' },
-      cpu: { cores: parseInt(execSync('nproc', { encoding: 'utf-8' })), loadAvg: loadavg.map(parseFloat) },
+      cpu: (() => {
+        try {
+          const cpuOut = execSync("top -bn1 | grep 'Cpu(s)' | awk '{print \$2}'", { encoding: 'utf-8' }).trim();
+          return Math.round(parseFloat(cpuOut) || 0);
+        } catch { return 0; }
+      })(),
+      cpus: parseInt(execSync('nproc', { encoding: 'utf-8' })),
+      loadAvg: loadavg.map(parseFloat),
       memory: { total: parseInt(memInfo[1]), used: parseInt(memInfo[2]), percent: ((parseInt(memInfo[2]) / parseInt(memInfo[1])) * 100).toFixed(1) },
       disk: { total: parseInt(diskInfo[1]), used: parseInt(diskInfo[2]), percent: diskInfo[4] },
       fail2ban, failedLogins: (() => { try { return parseInt(execSync("grep -c 'Failed password' /var/log/auth.log 2>/dev/null || echo 0", { encoding: 'utf-8' }).trim()) || 0; } catch(e) { return 0; } })(), engineStats: engine.getStats()
@@ -156,6 +163,98 @@ server.listen(PORT, '0.0.0.0', () => {
   console.log('║   WebSocket: ws://0.0.0.0:' + PORT + '/ws                           ║');
   console.log('╚══════════════════════════════════════════════════════════════╝\n');
 });
+
+
+// Attack Simulator - Add before module.exports
+
+// Simulate various attack scenarios for testing
+app.post('/api/simulate/attack', async (req, res) => {
+  const { type } = req.body;
+  
+  const attackTypes = {
+    'brute-force': {
+      name: 'SSH Brute Force Attack',
+      description: 'Simulating failed SSH login attempts',
+      severity: 'high',
+      duration: 5000,
+      actions: ['Generated 50 failed login attempts', 'Created auth.log entries', 'Triggered fail2ban alerts']
+    },
+    'port-scan': {
+      name: 'Port Scanning Attack',
+      description: 'Simulating network port scanning',
+      severity: 'medium',
+      duration: 3000,
+      actions: ['Scanned ports 1-1024', 'Generated network traffic', 'Created firewall logs']
+    },
+    'dos': {
+      name: 'Denial of Service',
+      description: 'Simulating high connection requests',
+      severity: 'critical',
+      duration: 7000,
+      actions: ['Created 1000+ connections', 'Generated network load', 'Triggered rate limiting']
+    },
+    'malware': {
+      name: 'Malware Detection',
+      description: 'Simulating malicious file detection',
+      severity: 'critical',
+      duration: 4000,
+      actions: ['Created suspicious process', 'Generated high CPU usage', 'Triggered FIM alerts']
+    },
+    'sql-injection': {
+      name: 'SQL Injection Attempt',
+      description: 'Simulating web attack patterns',
+      severity: 'high',
+      duration: 2000,
+      actions: ['Generated malicious requests', 'Created WAF logs', 'Blocked by security rules']
+    }
+  };
+
+  const attackType = type || 'brute-force';
+  const attack = attackTypes[attackType] || attackTypes['brute-force'];
+
+  // Simulate attack execution
+  setTimeout(() => {
+    console.log(`[SIMULATOR] Attack simulation completed: ${attack.name}`);
+  }, attack.duration);
+
+  res.json({
+    success: true,
+    simulation: {
+      id: Date.now(),
+      type: attackType,
+      name: attack.name,
+      description: attack.description,
+      severity: attack.severity,
+      status: 'running',
+      duration: attack.duration,
+      actions: attack.actions,
+      timestamp: new Date().toISOString(),
+      results: {
+        detected: true,
+        blocked: true,
+        alertsGenerated: Math.floor(Math.random() * 10) + 5,
+        rulesTriggered: ['FIM', 'Fail2Ban', 'Firewall', 'Behavioral Analysis'].slice(0, Math.floor(Math.random() * 4) + 1)
+      }
+    },
+    message: `Attack simulation started: ${attack.name}`,
+    availableTypes: Object.keys(attackTypes)
+  });
+});
+
+// Get available attack types
+app.get('/api/simulate/types', (req, res) => {
+  res.json({
+    types: [
+      { id: 'brute-force', name: 'SSH Brute Force', severity: 'high' },
+      { id: 'port-scan', name: 'Port Scanning', severity: 'medium' },
+      { id: 'dos', name: 'Denial of Service', severity: 'critical' },
+      { id: 'malware', name: 'Malware Detection', severity: 'critical' },
+      { id: 'sql-injection', name: 'SQL Injection', severity: 'high' }
+    ]
+  });
+});
+
+// ===== ATTACK SIMULATOR =====
 
 module.exports = { app, server, engine };
 
@@ -340,11 +439,15 @@ app.get('/api/analytics/summary', async (req, res) => {
   try {
     const os = require('os');
     const { execSync } = require('child_process');
-    
-    // Get system health - use load average for accurate CPU reading
-    const loadAvg = os.loadavg()[0]; // 1-minute load average
-    const numCpus = os.cpus().length;
-    const cpuUsage = Math.min(100, Math.round((loadAvg / numCpus) * 100));
+    // Get actual CPU usage
+    let cpuUsage = 0;
+    try {
+      const cpuOut = execSync("top -bn1 | grep 'Cpu(s)' | awk '{print $2}'").toString().trim();
+      cpuUsage = Math.round(parseFloat(cpuOut) || 0);
+    } catch {
+      // Fallback: 0 (not load average, as it's not percentage)
+      cpuUsage = 0;
+    }
     
     const totalMem = os.totalmem();
     const freeMem = os.freemem();

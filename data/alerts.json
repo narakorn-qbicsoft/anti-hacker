@@ -1,5 +1,197 @@
 [
   {
+    "severity": "critical",
+    "service": "Dashboard",
+    "message": "Critical service Dashboard failed to restart",
+    "timestamp": "2026-01-08T12:46:44.439Z",
+    "type": "WATCHDOG",
+    "id": 1767876408400
+  },
+  {
+    "severity": "critical",
+    "service": "Dashboard",
+    "message": "Critical service Dashboard failed to restart",
+    "timestamp": "2026-01-08T12:45:14.407Z",
+    "type": "WATCHDOG",
+    "id": 1767876317469
+  },
+  {
+    "severity": "critical",
+    "service": "Dashboard",
+    "message": "Critical service Dashboard failed to restart",
+    "timestamp": "2026-01-08T12:43:44.321Z",
+    "type": "WATCHDOG",
+    "id": 1767876227382
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-01-08T12:43:14.309Z",
+    "type": "WATCHDOG",
+    "id": 1767876200447
+  },
+  {
+    "severity": "critical",
+    "service": "Dashboard",
+    "message": "Critical service Dashboard failed to restart",
+    "timestamp": "2026-01-08T12:43:14.309Z",
+    "type": "WATCHDOG",
+    "id": 1767876197373
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-01-08T12:42:44.288Z",
+    "type": "WATCHDOG",
+    "id": 1767876170416
+  },
+  {
+    "severity": "critical",
+    "service": "Dashboard",
+    "message": "Critical service Dashboard failed to restart",
+    "timestamp": "2026-01-08T12:42:44.288Z",
+    "type": "WATCHDOG",
+    "id": 1767876167351
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-01-08T12:42:14.267Z",
+    "type": "WATCHDOG",
+    "id": 1767876140393
+  },
+  {
+    "severity": "critical",
+    "service": "Dashboard",
+    "message": "Critical service Dashboard failed to restart",
+    "timestamp": "2026-01-08T12:42:14.267Z",
+    "type": "WATCHDOG",
+    "id": 1767876137333
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-01-08T12:41:44.259Z",
+    "type": "WATCHDOG",
+    "id": 1767876110386
+  },
+  {
+    "severity": "critical",
+    "service": "Dashboard",
+    "message": "Critical service Dashboard failed to restart",
+    "timestamp": "2026-01-08T12:41:44.259Z",
+    "type": "WATCHDOG",
+    "id": 1767876107324
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-01-08T12:41:14.238Z",
+    "type": "WATCHDOG",
+    "id": 1767876080359
+  },
+  {
+    "severity": "critical",
+    "service": "Dashboard",
+    "message": "Critical service Dashboard failed to restart",
+    "timestamp": "2026-01-08T12:41:14.238Z",
+    "type": "WATCHDOG",
+    "id": 1767876077304
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-01-08T12:40:44.217Z",
+    "type": "WATCHDOG",
+    "id": 1767876050352
+  },
+  {
+    "severity": "critical",
+    "service": "Dashboard",
+    "message": "Critical service Dashboard failed to restart",
+    "timestamp": "2026-01-08T12:40:44.217Z",
+    "type": "WATCHDOG",
+    "id": 1767876047278
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-01-08T12:40:14.194Z",
+    "type": "WATCHDOG",
+    "id": 1767876020311
+  },
+  {
+    "severity": "critical",
+    "service": "Dashboard",
+    "message": "Critical service Dashboard failed to restart",
+    "timestamp": "2026-01-08T12:40:14.194Z",
+    "type": "WATCHDOG",
+    "id": 1767876017250
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-01-08T12:39:44.169Z",
+    "type": "WATCHDOG",
+    "id": 1767875990275
+  },
+  {
+    "severity": "critical",
+    "service": "Dashboard",
+    "message": "Critical service Dashboard failed to restart",
+    "timestamp": "2026-01-08T12:39:44.169Z",
+    "type": "WATCHDOG",
+    "id": 1767875987226
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-01-08T12:39:14.144Z",
+    "type": "WATCHDOG",
+    "id": 1767875960277
+  },
+  {
+    "severity": "critical",
+    "service": "Dashboard",
+    "message": "Critical service Dashboard failed to restart",
+    "timestamp": "2026-01-08T12:39:14.144Z",
+    "type": "WATCHDOG",
+    "id": 1767875957214
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-01-08T12:37:14.042Z",
+    "type": "WATCHDOG",
+    "id": 1767875840198
+  },
+  {
+    "severity": "critical",
+    "service": "Dashboard",
+    "message": "Critical service Dashboard failed to restart",
+    "timestamp": "2026-01-08T12:37:14.042Z",
+    "type": "WATCHDOG",
+    "id": 1767875837149
+  },
+  {
+    "severity": "critical",
+    "service": "Dashboard",
+    "message": "Critical service Dashboard failed to restart",
+    "timestamp": "2026-01-08T12:36:40.856Z",
+    "type": "WATCHDOG",
+    "id": 1767875803929
+  },
+  {
     "type": "Brute Force Detected",
     "message": "IP: 134.209.205.48 - 47 attempts",
     "severity": "critical",

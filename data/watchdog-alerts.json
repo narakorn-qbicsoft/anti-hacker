@@ -1,0 +1,146 @@
+[
+  {
+    "severity": "critical",
+    "service": "Dashboard",
+    "message": "Critical service Dashboard failed to restart",
+    "timestamp": "2026-01-08T12:46:44.439Z"
+  },
+  {
+    "severity": "critical",
+    "service": "Dashboard",
+    "message": "Critical service Dashboard failed to restart",
+    "timestamp": "2026-01-08T12:45:14.407Z"
+  },
+  {
+    "severity": "critical",
+    "service": "Dashboard",
+    "message": "Critical service Dashboard failed to restart",
+    "timestamp": "2026-01-08T12:43:44.321Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-01-08T12:43:14.309Z"
+  },
+  {
+    "severity": "critical",
+    "service": "Dashboard",
+    "message": "Critical service Dashboard failed to restart",
+    "timestamp": "2026-01-08T12:43:14.309Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-01-08T12:42:44.288Z"
+  },
+  {
+    "severity": "critical",
+    "service": "Dashboard",
+    "message": "Critical service Dashboard failed to restart",
+    "timestamp": "2026-01-08T12:42:44.288Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-01-08T12:42:14.267Z"
+  },
+  {
+    "severity": "critical",
+    "service": "Dashboard",
+    "message": "Critical service Dashboard failed to restart",
+    "timestamp": "2026-01-08T12:42:14.267Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-01-08T12:41:44.259Z"
+  },
+  {
+    "severity": "critical",
+    "service": "Dashboard",
+    "message": "Critical service Dashboard failed to restart",
+    "timestamp": "2026-01-08T12:41:44.259Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-01-08T12:41:14.238Z"
+  },
+  {
+    "severity": "critical",
+    "service": "Dashboard",
+    "message": "Critical service Dashboard failed to restart",
+    "timestamp": "2026-01-08T12:41:14.238Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-01-08T12:40:44.217Z"
+  },
+  {
+    "severity": "critical",
+    "service": "Dashboard",
+    "message": "Critical service Dashboard failed to restart",
+    "timestamp": "2026-01-08T12:40:44.217Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-01-08T12:40:14.194Z"
+  },
+  {
+    "severity": "critical",
+    "service": "Dashboard",
+    "message": "Critical service Dashboard failed to restart",
+    "timestamp": "2026-01-08T12:40:14.194Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-01-08T12:39:44.169Z"
+  },
+  {
+    "severity": "critical",
+    "service": "Dashboard",
+    "message": "Critical service Dashboard failed to restart",
+    "timestamp": "2026-01-08T12:39:44.169Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-01-08T12:39:14.144Z"
+  },
+  {
+    "severity": "critical",
+    "service": "Dashboard",
+    "message": "Critical service Dashboard failed to restart",
+    "timestamp": "2026-01-08T12:39:14.144Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-01-08T12:37:14.042Z"
+  },
+  {
+    "severity": "critical",
+    "service": "Dashboard",
+    "message": "Critical service Dashboard failed to restart",
+    "timestamp": "2026-01-08T12:37:14.042Z"
+  },
+  {
+    "severity": "critical",
+    "service": "Dashboard",
+    "message": "Critical service Dashboard failed to restart",
+    "timestamp": "2026-01-08T12:36:40.856Z"
+  }
+]

@@ -14,22 +14,6 @@ const app = express();
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Proxy all /api/* requests to API server (port 3002)
-app.use('/api', async (req, res) => {
-  try {
-    const url = 'http://localhost:3002' + req.originalUrl;
-    const response = await fetch(url, {
-      method: req.method,
-      headers: { 'Content-Type': 'application/json' },
-      body: req.method !== 'GET' ? JSON.stringify(req.body) : undefined
-    });
-    const data = await response.json();
-    res.json(data);
-  } catch (err) {
-    console.error('Proxy error:', err.message);
-    res.status(502).json({ error: 'API server unavailable' });
-  }
-});
 
 // Helper functions
 function readState() {
