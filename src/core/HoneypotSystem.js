@@ -41,6 +41,7 @@ class HoneypotSystem extends EventEmitter {
     this.captures = [];
     this.attackers = new Map(); // IP -> attempt count
     this.blockedIPs = new Set();
+    this.whitelistedIPs = new Set(['127.0.0.1', '192.168.2.38']);
     this.stats = {
       totalConnections: 0,
       uniqueAttackers: 0,
@@ -421,6 +422,7 @@ class HoneypotSystem extends EventEmitter {
    */
   async blockIP(ip) {
     if (this.blockedIPs.has(ip)) return;
+    if (this.whitelistedIPs.has(ip)) { console.log(`[Honeypot] ⚪ IP ${ip} is whitelisted, skipping block`); return; }
     
     try {
       const { execSync } = require('child_process');

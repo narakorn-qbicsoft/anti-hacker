@@ -1,3 +1,13 @@
+// 🛡️ Global Error Handlers
+process.on('uncaughtException', (err) => {
+  console.error('[Watchdog] ❌ Uncaught Exception:', err.message);
+  console.error(err.stack);
+  setTimeout(() => process.exit(1), 1000);
+});
+process.on('unhandledRejection', (reason) => {
+  console.error('[Watchdog] ❌ Unhandled Rejection:', reason);
+});
+
 /**
  * 🐕 System Watchdog - ตัวเฝ้าดูระบบ
  * 

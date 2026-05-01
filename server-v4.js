@@ -5,6 +5,19 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
+// 🛡️ Protected Apps - ห้าม block port และห้าม kill process ของแอปเหล่านี้
+const PROTECTED_APPS = [
+    { name: 'ai-document', port: 8742, process: 'AI-Document' },
+    { name: 'ai-chat-demo', port: 5000, process: 'AI-Chat-Demo' },
+    { name: 'ai-addproduct', port: 3009, process: 'ai-addproduct' },
+    { name: 'ocp', port: 6443, process: 'ocp' },
+    { name: 'openshift', port: 8443, process: 'openshift' },
+    { name: 'crio', port: 0, process: 'crio' },
+    { name: 'kubelet', port: 10250, process: 'kubelet' },
+];
+const PROTECTED_PORTS = PROTECTED_APPS.map(a => a.port);
+const PROTECTED_PROCESSES = PROTECTED_APPS.map(a => a.process);
+
 // Load .env
 const envPath = path.join(__dirname, '.env');
 if (fs.existsSync(envPath)) {
@@ -88,7 +101,7 @@ function getSecurityStatus() {
     try { execSync('which fail2ban-client 2>/dev/null'); s.fail2ban.installed = true; s.fail2ban.on = execSync('systemctl is-active fail2ban 2>/dev/null', { encoding: 'utf-8' }).trim() === 'active'; s.fail2ban.detail = s.fail2ban.on ? 'ทำงานอยู่' : 'หยุดอยู่'; } catch { s.fail2ban.detail = 'ไม่ได้ติดตั้ง'; }
     try { s.updates.count = Math.max(0, parseInt(execSync('apt list --upgradable 2>/dev/null | wc -l', { encoding: 'utf-8' }).trim()) - 1); } catch {}
     const dangerPorts = [23, 135, 139, 445, 3389];
-    try { const n = execSync('ss -tuln 2>/dev/null', { encoding: 'utf-8' }); dangerPorts.forEach(p => { if (n.includes(':' + p + ' ')) { s.ports.dangerous.push(p); s.ports.safe = false; } }); } catch {}
+    try { const n = execSync('ss -tuln 2>/dev/null', { encoding: 'utf-8' }); dangerPorts.forEach(p => { if (!PROTECTED_PORTS.includes(p) && n.includes(':' + p + ' ')) { s.ports.dangerous.push(p); s.ports.safe = false; } }); } catch {}
     const malware = ['xmrig', 'cryptominer', 'minerd', 'kinsing'];
     try { const ps = execSync('ps aux 2>/dev/null', { encoding: 'utf-8' }).toLowerCase(); malware.forEach(m => { if (ps.includes(m)) { s.processes.suspicious.push(m); s.processes.safe = false; } }); } catch {}
     return s;
@@ -184,7 +197,7 @@ const actions = {
     startFail2ban: async () => { const r = await run('systemctl start fail2ban'); return { success: r.ok, message: r.ok ? '✅ เปิด Fail2Ban สำเร็จ' : '❌ ไม่สำเร็จ' }; },
     stopFail2ban: async () => { const r = await run('systemctl stop fail2ban'); return { success: r.ok, message: r.ok ? '✅ ปิด Fail2Ban สำเร็จ' : '❌ ไม่สำเร็จ' }; },
     installFail2ban: async () => { await run('apt-get update'); const r = await run('apt-get install -y fail2ban'); if (r.ok) await run('systemctl enable fail2ban && systemctl start fail2ban'); return { success: r.ok, message: r.ok ? '✅ ติดตั้ง Fail2Ban สำเร็จ' : '❌ ไม่สำเร็จ' }; },
-    blockPorts: async () => { for (const p of [23, 135, 139, 445, 3389]) await run('ufw deny ' + p); return { success: true, message: '✅ บล็อก Port อันตรายสำเร็จ' }; },
+    blockPorts: async () => { for (const p of [23, 135, 139, 445, 3389]) { if (PROTECTED_PORTS.includes(p)) continue; await run('ufw deny ' + p); } return { success: true, message: '✅ บล็อก Port อันตรายสำเร็จ' }; },
     killProcess: async (pid) => { const r = await run(`kill -9 ${pid}`); return { success: r.ok, message: r.ok ? '✅ หยุด Process สำเร็จ' : '❌ ไม่สำเร็จ' }; },
     updateSystem: async () => { await run('apt-get update'); await run('apt-get upgrade -y'); return { success: true, message: '✅ อัปเดตระบบสำเร็จ' }; },
     fixAll: async () => { const s = getSecurityStatus(); let n = 0; if (!s.firewall.on) { await actions.enableFirewall(); n++; } if (!s.fail2ban.on && s.fail2ban.installed) { await actions.startFail2ban(); n++; } if (!s.ports.safe) { await actions.blockPorts(); n++; } return { success: true, message: `✅ แก้ไข ${n} รายการสำเร็จ` }; }

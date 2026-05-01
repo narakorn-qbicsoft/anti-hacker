@@ -453,9 +453,17 @@ class ThreatAnalyzer {
       try {
         switch (action.action) {
           case 'kill':
-            // Extract PID and kill
+            // Extract PID and kill (skip protected apps)
             const pidMatch = action.target.match(/^\s*\S+\s+(\d+)/);
             if (pidMatch) {
+              try {
+                const pInfo = execSync(`ps -p ${pidMatch[1]} -o args= 2>/dev/null`, { encoding: 'utf-8' }).trim();
+                const PROTECTED_RE = [/AI-Document/i, /AI-Chat-Demo/i, /ai-addproduct/i, /ocp/i, /openshift/i, /crio/i, /kubelet/i, /kube-apiserver/i, /kube-controller/i, /kube-scheduler/i, /etcd/i];
+                if (PROTECTED_RE.some(re => re.test(pInfo))) {
+                  results.push({ ...action, success: false, reason: 'protected app' });
+                  break;
+                }
+              } catch (e3) {}
               execSync(`kill -9 ${pidMatch[1]}`, { stdio: 'ignore' });
               results.push({ ...action, success: true });
             }

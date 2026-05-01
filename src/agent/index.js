@@ -1,4 +1,14 @@
 #!/usr/bin/env node
+
+// 🛡️ Global Error Handlers
+process.on('uncaughtException', (err) => {
+  console.error('[Agent] ❌ Uncaught Exception:', err.message);
+  console.error(err.stack);
+  setTimeout(() => process.exit(1), 1000);
+});
+process.on('unhandledRejection', (reason) => {
+  console.error('[Agent] ❌ Unhandled Rejection:', reason);
+});
 /**
  * Anti-Hacker AI Security Agent
  * Real-time threat detection, analysis, and auto-response

@@ -11,7 +11,7 @@ class AutoResponse {
     this.config = {
       enabled: true,
       dryRun: false,
-      autoBlock: { enabled: true, threshold: 3, whitelist: ['127.0.0.1'] },
+      autoBlock: { enabled: true, threshold: 3, whitelist: ['127.0.0.1', '192.168.2.38'] },
       playbooks: {
         'brute-force': { enabled: true, actions: ['block-ip', 'alert', 'log'], severity: 'high' },
         'port-scan': { enabled: true, actions: ['rate-limit', 'alert', 'log'], severity: 'medium' },
@@ -63,7 +63,7 @@ class AutoResponse {
       case 'rate-limit': return { action: 'rate-limit', ip };
       case 'alert': this.stats.alertsSent++; return { alert: 'sent' };
       case 'log': return { logged: true };
-      case 'kill-process': this.stats.processesKilled++; return { killed: data.pid };
+      case 'kill-process': { try { const pi = require('child_process').execSync('ps -p ' + data.pid + ' -o args= 2>/dev/null', { encoding: 'utf-8' }).trim(); if (pi.toLowerCase().includes('ai-addproduct')) { console.log('[AutoResponse] 🛡️ Skip kill ai-addproduct (protected app)'); return { skipped: true, reason: 'protected app' }; } } catch(e) {} this.stats.processesKilled++; return { killed: data.pid }; }
       case 'quarantine': return { quarantined: data.file };
       default: return { action, status: 'unknown' };
     }

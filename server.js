@@ -3,6 +3,19 @@ const { execSync, exec } = require('child_process');
 const crypto = require('crypto');
 const PORT = 8888;
 
+// 🛡️ Protected Apps - ห้าม block port และห้าม kill process ของแอปเหล่านี้
+const PROTECTED_APPS = [
+    { name: "ai-document", port: 8742, process: "AI-Document" },
+    { name: "ai-chat-demo", port: 5000, process: "AI-Chat-Demo" },
+    { name: "ai-addproduct", port: 3009, process: "ai-addproduct" },
+    { name: "ocp", port: 6443, process: "ocp" },
+    { name: "openshift", port: 8443, process: "openshift" },
+    { name: "crio", port: 0, process: "crio" },
+    { name: "kubelet", port: 10250, process: "kubelet" },
+];
+const PROTECTED_PORTS = PROTECTED_APPS.map(a => a.port);
+const PROTECTED_PROCESSES = PROTECTED_APPS.map(a => a.process);
+
 let actionLogs = [];
 function addLog(action, status, detail) {
     actionLogs.unshift({ time: new Date().toLocaleString('th-TH'), action, status, detail });
@@ -44,12 +57,12 @@ async function getSystemStatus() {
     } catch (e) {}
     try {
         const netstat = execSync('ss -tuln 2>/dev/null | grep LISTEN', { encoding: 'utf-8' });
-        [23, 135, 139, 445, 3389].forEach(p => { if (netstat.includes(':' + p + ' ')) status.ports.dangerous.push(p); });
+        [23, 135, 139, 445, 3389].forEach(p => { if (!PROTECTED_PORTS.includes(p) && netstat.includes(':' + p + ' ')) status.ports.dangerous.push(p); });
         status.ports.safe = status.ports.dangerous.length === 0;
     } catch (e) {}
     try {
         const ps = execSync('ps aux 2>/dev/null', { encoding: 'utf-8' }).toLowerCase();
-        ['cryptominer', 'xmrig', 'minerd', 'kdevtmpfsi'].forEach(n => { if (ps.includes(n)) status.processes.suspicious.push(n); });
+        ['cryptominer', 'xmrig', 'minerd', 'kdevtmpfsi'].forEach(n => { if (ps.includes(n) && !PROTECTED_PROCESSES.some(pp => n.includes(pp.toLowerCase()))) status.processes.suspicious.push(n); });
         status.processes.safe = status.processes.suspicious.length === 0;
     } catch (e) {}
     return status;
@@ -77,12 +90,12 @@ const actions = {
     },
     blockAllDangerousPorts: async () => {
         const st = await getSystemStatus();
-        for (const p of st.ports.dangerous) { await runCommand('ufw deny ' + p + '/tcp'); addLog('บล็อก Port ' + p, 'success', '✅'); }
+        for (const p of st.ports.dangerous) { if (PROTECTED_PORTS.includes(p)) { addLog('ข้าม Port ' + p + ' (protected app)', 'success', '🛡️'); continue; } await runCommand('ufw deny ' + p + '/tcp'); addLog('บล็อก Port ' + p, 'success', '✅'); }
         return { success: true, message: '✅ บล็อก ' + st.ports.dangerous.length + ' ports!' };
     },
     killAllSuspicious: async () => {
         const st = await getSystemStatus();
-        for (const p of st.processes.suspicious) { await runCommand('pkill -9 -f ' + p); addLog('หยุด ' + p, 'success', '✅'); }
+        for (const p of st.processes.suspicious) { if (PROTECTED_PROCESSES.some(pp => p.toLowerCase().includes(pp.toLowerCase()))) { addLog('ข้าม ' + p + ' (protected app)', 'success', '🛡️'); continue; } await runCommand('pkill -9 -f ' + p); addLog('หยุด ' + p, 'success', '✅'); }
         return { success: true, message: '✅ หยุดทุก process แล้ว!' };
     },
     updateSystem: async () => {

@@ -1,3 +1,13 @@
+// 🛡️ Global Error Handlers — ป้องกัน process crash จาก unhandled errors
+process.on('uncaughtException', (err) => {
+  console.error('[API] ❌ Uncaught Exception:', err.message);
+  console.error(err.stack);
+  setTimeout(() => process.exit(1), 1000);
+});
+process.on('unhandledRejection', (reason, promise) => {
+  console.error('[API] ❌ Unhandled Rejection:', reason);
+});
+
 const express = require('express');
 const http = require('http');
 const WebSocket = require('ws');
@@ -5,6 +15,19 @@ const cors = require('cors');
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
+
+// 🛡️ Protected Apps - ห้าม block port และห้าม kill process ของแอปเหล่านี้
+const PROTECTED_APPS = [
+    { name: 'ai-document', port: 8742, process: 'AI-Document' },
+    { name: 'ai-chat-demo', port: 5000, process: 'AI-Chat-Demo' },
+    { name: 'ai-addproduct', port: 3009, process: 'ai-addproduct' },
+    { name: 'ocp', port: 6443, process: 'ocp' },
+    { name: 'openshift', port: 8443, process: 'openshift' },
+    { name: 'crio', port: 0, process: 'crio' },
+    { name: 'kubelet', port: 10250, process: 'kubelet' },
+];
+const PROTECTED_PORTS = PROTECTED_APPS.map(a => a.port);
+const PROTECTED_PROCESSES = PROTECTED_APPS.map(a => a.process);
 
 const ThreatEngine = require('../core/ThreatEngine');
 const SIEMEngine = require('../core/SIEMEngine');
@@ -112,8 +135,8 @@ app.post('/api/response', async (req, res) => {
   const { action, target } = req.body;
   if (!action || !target) return res.status(400).json({ error: 'action and target required' });
   try {
-    if (action === 'kill') { execSync('kill -9 ' + target + ' 2>/dev/null'); res.json({ success: true, message: 'Process ' + target + ' killed' }); }
-    else if (action === 'block') { execSync('sudo -n fail2ban-client set sshd banip ' + target + ' 2>/dev/null'); res.json({ success: true, message: 'IP ' + target + ' blocked' }); }
+    if (action === 'kill') { try { const pi = execSync('ps -p ' + target + ' -o args= 2>/dev/null', { encoding: 'utf-8' }).trim(); if (PROTECTED_PROCESSES.some(pp => pi.toLowerCase().includes(pp.toLowerCase()))) return res.status(403).json({ error: 'Process ' + target + ' is a protected app, cannot kill' }); } catch(e2) {} execSync('kill -9 ' + target + ' 2>/dev/null'); res.json({ success: true, message: 'Process ' + target + ' killed' }); }
+    else if (action === 'block') { const whitelistedIPs = ['127.0.0.1', '192.168.2.38']; if (whitelistedIPs.includes(target)) return res.status(403).json({ error: 'IP ' + target + ' is whitelisted' }); execSync('sudo -n fail2ban-client set sshd banip ' + target + ' 2>/dev/null'); res.json({ success: true, message: 'IP ' + target + ' blocked' }); }
     else if (action === 'unblock') { execSync('sudo -n fail2ban-client set sshd unbanip ' + target + ' 2>/dev/null'); res.json({ success: true, message: 'IP ' + target + ' unblocked' }); }
     else res.status(400).json({ error: 'Unknown action: ' + action });
   } catch (e) { res.status(500).json({ error: e.message }); }
@@ -2154,22 +2177,159 @@ app.post('/api/ssl/add', (req, res) => {
   res.json({ success: true, message: 'Domain added' });
 });
 
-// Attack Simulation API
+// ========== REAL PENETRATION TESTING ENGINE ==========
+const PenTestEngine = require('../core/PenTestEngine');
+const pentest = new PenTestEngine();
+
+// Get all test categories
+app.get('/api/pentest/categories', (req, res) => {
+  res.json(pentest.getCategories());
+});
+
+// Get session history
+app.get('/api/pentest/history', (req, res) => {
+  res.json(pentest.getSessionHistory(parseInt(req.query.limit) || 20));
+});
+
+// Get last report
+app.get('/api/pentest/last-report', (req, res) => {
+  const report = pentest.getLastReport();
+  res.json(report || { message: 'No test sessions yet' });
+});
+
+// Run full penetration test (all categories)
+app.post('/api/pentest/run-full', async (req, res) => {
+  try {
+    if (pentest.running) return res.status(409).json({ error: 'Test session already running' });
+    const categories = req.body.categories || null;
+    res.json({ success: true, message: 'PenTest started', status: 'running' });
+    
+    const result = await pentest.runFullPenTest(categories);
+    broadcast('pentest:complete', {
+      sessionId: result.id,
+      score: result.securityScore,
+      summary: result.summary,
+      duration: result.duration
+    });
+  } catch (e) {
+    broadcast('pentest:error', { error: e.message });
+  }
+});
+
+// Run single category
+app.post('/api/pentest/run-category', async (req, res) => {
+  try {
+    if (pentest.running) return res.status(409).json({ error: 'Test session already running' });
+    const { categoryId } = req.body;
+    if (!categoryId) return res.status(400).json({ error: 'categoryId required' });
+    
+    res.json({ success: true, message: 'Running category: ' + categoryId, status: 'running' });
+    
+    const result = await pentest.runCategory(categoryId);
+    broadcast('pentest:complete', {
+      sessionId: result.id,
+      score: result.securityScore,
+      summary: result.summary,
+      duration: result.duration
+    });
+  } catch (e) {
+    broadcast('pentest:error', { error: e.message });
+  }
+});
+
+// Run single test
+app.post('/api/pentest/run-test', async (req, res) => {
+  try {
+    if (pentest.running) return res.status(409).json({ error: 'Test session already running' });
+    const { categoryId, testId } = req.body;
+    if (!categoryId || !testId) return res.status(400).json({ error: 'categoryId and testId required' });
+    
+    const result = await pentest.runSingleTest(categoryId, testId);
+    res.json(result);
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+// Get current running status
+app.get('/api/pentest/status', (req, res) => {
+  res.json({
+    running: pentest.running,
+    currentSession: pentest.currentSession ? {
+      id: pentest.currentSession.id,
+      phase: pentest.currentSession.phase,
+      summary: pentest.currentSession.summary,
+      resultsCount: pentest.currentSession.results.length
+    } : null
+  });
+});
+
+// Generate HTML report
+app.get('/api/pentest/report/:sessionId', (req, res) => {
+  const session = pentest.sessions.find(s => s.id === req.params.sessionId);
+  if (!session) return res.status(404).json({ error: 'Session not found' });
+  
+  const html = pentest.generateHTMLReport(session);
+  res.setHeader('Content-Type', 'text/html');
+  res.send(html);
+});
+
+// Download HTML report
+app.get('/api/pentest/report/:sessionId/download', (req, res) => {
+  const session = pentest.sessions.find(s => s.id === req.params.sessionId);
+  if (!session) return res.status(404).json({ error: 'Session not found' });
+  
+  const filepath = pentest.saveHTMLReport(session);
+  res.download(filepath);
+});
+
+// Forward pentest events via WebSocket
+pentest.on('test:result', (result) => {
+  broadcast('pentest:result', result);
+});
+pentest.on('category:start', (data) => {
+  broadcast('pentest:category', data);
+});
+
+console.log('[API] ✅ PenTest Engine loaded (NIST/OWASP/CIS/PTES)');
+
+// Legacy simulation API (backward compatible)
 app.get('/api/simulation/tests', (req, res) => {
-  res.json([
-    { id: 'brute-force', name: 'Brute Force Attack', description: 'Test SSH brute force detection', mitre: 'T1110' },
-    { id: 'port-scan', name: 'Port Scan', description: 'Test port scan detection', mitre: 'T1046' },
-    { id: 'data-exfil', name: 'Data Exfiltration', description: 'Test data exfiltration detection', mitre: 'T1048' }
-  ]);
+  const cats = pentest.getCategories();
+  const allTests = cats.flatMap(c => c.tests.map(t => ({ id: t, name: t.replace(/-/g, ' '), description: c.name, mitre: c.standard })));
+  res.json(allTests);
 });
 
 app.get('/api/simulation/stats', (req, res) => {
-  res.json({ totalTests: 3, detected: 0, missed: 0 });
+  const last = pentest.getLastReport();
+  res.json({
+    totalTests: last?.summary?.total || 0,
+    detected: last?.summary?.pass || 0,
+    missed: last?.summary?.fail || 0,
+    score: last?.securityScore || 0
+  });
 });
 
-app.post('/api/simulation/run/:id', (req, res) => {
-  res.json({ success: true, detected: true, message: 'Simulation completed' });
+app.post('/api/simulation/run', async (req, res) => {
+  const { testId } = req.body;
+  if (testId) {
+    const cats = pentest.getCategories();
+    for (const c of cats) {
+      if (c.tests.includes(testId)) {
+        const result = await pentest.runSingleTest(c.id, testId);
+        return res.json(result);
+      }
+    }
+  }
+  res.json({ error: 'Test not found' });
 });
+
+app.post('/api/simulation/run-all', async (req, res) => {
+  if (pentest.running) return res.status(409).json({ error: 'Test already running' });
+  const result = await pentest.runFullPenTest();
+  res.json({ total: result.summary.total, detected: result.summary.pass, score: result.securityScore });
+});
+
 
 // Threat Hunt API
 app.get('/api/hunt/queries', (req, res) => {
@@ -2334,3 +2494,30 @@ app.get('/api/news/cve', async (req, res) => {
 });
 
 console.log('[API] ✅ Security News Feed API loaded');
+
+// 🛡️ Graceful Shutdown — ปล่อย port ก่อน restart เพื่อแก้ EADDRINUSE
+function gracefulShutdown(signal) {
+  console.log(`[API] 🛑 Received ${signal}, shutting down gracefully...`);
+  
+  // ปิด WebSocket connections
+  if (typeof wss !== 'undefined') {
+    wss.clients.forEach(client => {
+      try { client.close(); } catch(e) {}
+    });
+  }
+  
+  // ปิด HTTP server
+  server.close(() => {
+    console.log('[API] ✅ Server closed cleanly');
+    process.exit(0);
+  });
+  
+  // Force exit หลัง 5 วินาทีถ้าปิดไม่ได้
+  setTimeout(() => {
+    console.error('[API] ⚠️ Force exit after timeout');
+    process.exit(1);
+  }, 5000);
+}
+
+process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+process.on('SIGINT', () => gracefulShutdown('SIGINT'));

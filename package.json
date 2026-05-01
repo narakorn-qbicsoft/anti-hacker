@@ -10,7 +10,8 @@
     "dev": "node src/agent/index.js",
     "test": "node --test",
     "lint": "eslint src/",
-    "install-service": "sudo bash install.sh"
+    "install-service": "sudo bash install.sh",
+    "landing": "node landing-server.js"
   },
   "bin": {
     "anti-hacker": "./src/agent/index.js"
@@ -47,6 +48,7 @@
     "linux"
   ],
   "dependencies": {
+    "axios": "^1.13.2",
     "cors": "^2.8.5",
     "dotenv": "^17.2.3",
     "express": "^5.2.1",

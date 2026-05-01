@@ -2,12 +2,30 @@
   "interval": 30000,
   "notifications": {
     "enabled": true,
-    "channels": ["console"],
-    "line": { "enabled": false, "notifyToken": "" },
-    "telegram": { "enabled": false, "botToken": "", "chatId": "" },
-    "discord": { "enabled": false, "webhookUrl": "" },
-    "slack": { "enabled": false, "webhookUrl": "" },
-    "webhook": { "enabled": false, "url": "" }
+    "channels": [
+      "console"
+    ],
+    "line": {
+      "enabled": false,
+      "notifyToken": ""
+    },
+    "telegram": {
+      "enabled": false,
+      "botToken": "",
+      "chatId": ""
+    },
+    "discord": {
+      "enabled": false,
+      "webhookUrl": ""
+    },
+    "slack": {
+      "enabled": false,
+      "webhookUrl": ""
+    },
+    "webhook": {
+      "enabled": false,
+      "url": ""
+    }
   },
   "autoResponse": {
     "enabled": true,
@@ -40,8 +58,37 @@
     ]
   },
   "whitelist": {
-    "ips": [],
-    "processes": ["node", "npm", "systemd", "sshd", "bash", "cron"],
-    "users": ["root"]
+    "ips": [
+      "192.168.2.38"
+    ],
+    "processes": [
+      "node",
+      "npm",
+      "systemd",
+      "sshd",
+      "bash",
+      "cron",
+      "dockerd",
+      "docker-proxy",
+      "containerd",
+      "containerd-shim-runc-v2",
+      "runc",
+      "ctr",
+      "redis-server",
+      "redis-cli",
+      "postgres",
+      "pg_isready",
+      "esbuild",
+      "pm2",
+      "tsx",
+      "npx",
+      "ffmpeg",
+      "ffprobe",
+      "AI-Document",
+      "AI-Chat-Demo"
+    ],
+    "users": [
+      "root"
+    ]
   }
 }

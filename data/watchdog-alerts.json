@@ -1,146 +1,602 @@
 [
   {
     "severity": "critical",
-    "service": "Dashboard",
-    "message": "Critical service Dashboard failed to restart",
-    "timestamp": "2026-01-08T12:46:44.439Z"
-  },
-  {
-    "severity": "critical",
-    "service": "Dashboard",
-    "message": "Critical service Dashboard failed to restart",
-    "timestamp": "2026-01-08T12:45:14.407Z"
-  },
-  {
-    "severity": "critical",
-    "service": "Dashboard",
-    "message": "Critical service Dashboard failed to restart",
-    "timestamp": "2026-01-08T12:43:44.321Z"
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-16T13:51:52.327Z"
   },
   {
     "severity": "critical",
     "service": "API Server",
     "message": "Critical service API Server failed to restart",
-    "timestamp": "2026-01-08T12:43:14.309Z"
-  },
-  {
-    "severity": "critical",
-    "service": "Dashboard",
-    "message": "Critical service Dashboard failed to restart",
-    "timestamp": "2026-01-08T12:43:14.309Z"
+    "timestamp": "2026-03-16T12:44:48.782Z"
   },
   {
     "severity": "critical",
     "service": "API Server",
     "message": "Critical service API Server failed to restart",
-    "timestamp": "2026-01-08T12:42:44.288Z"
+    "timestamp": "2026-03-16T11:59:16.158Z"
   },
   {
     "severity": "critical",
-    "service": "Dashboard",
-    "message": "Critical service Dashboard failed to restart",
-    "timestamp": "2026-01-08T12:42:44.288Z"
-  },
-  {
-    "severity": "critical",
-    "service": "API Server",
-    "message": "Critical service API Server failed to restart",
-    "timestamp": "2026-01-08T12:42:14.267Z"
-  },
-  {
-    "severity": "critical",
-    "service": "Dashboard",
-    "message": "Critical service Dashboard failed to restart",
-    "timestamp": "2026-01-08T12:42:14.267Z"
+    "service": "Agent",
+    "message": "Critical service Agent failed to restart",
+    "timestamp": "2026-03-16T11:58:46.131Z"
   },
   {
     "severity": "critical",
     "service": "API Server",
     "message": "Critical service API Server failed to restart",
-    "timestamp": "2026-01-08T12:41:44.259Z"
-  },
-  {
-    "severity": "critical",
-    "service": "Dashboard",
-    "message": "Critical service Dashboard failed to restart",
-    "timestamp": "2026-01-08T12:41:44.259Z"
+    "timestamp": "2026-03-16T11:13:43.852Z"
   },
   {
     "severity": "critical",
     "service": "API Server",
     "message": "Critical service API Server failed to restart",
-    "timestamp": "2026-01-08T12:41:14.238Z"
-  },
-  {
-    "severity": "critical",
-    "service": "Dashboard",
-    "message": "Critical service Dashboard failed to restart",
-    "timestamp": "2026-01-08T12:41:14.238Z"
+    "timestamp": "2026-03-16T10:29:11.608Z"
   },
   {
     "severity": "critical",
     "service": "API Server",
     "message": "Critical service API Server failed to restart",
-    "timestamp": "2026-01-08T12:40:44.217Z"
-  },
-  {
-    "severity": "critical",
-    "service": "Dashboard",
-    "message": "Critical service Dashboard failed to restart",
-    "timestamp": "2026-01-08T12:40:44.217Z"
+    "timestamp": "2026-03-16T09:47:09.355Z"
   },
   {
     "severity": "critical",
     "service": "API Server",
     "message": "Critical service API Server failed to restart",
-    "timestamp": "2026-01-08T12:40:14.194Z"
-  },
-  {
-    "severity": "critical",
-    "service": "Dashboard",
-    "message": "Critical service Dashboard failed to restart",
-    "timestamp": "2026-01-08T12:40:14.194Z"
+    "timestamp": "2026-03-16T06:07:27.928Z"
   },
   {
     "severity": "critical",
     "service": "API Server",
     "message": "Critical service API Server failed to restart",
-    "timestamp": "2026-01-08T12:39:44.169Z"
-  },
-  {
-    "severity": "critical",
-    "service": "Dashboard",
-    "message": "Critical service Dashboard failed to restart",
-    "timestamp": "2026-01-08T12:39:44.169Z"
+    "timestamp": "2026-03-16T05:15:55.256Z"
   },
   {
     "severity": "critical",
     "service": "API Server",
     "message": "Critical service API Server failed to restart",
-    "timestamp": "2026-01-08T12:39:14.144Z"
-  },
-  {
-    "severity": "critical",
-    "service": "Dashboard",
-    "message": "Critical service Dashboard failed to restart",
-    "timestamp": "2026-01-08T12:39:14.144Z"
+    "timestamp": "2026-03-16T04:27:52.805Z"
   },
   {
     "severity": "critical",
     "service": "API Server",
     "message": "Critical service API Server failed to restart",
-    "timestamp": "2026-01-08T12:37:14.042Z"
+    "timestamp": "2026-03-16T04:22:52.538Z"
   },
   {
     "severity": "critical",
-    "service": "Dashboard",
-    "message": "Critical service Dashboard failed to restart",
-    "timestamp": "2026-01-08T12:37:14.042Z"
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-16T04:21:22.453Z"
   },
   {
     "severity": "critical",
-    "service": "Dashboard",
-    "message": "Critical service Dashboard failed to restart",
-    "timestamp": "2026-01-08T12:36:40.856Z"
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-16T04:19:52.378Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-16T03:59:51.334Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-16T03:38:20.249Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-16T03:36:50.167Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-16T03:35:20.105Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-16T03:09:18.770Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-16T03:06:18.618Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-16T02:20:16.286Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-16T02:18:46.204Z"
+  },
+  {
+    "severity": "critical",
+    "service": "Agent",
+    "message": "Critical service Agent failed to restart",
+    "timestamp": "2026-03-16T01:55:14.988Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-16T01:45:14.526Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-16T01:36:14.067Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-16T01:34:43.989Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-16T01:33:13.905Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-16T01:31:43.835Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-16T01:30:13.773Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-16T01:13:43.006Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-16T00:53:11.938Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-16T00:51:41.858Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-16T00:39:41.211Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-16T00:38:11.135Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-16T00:33:40.908Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-16T00:08:09.626Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-16T00:06:39.562Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-16T00:05:09.482Z"
+  },
+  {
+    "severity": "critical",
+    "service": "Agent",
+    "message": "Critical service Agent failed to restart",
+    "timestamp": "2026-03-15T23:51:38.816Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T23:48:38.647Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T23:02:06.092Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T23:00:36.012Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T22:59:05.928Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T22:51:35.545Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T22:50:05.464Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T22:48:35.392Z"
+  },
+  {
+    "severity": "critical",
+    "service": "Agent",
+    "message": "Critical service Agent failed to restart",
+    "timestamp": "2026-03-15T22:47:05.311Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T22:42:35.094Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T22:11:33.498Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T21:48:31.733Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T21:47:01.668Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T21:44:01.531Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T20:49:58.823Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T20:48:28.754Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T20:46:58.690Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T19:37:55.318Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T19:34:55.151Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T19:33:25.068Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T19:31:54.987Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T19:19:54.323Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T19:18:24.241Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T19:16:54.160Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T19:15:24.079Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T19:13:54.008Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T18:16:51.093Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T18:15:21.010Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T18:07:50.596Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T18:06:20.516Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T18:04:50.444Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T17:57:20.055Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T17:55:49.977Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T17:39:19.188Z"
+  },
+  {
+    "severity": "critical",
+    "service": "Agent",
+    "message": "Critical service Agent failed to restart",
+    "timestamp": "2026-03-15T17:25:48.508Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T17:18:48.134Z"
+  },
+  {
+    "severity": "critical",
+    "service": "Agent",
+    "message": "Critical service Agent failed to restart",
+    "timestamp": "2026-03-15T16:41:16.220Z"
+  },
+  {
+    "severity": "critical",
+    "service": "Agent",
+    "message": "Critical service Agent failed to restart",
+    "timestamp": "2026-03-15T15:59:14.098Z"
+  },
+  {
+    "severity": "critical",
+    "service": "Agent",
+    "message": "Critical service Agent failed to restart",
+    "timestamp": "2026-03-15T15:54:43.855Z"
+  },
+  {
+    "severity": "critical",
+    "service": "Agent",
+    "message": "Critical service Agent failed to restart",
+    "timestamp": "2026-03-15T15:48:43.532Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T15:34:12.797Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T15:32:42.716Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T15:31:12.654Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T15:29:42.573Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T15:17:42.003Z"
+  },
+  {
+    "severity": "critical",
+    "service": "Agent",
+    "message": "Critical service Agent failed to restart",
+    "timestamp": "2026-03-15T14:52:10.677Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T14:49:10.515Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T13:50:37.527Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T13:49:07.448Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T13:41:37.068Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T13:40:07.012Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T13:09:05.393Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T12:07:32.252Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T11:58:01.788Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T10:55:28.539Z"
+  },
+  {
+    "severity": "critical",
+    "service": "Agent",
+    "message": "Critical service Agent failed to restart",
+    "timestamp": "2026-03-15T10:44:27.952Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T10:34:57.442Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T10:09:56.138Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T09:43:54.829Z"
+  },
+  {
+    "severity": "critical",
+    "service": "Agent",
+    "message": "Critical service Agent failed to restart",
+    "timestamp": "2026-03-15T09:11:23.240Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T09:04:22.837Z"
+  },
+  {
+    "severity": "critical",
+    "service": "Agent",
+    "message": "Critical service Agent failed to restart",
+    "timestamp": "2026-03-15T08:23:50.783Z"
+  },
+  {
+    "severity": "critical",
+    "service": "API Server",
+    "message": "Critical service API Server failed to restart",
+    "timestamp": "2026-03-15T08:19:20.559Z"
   }
 ]

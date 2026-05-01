@@ -1,3 +1,13 @@
+// 🛡️ Global Error Handlers
+process.on('uncaughtException', (err) => {
+  console.error('[Patrol] ❌ Uncaught Exception:', err.message);
+  console.error(err.stack);
+  setTimeout(() => process.exit(1), 1000);
+});
+process.on('unhandledRejection', (reason) => {
+  console.error('[Patrol] ❌ Unhandled Rejection:', reason);
+});
+
 /**
  * 🚔 AI Security Patrol v2.0 - Adaptive Learning
  * 
@@ -521,9 +531,12 @@ class AIPatrol {
   }
 
   banIP(ip, report) {
+    // Whitelist check - ไม่ block IP ที่อยู่ใน whitelist
+    const whitelistedIPs = ['127.0.0.1', '192.168.2.38'];
+    if (whitelistedIPs.includes(ip)) { this.log(`   ⚪ IP ${ip} อยู่ใน whitelist - ข้าม`); return; }
     // ตรวจสอบว่า ban แล้วหรือยัง
     try {
-      const status = execSync(`fail2ban-client status sshd 2>/dev/null | grep ${ip}`, { encoding: 'utf-8' });
+      const status = execSync(`fail2ban-client status sshd 2>/dev/null | grep -F ${ip}`, { encoding: 'utf-8' });
       if (status.includes(ip)) {
         this.log(`   ℹ️ IP ${ip} ถูก ban อยู่แล้ว`);
         return;

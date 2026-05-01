@@ -3465,6 +3465,24 @@ div[style*="grid-template-columns"] {
       } catch(e) { console.error('Report load error:', e); }
     }
     
+    // Deception Engine
+    async function loadDeception() {
+      try {
+        const res = await fetch('/api/deception/status');
+        const data = await res.json();
+        
+        // Update stats from API (future implementation)
+        console.log('Deception data:', data);
+        
+        // Note: Currently using hardcoded demo data in HTML
+        // To use real data, update the HTML elements with IDs
+        // and populate them here from data.stats
+        
+      } catch(e) { 
+        console.error('Deception load error:', e); 
+      }
+    }
+    
     // Load Chart.js
     if (!window.Chart) {
       const script = document.createElement('script');

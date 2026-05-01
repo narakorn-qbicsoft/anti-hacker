@@ -34,6 +34,54 @@ Anti-Hacker is an **enterprise-grade, AI-powered security agent** that provides 
 
 ---
 
+---
+
+## 🌐 Self-Hosted Download Portal
+
+แอปนี้มาพร้อม **landing/download server** ในตัว — เปิดเว็บให้คนอื่นเข้ามาดู preview ของแอป และ download source code ไปติดตั้งเองได้เลย โดยไม่ต้องพึ่ง GitHub
+
+### เริ่มใช้งาน
+
+```bash
+# วิธีที่ 1: รันตรงๆ
+npm run landing
+
+# วิธีที่ 2: ติดตั้งเป็น systemd service
+sudo cp systemd/anti-hacker-landing.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now anti-hacker-landing
+```
+
+จากนั้นเปิด `http://YOUR_SERVER_IP:7777` — ผู้ใช้คนอื่นจะเห็นหน้า landing page พร้อม:
+
+| Endpoint | คำอธิบาย |
+|----------|----------|
+| `/` | Landing page (HTML) |
+| `/install.sh` | One-line installer script |
+| `/download/source.zip` | Source code (zip, สร้างสด) |
+| `/download/source.tar.gz` | Source code (tarball) |
+| `/readme` | README.md (raw) |
+| `/health` | Health check JSON |
+
+### เปลี่ยน port
+
+```bash
+LANDING_PORT=8080 node landing-server.js
+```
+
+### One-line install สำหรับผู้ใช้
+
+ผู้ใช้คนอื่นรันคำสั่งเดียวเพื่อติดตั้งจาก server ของคุณ:
+
+```bash
+curl -fsSL http://YOUR_SERVER_IP:7777/install.sh | sudo bash
+```
+
+### Security ที่จัดการให้แล้ว
+- ❌ ไฟล์ที่ **ไม่** ถูกใส่ใน zip: `node_modules/`, `.env`, `.git/`, `data/`, `logs/`, `cache/`, `*.backup`, `.claude/`, `.vscode/`
+- ✅ Source อย่างเดียว ~650KB / ~184 ไฟล์
+
+
 ## ✨ Features
 
 ### 🔍 **Threat Detection Engine**

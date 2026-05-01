@@ -1,3 +1,13 @@
+// 🛡️ Global Error Handlers — ป้องกัน process crash
+process.on('uncaughtException', (err) => {
+  console.error('[Dashboard] ❌ Uncaught Exception:', err.message);
+  console.error(err.stack);
+  setTimeout(() => process.exit(1), 1000);
+});
+process.on('unhandledRejection', (reason, promise) => {
+  console.error('[Dashboard] ❌ Unhandled Rejection:', reason);
+});
+
 require('dotenv').config({ path: require('path').join(__dirname, '../../.env') });
 // Real Dashboard Server - All APIs with real data
 const express = require('express');
@@ -8,8 +18,66 @@ const { execSync } = require('child_process');
 
 const app = express();
 
+// 🛡️ Protected Apps - ห้าม block port และห้าม kill process ของแอปเหล่านี้
+const PROTECTED_APPS = [
+    { name: 'ai-document', port: 8742, process: 'AI-Document' },
+    { name: 'ai-chat-demo', port: 5000, process: 'AI-Chat-Demo' },
+    { name: 'ai-addproduct', port: 3009, process: 'ai-addproduct' },
+    { name: 'ocp', port: 6443, process: 'ocp' },
+    { name: 'openshift', port: 8443, process: 'openshift' },
+    { name: 'crio', port: 0, process: 'crio' },
+    { name: 'kubelet', port: 10250, process: 'kubelet' },
+];
+const PROTECTED_PORTS = PROTECTED_APPS.map(a => a.port);
+const PROTECTED_PROCESSES = PROTECTED_APPS.map(a => a.process);
+
+app.use(express.json());
 // Cache for expensive operations
 
+// Proxy for API server endpoints that dashboard doesn't have
+const API_SERVER = 'http://localhost:3002';
+const axios = require('axios');
+
+// Proxy middleware for missing endpoints
+app.use('/api', async (req, res, next) => {
+  // List of endpoints that dashboard server handles
+  const dashboardEndpoints = [
+    '/api/status', '/api/alerts', '/api/system', '/api/disk', '/api/connections',
+    '/api/ports', '/api/processes', '/api/threats', '/api/fail2ban', '/api/logins',
+    '/api/auth-failures', '/api/scan', '/api/score', '/api/threatmap', '/api/trends',
+    '/api/telegram', '/api/ssl', '/api/simulation', '/api/ai'
+  ];
+  
+  // Check if this is a dashboard endpoint
+  const isDashboardEndpoint = dashboardEndpoints.some(endpoint => 
+    req.path === endpoint || req.path.startsWith(endpoint + '/')
+  );
+  
+  // If dashboard handles it, pass to next middleware
+  if (isDashboardEndpoint) {
+    return next();
+  }
+  
+  // Otherwise, proxy to API server
+  try {
+    const url = `${API_SERVER}${req.originalUrl}`;
+    const response = await axios({
+      method: req.method,
+      url: url,
+      data: req.body,
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    });
+    res.json(response.data);
+  } catch (error) {
+    console.error(`Proxy error for ${req.originalUrl}:`, error.message);
+    res.status(error.response?.status || 500).json({ 
+      error: 'Proxy error', 
+      message: error.message 
+    });
+  }
+});
 
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
@@ -1448,12 +1516,21 @@ app.post('/api/kill-process', (req, res) => {
   const { pid } = req.body;
   if (!pid) return res.status(400).json({ error: 'PID required' });
   try {
+    // 🛡️ ตรวจสอบว่าเป็น protected process หรือไม่
+    const procInfo = execSync('ps -p ' + pid + ' -o args= 2>/dev/null', { encoding: 'utf-8' }).trim();
+    if (PROTECTED_PROCESSES.some(pp => procInfo.toLowerCase().includes(pp))) {
+      return res.status(403).json({ error: 'Process ' + pid + ' is a protected app (ai-addproduct), cannot kill' });
+    }
+    // 🛡️ ตรวจสอบว่าเป็น protected process หรือไม่
+    try { const procInfo = execSync('ps -p ' + pid + ' -o args= 2>/dev/null', { encoding: 'utf-8' }).trim(); if (PROTECTED_PROCESSES.some(pp => procInfo.toLowerCase().includes(pp))) { return res.status(403).json({ error: 'Process ' + pid + ' is a protected app, cannot kill' }); } } catch(e2) {}
     execSync('kill -9 ' + pid);
     res.json({ success: true, message: 'Process killed' });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
 app.post('/api/block-ip', (req, res) => {
+  const whitelistedIPs = ['127.0.0.1', '192.168.2.38'];
+  if (whitelistedIPs.includes(req.body.ip)) return res.status(403).json({ error: 'IP ' + req.body.ip + ' is whitelisted, cannot block' });
   const { ip } = req.body;
   if (!ip || !/^\d+\.\d+\.\d+\.\d+$/.test(ip)) return res.status(400).json({ error: 'Valid IP required' });
   try {
@@ -1632,3 +1709,28 @@ app.post('/api/agents/:id/scan', (req, res) => {
 });
 
 console.log('✅ All POST action endpoints loaded');
+
+// 🛡️ Graceful Shutdown — ปล่อย port ก่อน restart
+function gracefulShutdown(signal) {
+  console.log(`[Dashboard] 🛑 Received ${signal}, shutting down gracefully...`);
+  
+  // ปิด WebSocket connections
+  if (typeof wss !== 'undefined' && wss.clients) {
+    wss.clients.forEach(client => {
+      try { client.close(); } catch(e) {}
+    });
+  }
+  
+  server.close(() => {
+    console.log('[Dashboard] ✅ Server closed cleanly');
+    process.exit(0);
+  });
+  
+  setTimeout(() => {
+    console.error('[Dashboard] ⚠️ Force exit after timeout');
+    process.exit(1);
+  }, 5000);
+}
+
+process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+process.on('SIGINT', () => gracefulShutdown('SIGINT'));

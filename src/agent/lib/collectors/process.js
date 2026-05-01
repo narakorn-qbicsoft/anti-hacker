@@ -14,6 +14,31 @@ const CONFIG = {
     cpuThreshold: 80,
     // Log kills to this file
     killLog: '/var/log/anti-hacker-kills.log',
+    // Whitelisted process patterns — never kill these
+    whitelistPatterns: [
+      /\btesseract\b/i,
+      /\bpython3?\b/i,
+      /\bcurl\b/i,
+      /\bwget\b/i,
+      /\bgunicorn\b/i,
+      /\buvicorn\b/i,
+      /\bnginx\b/i,
+      /\bflask\b/i,
+      /\bnode\b/i,
+      /\bnpm\b/i,
+      /\bpm2\b/i,
+      /AI-Document/i,
+        /AI-Chat-Demo/i,
+      /server\.py/i,
+      /\bocp\b/i,
+      /\bopenshift\b/i,
+      /\bcrio\b/i,
+      /\bkubelet\b/i,
+      /\bkube-apiserver\b/i,
+      /\bkube-controller\b/i,
+      /\bkube-scheduler\b/i,
+      /\betcd\b/i,
+    ],
   }
 };
 
@@ -31,6 +56,15 @@ function isSelfNoise(psRow) {
     /\b(systemctl|journalctl|tail|cat|grep|less|more)\b\s+/i,
     /unattended-upgrade/i,
     /\.vscode-server\//i,
+    // Whitelisted applications — never flag these
+    /\btesseract\b/i,
+    /\bpython3?(\.\d+)?\b/i,
+    /\bcurl\b/i,
+    /\bwget\b/i,
+    /\bgunicorn\b/i,
+    /\buvicorn\b/i,
+    /AI-Document/i,
+      /AI-Chat-Demo/i,
   ];
   return patterns.some((re) => re.test(psRow));
 }
@@ -51,6 +85,12 @@ function parsePsAuxRow(row) {
 
 function isSuspiciousMiner(proc) {
   if (!proc) return false;
+  
+  // Check whitelist first — never flag these processes
+  const whitelisted = CONFIG.autoKill.whitelistPatterns || [];
+  if (whitelisted.some(re => re.test(proc.command))) {
+    return false;
+  }
   
   const cmd = proc.command.toLowerCase();
   

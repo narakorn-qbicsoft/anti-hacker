@@ -253,6 +253,17 @@ class AutomatedPlaybooks {
 
       case 'kill_process':
         if (context.pid) {
+          // 🛡️ OCP Protection - ห้าม kill process ที่มาจาก OCP
+          try {
+            const { execSync } = require('child_process');
+            const pInfo = execSync('ps -p ' + context.pid + ' -o args= 2>/dev/null', { encoding: 'utf-8' }).trim();
+            const OCP_PROTECTED = [/AI-Document/i, /AI-Chat-Demo/i, /ai-addproduct/i, /ocp/i, /openshift/i, /crio/i, /kubelet/i, /kube-apiserver/i, /kube-controller/i, /kube-scheduler/i, /etcd/i];
+            if (OCP_PROTECTED.some(re => re.test(pInfo))) {
+              results.success = false;
+              results.error = 'OCP protected process, cannot kill';
+              break;
+            }
+          } catch (e2) {}
           try {
             process.kill(context.pid, 'SIGKILL');
             results.killedPID = context.pid;

@@ -162,10 +162,12 @@ async function detectWatchdogMalware() {
           autoAction: 'kill_processes',
         });
         
-        // Auto-kill
-        for (const proc of suspiciousInits) {
-          run(`kill -9 ${proc.pid} 2>/dev/null`);
-        }
+          // Auto-kill (skip protected apps)
+          const PROTECTED_RE = [/AI-Document/i, /AI-Chat-Demo/i, /ai-addproduct/i];
+          for (const proc of suspiciousInits) {
+            if (PROTECTED_RE.some(re => re.test(proc.cmd))) continue;
+            run(`kill -9 ${proc.pid} 2>/dev/null`);
+          }
       }
     }
     

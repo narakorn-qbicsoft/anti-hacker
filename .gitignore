@@ -7,3 +7,25 @@ node_modules/
 *.swo
 coverage/
 .nyc_output/
+
+# Landing server artifacts
+*.zip
+*.tar.gz
+/tmp/
+.claude/
+.vscode/
+.idea/
+
+# Runtime data (อย่า commit)
+data/
+logs/
+cache/
+reports/
+compliance-reports/
+auto-test/
+
+# Backups
+*.backup
+*.bak
+server-backup-*.js
+server-enterprise-backup.js

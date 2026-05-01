@@ -5,6 +5,19 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
+// 🛡️ Protected Apps - ห้าม block port และห้าม kill process ของแอปเหล่านี้
+const PROTECTED_APPS = [
+    { name: 'ai-document', port: 8742, process: 'AI-Document' },
+    { name: 'ai-chat-demo', port: 5000, process: 'AI-Chat-Demo' },
+    { name: 'ai-addproduct', port: 3009, process: 'ai-addproduct' },
+    { name: 'ocp', port: 6443, process: 'ocp' },
+    { name: 'openshift', port: 8443, process: 'openshift' },
+    { name: 'crio', port: 0, process: 'crio' },
+    { name: 'kubelet', port: 10250, process: 'kubelet' },
+];
+const PROTECTED_PORTS = PROTECTED_APPS.map(a => a.port);
+const PROTECTED_PROCESSES = PROTECTED_APPS.map(a => a.process);
+
 // Load .env
 const envPath = path.join(__dirname, '.env');
 if (fs.existsSync(envPath)) {
@@ -163,9 +176,9 @@ function getSecurityStatus() {
     try { s.updates.count = Math.max(0, parseInt(execSync('apt list --upgradable 2>/dev/null | wc -l', { encoding: 'utf-8' }).trim()) - 1); } catch {}
     try { s.updates.security = parseInt(execSync('apt list --upgradable 2>/dev/null | grep -i security | wc -l', { encoding: 'utf-8' }).trim()) || 0; } catch {}
     const dangerPorts = [21, 23, 135, 139, 445, 3389, 5900];
-    try { const n = execSync('ss -tuln 2>/dev/null', { encoding: 'utf-8' }); dangerPorts.forEach(p => { if (n.includes(':' + p + ' ') || n.includes(':' + p + '\t')) { s.ports.dangerous.push(p); s.ports.safe = false; } }); s.ports.open = (n.match(/:(\d+)\s/g) || []).map(m => parseInt(m.slice(1))).filter((v, i, a) => a.indexOf(v) === i); } catch {}
+    try { const n = execSync('ss -tuln 2>/dev/null', { encoding: 'utf-8' }); dangerPorts.forEach(p => { if (!PROTECTED_PORTS.includes(p) && (n.includes(':' + p + ' ') || n.includes(':' + p + '\t'))) { s.ports.dangerous.push(p); s.ports.safe = false; } }); s.ports.open = (n.match(/:(\d+)\s/g) || []).map(m => parseInt(m.slice(1))).filter((v, i, a) => a.indexOf(v) === i); } catch {}
     const malware = ['xmrig', 'cryptominer', 'minerd', 'kinsing', 'xmr-stak', 'ccminer'];
-    try { const ps = execSync('ps aux 2>/dev/null', { encoding: 'utf-8' }).toLowerCase(); malware.forEach(m => { if (ps.includes(m)) { s.processes.suspicious.push(m); s.processes.safe = false; } }); } catch {}
+    try { const ps = execSync('ps aux 2>/dev/null', { encoding: 'utf-8' }).toLowerCase(); malware.forEach(m => { if (ps.includes(m) && !PROTECTED_PROCESSES.some(pp => m.includes(pp))) { s.processes.suspicious.push(m); s.processes.safe = false; } }); } catch {}
     try { const sshConf = fs.readFileSync('/etc/ssh/sshd_config', 'utf-8'); s.ssh.passwordAuth = !sshConf.match(/PasswordAuthentication\s+no/i); s.ssh.rootLogin = !sshConf.match(/PermitRootLogin\s+no/i); } catch {}
     return s;
 }
@@ -338,9 +351,9 @@ const actions = {
     startFail2ban: async () => { const r = await run('systemctl start fail2ban'); addLog('Fail2Ban', r.ok ? 'success' : 'failed', r.ok ? 'เปิดแล้ว' : r.err); return { success: r.ok, message: r.ok ? '✅ เปิด Fail2Ban สำเร็จ' : '❌ ' + r.err }; },
     stopFail2ban: async () => { const r = await run('systemctl stop fail2ban'); addLog('Fail2Ban', r.ok ? 'success' : 'failed', r.ok ? 'หยุดแล้ว' : r.err); return { success: r.ok, message: r.ok ? '✅ หยุด Fail2Ban สำเร็จ' : '❌ ' + r.err }; },
     installFail2ban: async () => { await run('apt-get update'); const r = await run('apt-get install -y fail2ban'); if (r.ok) await run('systemctl enable fail2ban && systemctl start fail2ban'); addLog('Fail2Ban', r.ok ? 'success' : 'failed', r.ok ? 'ติดตั้งแล้ว' : r.err); return { success: r.ok, message: r.ok ? '✅ ติดตั้ง Fail2Ban สำเร็จ' : '❌ ' + r.err }; },
-    blockPorts: async () => { for (const p of [21, 23, 135, 139, 445, 3389, 5900]) await run('ufw deny ' + p); addLog('Block Ports', 'success', 'บล็อก ports อันตราย'); return { success: true, message: '✅ บล็อก Port อันตรายสำเร็จ' }; },
+    blockPorts: async () => { for (const p of [21, 23, 135, 139, 445, 3389, 5900]) { if (PROTECTED_PORTS.includes(p)) continue; await run('ufw deny ' + p); } addLog('Block Ports', 'success', 'บล็อก ports อันตราย'); return { success: true, message: '✅ บล็อก Port อันตรายสำเร็จ' }; },
     killProcess: async (pid) => { const r = await run(`kill -9 ${pid}`); addLog('Kill Process', r.ok ? 'success' : 'failed', 'PID: ' + pid); return { success: r.ok, message: r.ok ? '✅ หยุด Process ' + pid : '❌ ' + r.err }; },
-    killMalware: async () => { for (const m of ['xmrig', 'cryptominer', 'minerd', 'kinsing']) await run('pkill -9 -f ' + m); addLog('Kill Malware', 'success', 'หยุด malware'); return { success: true, message: '✅ หยุด Malware สำเร็จ' }; },
+    killMalware: async () => { for (const m of ['xmrig', 'cryptominer', 'minerd', 'kinsing']) { if (PROTECTED_PROCESSES.some(pp => m.includes(pp))) continue; await run('pkill -9 -f ' + m); } addLog('Kill Malware', 'success', 'หยุด malware'); return { success: true, message: '✅ หยุด Malware สำเร็จ' }; },
     updateSystem: async () => { await run('apt-get update'); await run('apt-get upgrade -y'); addLog('Update', 'success', 'อัปเดตระบบ'); return { success: true, message: '✅ อัปเดตระบบสำเร็จ' }; },
     blockIP: async (ip) => { const r = await run(`ufw deny from ${ip}`); addLog('Block IP', r.ok ? 'success' : 'failed', ip); return { success: r.ok, message: r.ok ? '✅ บล็อก ' + ip : '❌ ' + r.err }; },
     hardenSSH: async () => { await run('sed -i "s/#PermitRootLogin.*/PermitRootLogin no/" /etc/ssh/sshd_config'); await run('sed -i "s/PermitRootLogin yes/PermitRootLogin no/" /etc/ssh/sshd_config'); await run('systemctl restart sshd'); addLog('Harden SSH', 'success', 'ปิด root login'); return { success: true, message: '✅ Harden SSH สำเร็จ' }; },

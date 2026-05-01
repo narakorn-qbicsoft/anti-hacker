@@ -160,6 +160,9 @@ class FirewallMonitor {
     }
 
     async blockIP(ip) {
+        // Whitelist check
+        const whitelistedIPs = ['127.0.0.1', '192.168.2.38'];
+        if (whitelistedIPs.includes(ip)) { console.log(`\n⚪ IP ${ip} อยู่ใน whitelist - ไม่บล็อก`); return; }
         console.log(`\n💡 รันคำสั่งนี้เพื่อบล็อก IP ${ip}:`);
         console.log(`   sudo iptables -A INPUT -s ${ip} -j DROP`);
         console.log(`   sudo iptables -A OUTPUT -d ${ip} -j DROP`);

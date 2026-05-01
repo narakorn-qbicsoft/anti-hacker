@@ -37,6 +37,14 @@ class ThreatEngine extends EventEmitter {
       // Collect threats from all collectors
       let allThreats = [];
       
+      // Add threats from Listening Ports (for bindshell detection)
+      const listeningPorts = this.getListeningPorts();
+      for (const portInfo of listeningPorts) {
+        if (portInfo.threat) {
+          allThreats.push(portInfo.threat);
+        }
+      }
+      
       // Process collector
       if (collected.processes) {
         if (collected.processes.minerProcesses) {
@@ -269,7 +277,7 @@ ThreatEngine.prototype.getNetworkConnections = function() {
 
 ThreatEngine.prototype.getListeningPorts = function() {
   try {
-    const output = this.exec('ss -tlnp 2>/dev/null | grep LISTEN');
+    const output = this.exec('sudo -n ss -tlnp 2>/dev/null | grep LISTEN'); // Use sudo for more reliable results
     const ports = [];
     for (const line of output.split('\n').filter(Boolean)) {
       const parts = line.trim().split(/\s+/);
@@ -277,10 +285,34 @@ ThreatEngine.prototype.getListeningPorts = function() {
         const localMatch = parts[3].match(/:(\d+)$/);
         const pidMatch = parts.join(' ').match(/pid=(\d+)/);
         if (localMatch) {
+          const port = parseInt(localMatch[1]);
+          const pid = pidMatch ? parseInt(pidMatch[1]) : null;
+          
+          let threat = null;
+            // Known safe ports - do not flag as threats
+            const safePorts = [3000, 3001, 3002, 3003, 3333, 4000, 4005, 5000, 8000, 8080, 9000, 9003, 19007];
+            
+            // Only flag truly suspicious ports that are NOT in safe list
+            if (!safePorts.includes(port)) {
+              // Check for common bindshell ports
+              const bindshellPorts = [4444, 5555, 6666, 7777, 1337, 31337];
+              if (bindshellPorts.includes(port) && pid) {
+                threat = {
+                  type: 'POTENTIAL_BINDSHELL',
+                  severity: 'high',
+                  port: port,
+                  pid: pid,
+                  details: `Suspicious port ${port} detected with PID ${pid}. Manual review recommended.`,
+                  autoAction: 'alert' // DO NOT auto-kill, just alert
+                };
+              }
+            }
+          
           ports.push({
-            port: parseInt(localMatch[1]),
-            pid: pidMatch ? parseInt(pidMatch[1]) : null,
-            address: parts[3]
+            port: port,
+            pid: pid,
+            address: parts[3],
+            threat: threat
           });
         }
       }
