@@ -52,7 +52,7 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now anti-hacker-landing
 ```
 
-จากนั้นเปิด `http://YOUR_SERVER_IP:7777` — ผู้ใช้คนอื่นจะเห็นหน้า landing page พร้อม:
+จากนั้นเปิด `http://210.1.58.138:7777` — ผู้ใช้คนอื่นจะเห็นหน้า landing page พร้อม:
 
 | Endpoint | คำอธิบาย |
 |----------|----------|
@@ -74,7 +74,7 @@ LANDING_PORT=8080 node landing-server.js
 ผู้ใช้คนอื่นรันคำสั่งเดียวเพื่อติดตั้งจาก server ของคุณ:
 
 ```bash
-curl -fsSL http://YOUR_SERVER_IP:7777/install.sh | sudo bash
+curl -fsSL http://210.1.58.138:7777/install.sh | sudo bash
 ```
 
 ### Security ที่จัดการให้แล้ว
@@ -151,14 +151,14 @@ curl -fsSL http://YOUR_SERVER_IP:7777/install.sh | sudo bash
 ### Quick Start (One-liner)
 
 ```bash
-curl -sSL https://raw.githubusercontent.com/AIWebFAZ/anti-hacker/main/install.sh | sudo bash
+curl -sSL https://raw.githubusercontent.com/narakorn-qbicsoft/anti-hacker/main/install.sh | sudo bash
 ```
 
 ### Manual Installation
 
 ```bash
 # Clone repository
-git clone https://github.com/AIWebFAZ/anti-hacker.git
+git clone https://github.com/narakorn-qbicsoft/anti-hacker.git
 cd anti-hacker
 
 # Install dependencies
@@ -411,7 +411,7 @@ We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md).
 
 ```bash
 # Fork and clone
-git clone https://github.com/YOUR_USERNAME/anti-hacker.git
+git clone https://github.com/narakorn-qbicsoft/anti-hacker.git
 cd anti-hacker
 
 # Install dependencies
@@ -442,7 +442,7 @@ MIT License - see [LICENSE](LICENSE) for details.
 
 <div align="center">
 
-**Built with ❤️ by [AIWebFAZ](https://github.com/AIWebFAZ)**
+**Built with ❤️ by [narakorn-qbicsoft](https://github.com/narakorn-qbicsoft)**
 
 ⭐ Star this repo if you find it useful!
 

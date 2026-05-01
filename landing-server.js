@@ -785,7 +785,7 @@ tr:hover{background:var(--bg-hover)}
           <div class="step-body">
             <h4>One-line installer (วิธีที่ง่ายที่สุด)</h4>
             <p>SSH เข้า server ของคุณในฐานะ root แล้วรันคำสั่งนี้ — installer จะลง dependencies, สร้าง systemd service, และเปิดใช้ firewall ให้อัตโนมัติ</p>
-            <div class="cmd-box"><code>curl -fsSL https://raw.githubusercontent.com/AIWebFAZ/anti-hacker/main/install.sh | sudo bash</code><button class="cmd-copy" data-c="curl -fsSL https://raw.githubusercontent.com/AIWebFAZ/anti-hacker/main/install.sh | sudo bash">📋 Copy</button></div>
+            <div class="cmd-box"><code>curl -fsSL https://raw.githubusercontent.com/narakorn-qbicsoft/anti-hacker/main/install.sh | sudo bash</code><button class="cmd-copy" data-c="curl -fsSL https://raw.githubusercontent.com/narakorn-qbicsoft/anti-hacker/main/install.sh | sudo bash">📋 Copy</button></div>
           </div>
         </div>
 
@@ -1038,7 +1038,7 @@ footer a{color:#818cf8;text-decoration:none}
       <a class="btn btn-primary" href="/download/source.zip">⬇️ Download Source (.zip)</a>
       <a class="btn btn-secondary" href="/install.sh">📜 Install Script</a>
       <a class="btn btn-demo" href="/demo">🎬 Live Demo (ดูตัวอย่างหน้าจอจริง)</a>
-      <a class="btn btn-secondary" href="https://github.com/AIWebFAZ/anti-hacker" target="_blank">⭐ GitHub</a>
+      <a class="btn btn-secondary" href="https://github.com/narakorn-qbicsoft/anti-hacker" target="_blank">⭐ GitHub</a>
     </div>
   </header>
 
@@ -1277,7 +1277,7 @@ TELEGRAM_CHAT_ID=12345</pre>
   <footer>
     <p>🛡️ <strong>${pkg.name}</strong> v${pkg.version} — License: ${pkg.license || 'MIT'} — Author: ${pkg.author || ''}</p>
     <p style="margin-top:6px">Server: Node ${nodeV} · ${platform}</p>
-    <p style="margin-top:6px">Made with ❤️ in Thailand · <a href="https://github.com/AIWebFAZ/anti-hacker">GitHub</a></p>
+    <p style="margin-top:6px">Made with ❤️ in Thailand · <a href="https://github.com/narakorn-qbicsoft/anti-hacker">GitHub</a></p>
   </footer>
 </div>
 <script>

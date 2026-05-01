@@ -1,9 +1,9 @@
 #!/bin/bash
 #
 # Anti-Hacker AI Security Agent - One-Line Installer
-# https://github.com/AIWebFAZ/anti-hacker
+# https://github.com/narakorn-qbicsoft/anti-hacker
 #
-# Usage: curl -fsSL https://raw.githubusercontent.com/AIWebFAZ/anti-hacker/main/install.sh | sudo bash
+# Usage: curl -fsSL https://raw.githubusercontent.com/narakorn-qbicsoft/anti-hacker/main/install.sh | sudo bash
 #
 
 set -e
@@ -21,7 +21,7 @@ cat << "BANNER"
 ╔═══════════════════════════════════════════════════════════════╗
 ║     🛡️  ANTI-HACKER AI SECURITY AGENT  🛡️                     ║
 ║     Automated Installation Script                             ║
-║     https://github.com/AIWebFAZ/anti-hacker                   ║
+║     https://github.com/narakorn-qbicsoft/anti-hacker                   ║
 ╚═══════════════════════════════════════════════════════════════╝
 BANNER
 echo -e "${NC}"
@@ -85,7 +85,7 @@ if [ -d "$INSTALL_DIR" ]; then
   cd "$INSTALL_DIR"
   git pull origin main 2>/dev/null || true
 else
-  git clone https://github.com/AIWebFAZ/anti-hacker.git "$INSTALL_DIR"
+  git clone https://github.com/narakorn-qbicsoft/anti-hacker.git "$INSTALL_DIR"
   cd "$INSTALL_DIR"
 fi
 
