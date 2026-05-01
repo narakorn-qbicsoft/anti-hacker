@@ -13,7 +13,7 @@
 
 ---
 
-<img src="docs/banner.png" alt="Anti-Hacker Banner" width="800">
+<img src="docs/banner.svg" alt="Anti-Hacker Banner" width="800">
 
 </div>
 

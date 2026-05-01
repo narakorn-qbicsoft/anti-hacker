@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" role="img" aria-label="Anti-Hacker Banner">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0d1117"/>
+      <stop offset="50%" stop-color="#161b29"/>
+      <stop offset="100%" stop-color="#1a1033"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#6366f1"/>
+      <stop offset="50%" stop-color="#a371f7"/>
+      <stop offset="100%" stop-color="#d946ef"/>
+    </linearGradient>
+    <linearGradient id="title" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#a371f7"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#6366f1" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#ffffff" stroke-opacity="0.04" stroke-width="1"/>
+    </pattern>
+    <filter id="softGlow">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="360" fill="url(#bg)"/>
+  <rect width="1200" height="360" fill="url(#grid)"/>
+  <ellipse cx="200" cy="180" rx="320" ry="220" fill="url(#glow)"/>
+  <ellipse cx="1000" cy="180" rx="320" ry="220" fill="url(#glow)" opacity="0.55"/>
+  <rect x="0" y="0" width="1200" height="3" fill="url(#accent)"/>
+
+  <g transform="translate(80,90)">
+    <path d="M90 0 L180 35 V100 C180 150 140 185 90 200 C40 185 0 150 0 100 V35 Z" fill="url(#accent)" filter="url(#softGlow)"/>
+    <path d="M90 16 L162 44 V100 C162 142 130 170 90 184 C50 170 18 142 18 100 V44 Z" fill="#0d1117" opacity="0.55"/>
+    <text x="90" y="135" text-anchor="middle" font-family="Segoe UI Emoji, Apple Color Emoji, Noto Color Emoji, sans-serif" font-size="80" fill="#ffffff">🛡️</text>
+  </g>
+
+  <g transform="translate(310,110)">
+    <text x="0" y="0" font-family="Segoe UI, system-ui, sans-serif" font-weight="800" font-size="68" fill="url(#title)">Anti-Hacker</text>
+    <text x="6" y="40" font-family="Segoe UI, system-ui, sans-serif" font-weight="600" font-size="20" fill="#a371f7" letter-spacing="2">ENTERPRISE SECURITY SUITE · v5.3.0</text>
+    <text x="6" y="80" font-family="Segoe UI, system-ui, sans-serif" font-weight="400" font-size="20" fill="#cbd5e1">EDR + SIEM + Firewall + Honeypot + Compliance + AI — all in one</text>
+
+    <g transform="translate(0,110)" font-family="Segoe UI, system-ui, sans-serif" font-size="14" font-weight="600" fill="#ffffff">
+      <g><rect width="140" height="32" rx="16" fill="rgba(99,102,241,0.18)" stroke="#6366f1" stroke-opacity="0.5"/><text x="70" y="21" text-anchor="middle">🔍 50+ Modules</text></g>
+      <g transform="translate(155,0)"><rect width="160" height="32" rx="16" fill="rgba(163,113,247,0.18)" stroke="#a371f7" stroke-opacity="0.5"/><text x="80" y="21" text-anchor="middle">🤖 GPT-4o + Ollama</text></g>
+      <g transform="translate(330,0)"><rect width="150" height="32" rx="16" fill="rgba(217,70,239,0.18)" stroke="#d946ef" stroke-opacity="0.5"/><text x="75" y="21" text-anchor="middle">🛡️ MITRE ATT&amp;CK</text></g>
+      <g transform="translate(495,0)"><rect width="150" height="32" rx="16" fill="rgba(63,185,80,0.18)" stroke="#3fb950" stroke-opacity="0.5"/><text x="75" y="21" text-anchor="middle">📋 5 Compliance</text></g>
+      <g transform="translate(660,0)"><rect width="120" height="32" rx="16" fill="rgba(252,211,77,0.18)" stroke="#fcd34d" stroke-opacity="0.5"/><text x="60" y="21" text-anchor="middle">⚡ Real-time</text></g>
+    </g>
+  </g>
+
+  <g transform="translate(0,310)">
+    <rect x="0" y="0" width="1200" height="50" fill="#06080d" opacity="0.7"/>
+    <text x="80" y="32" font-family="Segoe UI, system-ui, sans-serif" font-size="14" fill="#94a3b8">
+      <tspan font-weight="700" fill="#a371f7">$0 License</tspan>
+      <tspan dx="20" fill="#475569">·</tspan>
+      <tspan dx="20" font-weight="700" fill="#a371f7">3 min Setup</tspan>
+      <tspan dx="20" fill="#475569">·</tspan>
+      <tspan dx="20" font-weight="700" fill="#a371f7">100% Self-hosted</tspan>
+      <tspan dx="20" fill="#475569">·</tspan>
+      <tspan dx="20" font-weight="700" fill="#a371f7">MIT License</tspan>
+      <tspan dx="20" fill="#475569">·</tspan>
+      <tspan dx="20" font-weight="700" fill="#a371f7">Linux native</tspan>
+    </text>
+    <text x="1120" y="32" text-anchor="end" font-family="Segoe UI, system-ui, sans-serif" font-size="13" fill="#64748b">github.com/narakorn-qbicsoft/anti-hacker</text>
+  </g>
+</svg>
