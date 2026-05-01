@@ -1,0 +1,20 @@
+[Unit]
+Description=Anti-Hacker Landing & Download Server
+Documentation=https://github.com/AIWebFAZ/anti-hacker
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/anti-hacker
+ExecStart=/usr/bin/node /opt/anti-hacker/landing-server.js
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=anti-hacker-landing
+Environment=NODE_ENV=production
+Environment=LANDING_PORT=7777
+
+[Install]
+WantedBy=multi-user.target
