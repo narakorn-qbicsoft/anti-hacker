@@ -1,6 +1,29 @@
 {
   "alerts": [
     {
+      "id": "ALERT-1777654231751-p1t4",
+      "timestamp": "2026-05-01T16:50:31.751Z",
+      "ruleId": "IP_BANNED",
+      "ruleName": "IP Banned by Fail2ban",
+      "severity": "medium",
+      "category": "security",
+      "eventCount": 1,
+      "sourceIPs": [
+        "59.93.92.220"
+      ],
+      "users": [],
+      "groupInfo": null,
+      "evidence": [
+        {
+          "timestamp": "2026-05-01T16:50:23.743Z",
+          "message": "Banned 59.93.92.220 in jail sshd",
+          "source": "fail2ban"
+        }
+      ],
+      "status": "new",
+      "acknowledged": false
+    },
+    {
       "id": "ALERT-1777652188940-n3lr",
       "timestamp": "2026-05-01T16:16:28.940Z",
       "ruleId": "IP_BANNED",
@@ -12040,48 +12063,25 @@
       ],
       "status": "new",
       "acknowledged": false
-    },
-    {
-      "id": "ALERT-1773440255753-hywn",
-      "timestamp": "2026-03-13T22:17:35.753Z",
-      "ruleId": "IP_BANNED",
-      "ruleName": "IP Banned by Fail2ban",
-      "severity": "medium",
-      "category": "security",
-      "eventCount": 1,
-      "sourceIPs": [
-        "39.152.6.12"
-      ],
-      "users": [],
-      "groupInfo": null,
-      "evidence": [
-        {
-          "timestamp": "2026-03-13T22:16:50.294Z",
-          "message": "Banned 39.152.6.12 in jail sshd",
-          "source": "fail2ban"
-        }
-      ],
-      "status": "new",
-      "acknowledged": false
     }
   ],
   "stats": {
-    "totalEvents": 7063777,
+    "totalEvents": 7072861,
     "eventsBySource": {
-      "nginx-access": 3841838,
-      "nginx-error": 1771897,
-      "fail2ban": 1076411,
+      "nginx-access": 3849794,
+      "nginx-error": 1772972,
+      "fail2ban": 1076464,
       "dpkg": 373631
     },
     "eventsBySeverity": {
       "critical": 33885,
-      "high": 837615,
-      "medium": 1835605,
-      "low": 1684526,
-      "info": 2672146
+      "high": 837711,
+      "medium": 1836680,
+      "low": 1686256,
+      "info": 2678329
     },
-    "alertsGenerated": 1996,
-    "correlationsMatched": 1996
+    "alertsGenerated": 1997,
+    "correlationsMatched": 1997
   },
-  "lastSaved": "2026-05-01T16:32:30.924Z"
+  "lastSaved": "2026-05-01T16:54:01.768Z"
 }

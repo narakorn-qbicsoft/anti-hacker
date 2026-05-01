@@ -31,16 +31,16 @@
     "fail2ban",
     "firewall"
   ],
-  "author": "AIWebFAZ",
+  "author": "narakorn-qbicsoft",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/AIWebFAZ/anti-hacker.git"
+    "url": "https://github.com/narakorn-qbicsoft/anti-hacker.git"
   },
   "bugs": {
-    "url": "https://github.com/AIWebFAZ/anti-hacker/issues"
+    "url": "https://github.com/narakorn-qbicsoft/anti-hacker/issues"
   },
-  "homepage": "https://github.com/AIWebFAZ/anti-hacker#readme",
+  "homepage": "https://github.com/narakorn-qbicsoft/anti-hacker#readme",
   "engines": {
     "node": ">=14.0.0"
   },

@@ -148,10 +148,41 @@ curl -fsSL http://210.1.58.138:7777/install.sh | sudo bash
 
 ## 🚀 Installation
 
-### Quick Start (One-liner)
+### Quick Start (One-liner — interactive)
+
+ติดตั้งแบบมีเมนูถาม install path / port / เปิด landing หรือไม่:
 
 ```bash
-curl -sSL https://raw.githubusercontent.com/narakorn-qbicsoft/anti-hacker/main/install.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/narakorn-qbicsoft/anti-hacker/main/install.sh | sudo bash
+```
+
+### Quick Start (NONINTERACTIVE — สำหรับ automation)
+
+ใช้ค่า default ทั้งหมด ไม่มีคำถาม (เหมาะกับ Ansible/cloud-init):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/narakorn-qbicsoft/anti-hacker/main/install.sh | sudo NONINTERACTIVE=1 bash
+```
+
+### Custom Port (ผ่าน env var)
+
+```bash
+# เปลี่ยน API port + เปิด landing page
+curl -fsSL https://raw.githubusercontent.com/narakorn-qbicsoft/anti-hacker/main/install.sh \
+  | sudo API_PORT=8080 LANDING_PORT=9000 ENABLE_LANDING=yes NONINTERACTIVE=1 bash
+```
+
+หลังติดตั้งเสร็จ:
+- 🌐 Dashboard: `http://YOUR_SERVER_IP:3002` (หรือ port ที่เลือก)
+- 📥 Landing: `http://YOUR_SERVER_IP:7777` (ถ้าเปิด)
+- ⚙️ Config: `/opt/anti-hacker/.env` ← ใส่ AI key, Telegram token, ฯลฯ
+
+### Service Management
+
+```bash
+sudo systemctl status   anti-hacker anti-hacker-api
+sudo systemctl restart  anti-hacker anti-hacker-api
+sudo journalctl -u anti-hacker -f          # log แบบ real-time
 ```
 
 ### Manual Installation
